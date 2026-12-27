@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Commerce\Models\Order;
 use App\Modules\Creators\Models\CommunityDesign;
+use App\Modules\Exchange\Models\ExchangeListing;
 use App\Modules\Humanity\Models\HumanityImpact;
 use App\Modules\IdentityCRM\Models\UserMeasurement;
 use App\Modules\LoyaltyPoints\Models\WalletTransaction;
@@ -66,6 +67,11 @@ class User extends Authenticatable
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function exchangeListings(): HasMany
+    {
+        return $this->hasMany(ExchangeListing::class, 'seller_id');
     }
 
     public function communityDesigns(): HasMany

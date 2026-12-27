@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BargainController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DesignController;
+use App\Http\Controllers\Admin\ExchangeController;
 use App\Http\Controllers\Admin\ExperienceLegacyController;
 use App\Http\Controllers\Admin\HumanityController;
 use App\Http\Controllers\Admin\IntelligenceController;
@@ -45,6 +46,7 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
 
     Route::get('/products', [ProductController::class, 'index'])->middleware('permission:products.view')->name('products.index');
     Route::post('/products', [ProductController::class, 'store'])->middleware('permission:products.create')->name('products.store');
+    Route::patch('/products/{product}/exchange', [ProductController::class, 'toggleExchange'])->middleware('permission:products.update')->name('products.toggleExchange');
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])->middleware('permission:products.delete')->name('products.destroy');
 
     Route::get('/categories', [ProductController::class, 'categories'])->middleware('permission:categories.view')->name('categories.index');
@@ -72,6 +74,9 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
 
     Route::get('/bargains', [BargainController::class, 'index'])->middleware('permission:bargains.view')->name('bargains.index');
     Route::patch('/bargains/{offer}', [BargainController::class, 'update'])->middleware('permission:bargains.update')->name('bargains.update');
+
+    Route::get('/exchanges', [ExchangeController::class, 'index'])->middleware('permission:exchanges.view')->name('exchanges.index');
+    Route::patch('/exchanges/{listing}', [ExchangeController::class, 'update'])->middleware('permission:exchanges.update')->name('exchanges.update');
 
     Route::get('/supply', [SupplyController::class, 'index'])->middleware('permission:supply.view')->name('supply.index');
     Route::post('/supply/factories', [SupplyController::class, 'storeFactory'])->middleware('permission:supply.create')->name('supply.factories.store');

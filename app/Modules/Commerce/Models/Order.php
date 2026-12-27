@@ -3,6 +3,7 @@
 namespace App\Modules\Commerce\Models;
 
 use App\Models\User;
+use App\Modules\Exchange\Models\ExchangeListing;
 use App\Modules\Humanity\Models\HumanityImpact;
 use App\Modules\Passport\Models\ProductPassport;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,8 @@ class Order extends Model
         'payment_status',
         'fulfillment_status',
         'humanity_contribution_id',
+        'delivery_mode',
+        'preferred_delivery_date',
     ];
 
     protected function casts(): array
@@ -51,5 +54,10 @@ class Order extends Model
     public function passports(): HasMany
     {
         return $this->hasMany(ProductPassport::class);
+    }
+
+    public function exchangeListings(): HasMany
+    {
+        return $this->hasMany(ExchangeListing::class, 'order_id');
     }
 }

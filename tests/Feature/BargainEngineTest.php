@@ -249,4 +249,50 @@ class BargainEngineTest extends TestCase
             ->assertJsonPath('active_offer', null)
             ->assertJsonCount(3, 'options');
     }
+
+    public function test_expired_counter_offer_returns_graceful_flash_error_and_admin_counter_refreshes_expiry(): void
+    {
+        $customer = $this->createCustomer();
+        $seller = $this->createSeller();
+        $product = $this->createProduct(310.00, 255.00);
+
+        $offer = BargainOffer::create([
+            'product_id' => $product->id,
+            'user_id' => $customer->id,
+            'offered_price' => 265.00,
+            'counter_price' => 280.00,
+            'status' => 'countered',
+            'attempts' => 1,
+            'expires_at' => now()->subDays(2),
+        ]);
+
+        // Dashboard marks expired counter-offer accurately
+        $this->actingAs($customer)->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Dashboard', false)
+                ->where('bargainOffers.0.is_expired', true)
+            );
+
+        // Web POST redirects with flash error instead of unhandled 422 crash; JSON gets 422
+        $this->actingAs($customer)->from('/dashboard')->post("/bargains/{$offer->id}/accept-counter")
+            ->assertRedirect('/dashboard')
+            ->assertSessionHas('error');
+
+        $this->actingAs($customer)->postJson("/bargains/{$offer->id}/accept-counter")
+            ->assertStatus(422);
+
+        // Seller updating counter-offer refreshes the 48-hour expiration window
+        $this->actingAs($seller)->patch("/admin/bargains/{$offer->id}", [
+            'status' => 'countered',
+            'counter_price' => 285.00,
+        ])->assertRedirect();
+
+        $offer->refresh();
+        $this->assertFalse($offer->isExpired());
+
+        $this->actingAs($customer)->post("/bargains/{$offer->id}/accept-counter")
+            ->assertRedirect();
+        $this->assertSame('accepted', $offer->fresh()->status);
+    }
 }

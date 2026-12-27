@@ -12,6 +12,7 @@ use App\Http\Controllers\Customer\DashboardController;
 use App\Http\Controllers\Customer\ExchangeController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\HumanityWallController;
+use App\Http\Controllers\Customer\OrderExchangeController;
 use App\Http\Controllers\Customer\PassportController;
 use App\Http\Controllers\Customer\ProfileController;
 use App\Http\Controllers\Customer\ShopController;
@@ -54,6 +55,9 @@ Route::middleware([HandleInertiaRequests::class])->group(function (): void {
         Route::post('/auctions/{auction}/bid', [AuctionController::class, 'bid'])->name('auctions.bid');
         Route::post('/exchange', [ExchangeController::class, 'store'])->name('exchange.store');
         Route::post('/exchange/{listing}/purchase', [ExchangeController::class, 'purchase'])->name('exchange.purchase');
+        Route::post('/exchange/{listing}/propose-swap', [ExchangeController::class, 'proposeSwap'])->name('exchange.proposeSwap');
+        Route::patch('/exchange/{listing}/respond-swap', [ExchangeController::class, 'respondSwap'])->name('exchange.respondSwap');
+        Route::post('/orders/{order}/items/{orderItem}/exchange', [OrderExchangeController::class, 'store'])->name('orders.exchange.store');
         Route::post('/community', [CommunityController::class, 'store'])->name('community.store');
         Route::post('/community/follow/{user}', [CommunityController::class, 'follow'])->name('community.follow');
         Route::post('/community/polls/{poll}/vote', [CommunityController::class, 'votePoll'])->name('community.polls.vote');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Modules\Commerce\Models\Brand;
 use App\Modules\Commerce\Models\Category;
 use App\Modules\Commerce\Models\Collection;
@@ -41,10 +42,14 @@ class ProductController extends Controller
             'stock_qty' => ['required', 'integer', 'min:0'],
             'is_customizable' => ['nullable', 'boolean'],
             'enable_bargain' => ['nullable', 'boolean'],
+            'is_exchangeable' => ['nullable', 'boolean'],
+            'exchange_credit_pct' => ['nullable', 'integer', 'min:10', 'max:100'],
         ]);
 
         $data['slug'] = Str::slug($data['name']).'-'.Str::lower(Str::random(4));
         $data['is_customizable'] = $request->boolean('is_customizable');
+        $data['is_exchangeable'] = $request->boolean('is_exchangeable', true);
+        $data['exchange_credit_pct'] = (int) ($data['exchange_credit_pct'] ?? 70);
         $data['min_bargain_price'] = $request->boolean('enable_bargain', true)
             ? round((float) $data['base_price'] * 0.90, 2)
             : null;
@@ -54,6 +59,27 @@ class ProductController extends Controller
         Product::create($data);
 
         return redirect()->route('admin.products.index')->with('success', 'Product created successfully.');
+    }
+
+    public function toggleExchange(Request $request, Product $product): RedirectResponse
+    {
+        $data = $request->validate([
+            'is_exchangeable' => ['required', 'boolean'],
+            'exchange_credit_pct' => ['nullable', 'integer', 'min:10', 'max:100'],
+        ]);
+
+        $product->update([
+            'is_exchangeable' => (bool) $data['is_exchangeable'],
+            'exchange_credit_pct' => (int) ($data['exchange_credit_pct'] ?? $product->exchange_credit_pct ?? 70),
+        ]);
+
+        AuditLog::record('product.exchange_updated', $product, [
+            'is_exchangeable' => $product->is_exchangeable,
+            'exchange_credit_pct' => $product->exchange_credit_pct,
+        ], $request->user(), $request->ip());
+
+        return redirect()->route('admin.products.index')
+            ->with('success', "Exchange settings updated for {$product->sku}.");
     }
 
     public function destroy(Product $product): RedirectResponse

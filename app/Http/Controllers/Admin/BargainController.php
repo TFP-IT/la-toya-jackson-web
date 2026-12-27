@@ -52,6 +52,7 @@ class BargainController extends Controller
             'status' => $data['status'],
             'counter_price' => $data['status'] === 'countered' ? round((float) $data['counter_price'], 2) : null,
             'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? null) : null,
+            'expires_at' => in_array($data['status'], ['countered', 'accepted'], true) ? now()->addHours(48) : $offer->expires_at,
         ];
 
         $offer->update($payload);

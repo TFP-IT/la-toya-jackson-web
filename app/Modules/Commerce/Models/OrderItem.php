@@ -2,8 +2,10 @@
 
 namespace App\Modules\Commerce\Models;
 
+use App\Modules\Exchange\Models\ExchangeListing;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OrderItem extends Model
 {
@@ -37,5 +39,10 @@ class OrderItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function exchangeListings(): HasMany
+    {
+        return $this->hasMany(ExchangeListing::class, 'order_item_id');
     }
 }

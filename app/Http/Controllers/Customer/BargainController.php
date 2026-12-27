@@ -132,7 +132,18 @@ class BargainController extends Controller
     public function acceptCounter(Request $request, BargainOffer $offer): RedirectResponse
     {
         abort_unless($offer->user_id === $request->user()->id, 403);
-        abort_if($offer->status !== 'countered' || ! $offer->counter_price || $offer->isExpired(), 422, 'No active counter-offer is available.');
+
+        if ($offer->status !== 'countered' || ! $offer->counter_price || $offer->isExpired()) {
+            $message = $offer->isExpired()
+                ? 'This counter-offer has expired. Please start a fresh bargain from the Shop page.'
+                : 'No active counter-offer is available.';
+
+            if ($request->expectsJson()) {
+                abort(422, $message);
+            }
+
+            return back()->with('error', $message);
+        }
 
         $offer->update(['status' => 'accepted']);
 

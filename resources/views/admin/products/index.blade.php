@@ -73,6 +73,11 @@
                     <input type="number" name="stock_qty" value="50" required
                            class="w-full rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm text-gray-800 dark:text-white/90">
                 </div>
+                <div>
+                    <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Trade-In Ceiling (%)</label>
+                    <input type="number" name="exchange_credit_pct" value="70" min="10" max="100"
+                           class="w-full rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm text-gray-800 dark:text-white/90">
+                </div>
                 <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-4 pt-2">
                     <div class="flex flex-wrap items-center gap-5">
                         <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
@@ -82,6 +87,11 @@
                         <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
                             <input type="checkbox" name="enable_bargain" value="1" checked class="rounded border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
                             Enable Bargain (Max 10% discount)
+                        </label>
+                        <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
+                            <input type="hidden" name="is_exchangeable" value="0">
+                            <input type="checkbox" name="is_exchangeable" value="1" checked class="rounded border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                            Eligible for Product Exchange
                         </label>
                     </div>
                     <button type="submit" class="px-5 py-2 rounded-lg bg-brand-500 text-white text-xs font-semibold uppercase cursor-pointer">
@@ -106,6 +116,7 @@
                             <th class="px-5 py-3.5">Price</th>
                             <th class="px-5 py-3.5">Stock</th>
                             <th class="px-5 py-3.5">Studio</th>
+                            <th class="px-5 py-3.5">Exchange</th>
                             <th class="px-5 py-3.5 text-right">Actions</th>
                         </tr>
                     </thead>
@@ -125,6 +136,21 @@
                                 <td class="px-5 py-3.5 text-gray-800 dark:text-white/90">${{ number_format($product->base_price, 2) }}</td>
                                 <td class="px-5 py-3.5 text-gray-700 dark:text-gray-300">{{ $product->stock_qty }}</td>
                                 <td class="px-5 py-3.5 text-xs">{{ $product->is_customizable ? 'Enabled' : 'Locked' }}</td>
+                                <td class="px-5 py-3.5 text-xs">
+                                    @can('products.update')
+                                        <form method="POST" action="{{ route('admin.products.toggleExchange', $product) }}" class="inline-flex items-center gap-1.5">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="is_exchangeable" value="{{ $product->is_exchangeable ? 0 : 1 }}">
+                                            <input type="hidden" name="exchange_credit_pct" value="{{ $product->exchange_credit_pct ?? 70 }}">
+                                            <button type="submit" class="px-2 py-0.5 rounded-full text-[11px] font-medium cursor-pointer {{ $product->is_exchangeable ? 'bg-success-50 dark:bg-success-500/15 text-success-600 dark:text-success-500' : 'bg-gray-100 dark:bg-white/5 text-gray-500 dark:text-gray-400' }}">
+                                                {{ $product->is_exchangeable ? "Enabled ({$product->exchange_credit_pct}%)" : 'Disabled' }}
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span>{{ $product->is_exchangeable ? "Enabled ({$product->exchange_credit_pct}%)" : 'Disabled' }}</span>
+                                    @endcan
+                                </td>
                                 <td class="px-5 py-3.5 text-right">
                                     @can('products.delete')
                                         <form method="POST" action="{{ route('admin.products.destroy', $product) }}" data-confirm="Delete this product?">

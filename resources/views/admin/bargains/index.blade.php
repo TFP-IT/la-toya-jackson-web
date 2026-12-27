@@ -53,6 +53,8 @@
                                 </span>
                                 @if ($offer->redeemed_at)
                                     <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] uppercase bg-brand-50 dark:bg-brand-500/15 text-brand-500">Redeemed</span>
+                                @elseif ($offer->isExpired())
+                                    <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] uppercase bg-error-50 dark:bg-error-500/15 text-error-600 dark:text-error-500">Expired</span>
                                 @endif
                                 @if ($offer->counter_price)
                                     <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Counter: ${{ number_format($offer->counter_price, 2) }}</div>

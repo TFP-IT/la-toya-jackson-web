@@ -1,17 +1,65 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
-import { Award, Coins, HeartHandshake, Sparkles, ShoppingBag, Tag } from 'lucide-react';
+import { Award, Coins, HeartHandshake, Repeat, ShoppingBag, Sparkles, Tag, X } from 'lucide-react';
 
-export default function Dashboard({ transactions = [], humanityImpacts = [], designs = [], orders = [], bargainOffers = [] }) {
+export default function Dashboard({
+    transactions = [],
+    humanityImpacts = [],
+    designs = [],
+    orders = [],
+    bargainOffers = [],
+    exchangeRequests = [],
+    exchangeableProducts = [],
+}) {
     const { auth, errors } = usePage().props;
     const user = auth?.user;
     const [reofferPrices, setReofferPrices] = useState({});
+
+    const [exchangeTarget, setExchangeTarget] = useState(null);
+    const [exchangeForm, setExchangeForm] = useState({
+        target_product_id: '',
+        condition_grade: 'mint',
+        exchange_reason: 'size_or_fit',
+        description: '',
+    });
 
     const submitReoffer = (offer) => {
         const price = Number(reofferPrices[offer.id] ?? offer.floor_price ?? offer.offered_price);
         router.patch(`/bargains/${offer.id}/reoffer`, { offered_price: price }, { preserveScroll: true });
     };
+
+    const openOrderExchange = (order, item) => {
+        const defaultTarget = exchangeableProducts.find((p) => p.id !== item.product_id)?.id || exchangeableProducts[0]?.id || '';
+        setExchangeTarget({ order, item });
+        setExchangeForm({
+            target_product_id: defaultTarget,
+            condition_grade: 'mint',
+            exchange_reason: 'size_or_fit',
+            description: '',
+        });
+    };
+
+    const submitOrderExchange = (e) => {
+        e.preventDefault();
+        if (!exchangeTarget) return;
+
+        router.post(
+            `/orders/${exchangeTarget.order.id}/items/${exchangeTarget.item.id}/exchange`,
+            exchangeForm,
+            {
+                preserveScroll: true,
+                onSuccess: () => setExchangeTarget(null),
+            }
+        );
+    };
+
+    const selectedReplacement = exchangeableProducts.find(
+        (prod) => String(prod.id) === String(exchangeForm.target_product_id)
+    );
+    const orderExchangeDiff = exchangeTarget && selectedReplacement
+        ? Number((Number(selectedReplacement.base_price) - Number(exchangeTarget.item.unit_price)).toFixed(2))
+        : 0;
 
     return (
         <AppLayout>
@@ -22,7 +70,7 @@ export default function Dashboard({ transactions = [], humanityImpacts = [], des
                     <span className="text-xs uppercase tracking-[0.22em] text-[#C8A96E]">IdentityCRM & Loyalty</span>
                     <h1 className="mt-2 font-serif text-4xl text-[#F6F2EB]">Welcome back, {user?.name}</h1>
                     <p className="mt-2 text-sm text-white/60">
-                        Manage your LTJ Points Wallet, LTJ 365 Anniversary Credits, Bargain Offers, and verified Humanity Impact IDs.
+                        Manage your LTJ Points Wallet, LTJ 365 Anniversary Credits, Bargain Offers, Product Exchanges, and verified Humanity Impact IDs.
                     </p>
                 </div>
 
@@ -78,13 +126,15 @@ export default function Dashboard({ transactions = [], humanityImpacts = [], des
                             {bargainOffers.map((offer) => {
                                 const minAllowed = offer.floor_price ?? 1;
                                 const maxAllowed = offer.product ? Number((Number(offer.product.base_price) - 0.01).toFixed(2)) : undefined;
+                                const isExpired = Boolean(offer.is_expired && !offer.redeemed_at);
+                                const displayStatus = isExpired ? 'expired' : offer.status;
                                 return (
                                     <div key={offer.id} className="rounded-xl border border-white/10 bg-[#0A0A0B] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                                         <div>
                                             <div className="flex items-center gap-2">
                                                 <span className="font-mono text-xs text-[#C8A96E]">{offer.product?.sku}</span>
                                                 <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-white/10 text-white/80">
-                                                    {offer.status}
+                                                    {displayStatus}
                                                 </span>
                                                 <span className="text-[10px] text-white/45">Attempt #{offer.attempts}</span>
                                             </div>
@@ -113,7 +163,16 @@ export default function Dashboard({ transactions = [], humanityImpacts = [], des
                                                 <span className="text-xs text-emerald-300">Redeemed</span>
                                             )}
 
-                                            {offer.status === 'countered' && offer.counter_price && (
+                                            {isExpired && (
+                                                <Link
+                                                    href="/shop"
+                                                    className="px-3.5 py-1.5 rounded-full border border-[#C8A96E]/40 text-[#C8A96E] text-xs font-semibold hover:bg-[#C8A96E]/10"
+                                                >
+                                                    Start Fresh Bargain
+                                                </Link>
+                                            )}
+
+                                            {offer.status === 'countered' && offer.counter_price && !isExpired && (
                                                 <button
                                                     type="button"
                                                     onClick={() => router.post(`/bargains/${offer.id}/accept-counter`, {}, { preserveScroll: true })}
@@ -123,7 +182,7 @@ export default function Dashboard({ transactions = [], humanityImpacts = [], des
                                                 </button>
                                             )}
 
-                                            {['rejected', 'countered'].includes(offer.status) && !offer.redeemed_at && (
+                                            {['rejected', 'countered'].includes(offer.status) && !offer.redeemed_at && !isExpired && (
                                                 <div className="flex items-center gap-2">
                                                     <input
                                                         type="number"
@@ -147,6 +206,54 @@ export default function Dashboard({ transactions = [], humanityImpacts = [], des
                                     </div>
                                 );
                             })}
+                        </div>
+                    </div>
+                )}
+
+                {/* My Product Exchanges & Trade-Ins */}
+                {exchangeRequests.length > 0 && (
+                    <div className="mb-8 rounded-2xl border border-emerald-500/30 bg-white/[0.02] p-6">
+                        <h2 className="font-serif text-2xl text-[#F6F2EB] mb-5 flex items-center gap-2">
+                            <Repeat className="w-5 h-5 text-emerald-300" /> My Product Exchanges & Trade-Ins
+                        </h2>
+                        <div className="space-y-3">
+                            {exchangeRequests.map((ex) => (
+                                <div key={ex.id} className="rounded-xl border border-white/10 bg-[#0A0A0B] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                    <div>
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-200">
+                                                {ex.listing_type.replaceAll('_', ' ')}
+                                            </span>
+                                            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white/80">
+                                                {ex.status.replaceAll('_', ' ')}
+                                            </span>
+                                            {ex.order?.order_number && (
+                                                <span className="font-mono text-[11px] text-white/50">Orig: {ex.order.order_number}</span>
+                                            )}
+                                            {ex.settlement_order?.order_number && (
+                                                <span className="font-mono text-[11px] text-[#C8A96E]">
+                                                    Replacement: {ex.settlement_order.order_number} ({ex.settlement_order.fulfillment_status})
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="text-sm font-medium text-[#F6F2EB] mt-1">
+                                            {ex.product?.name}
+                                            {ex.target_product && ` → ${ex.target_product.name}`}
+                                        </div>
+                                        {ex.admin_notes && (
+                                            <div className="text-xs text-white/60 mt-1">Admin note: {ex.admin_notes}</div>
+                                        )}
+                                    </div>
+                                    <div className="text-xs text-right">
+                                        {Number(ex.credit_amount) > 0 && (
+                                            <div className="text-emerald-300 font-semibold">+${Number(ex.credit_amount).toFixed(2)} Credit</div>
+                                        )}
+                                        {Number(ex.price_difference) > 0 && (
+                                            <div className="text-[#C8A96E] font-semibold">Upgrade: +${Number(ex.price_difference).toFixed(2)}</div>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 )}
@@ -207,37 +314,156 @@ export default function Dashboard({ transactions = [], humanityImpacts = [], des
                     <h2 className="font-serif text-2xl text-[#F6F2EB] mb-5 flex items-center gap-2">
                         <ShoppingBag className="w-5 h-5 text-[#C8A96E]" /> Recent Orders
                     </h2>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="text-[11px] uppercase tracking-[0.16em] text-white/45 border-b border-white/10">
-                                <tr>
-                                    <th className="py-3 pr-4">Order #</th>
-                                    <th className="py-3 pr-4">Type</th>
-                                    <th className="py-3 pr-4">Total</th>
-                                    <th className="py-3 pr-4">Status</th>
-                                    <th className="py-3">Impact ID</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-white/5">
-                                {orders.map((order) => (
-                                    <tr key={order.id}>
-                                        <td className="py-3 pr-4 font-mono text-xs text-[#C8A96E]">{order.order_number}</td>
-                                        <td className="py-3 pr-4 uppercase text-xs text-white/70">{order.order_type}</td>
-                                        <td className="py-3 pr-4 text-[#F6F2EB]">${Number(order.total_amount).toFixed(2)}</td>
-                                        <td className="py-3 pr-4 uppercase text-xs text-emerald-300">{order.fulfillment_status}</td>
-                                        <td className="py-3 font-mono text-xs text-white/60">{order.humanity_contribution_id || '—'}</td>
-                                    </tr>
-                                ))}
-                                {orders.length === 0 && (
-                                    <tr>
-                                        <td colSpan={5} className="py-6 text-white/50 text-center">No orders yet.</td>
-                                    </tr>
+                    <div className="space-y-4">
+                        {orders.map((order) => (
+                            <div key={order.id} className="rounded-xl border border-white/10 bg-[#0A0A0B] p-4 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3 flex-wrap">
+                                        <span className="font-mono text-xs text-[#C8A96E]">{order.order_number}</span>
+                                        <span className="uppercase text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/75">{order.order_type}</span>
+                                        <span className="uppercase text-[10px] text-emerald-300">{order.fulfillment_status}</span>
+                                    </div>
+                                    <div className="text-xs text-white/65">
+                                        Total: <strong className="text-[#F6F2EB]">${Number(order.total_amount).toFixed(2)}</strong>
+                                        {order.humanity_contribution_id && ` · Impact: ${order.humanity_contribution_id}`}
+                                    </div>
+                                </div>
+
+                                {order.items?.length > 0 && (
+                                    <div className="pt-2 border-t border-white/10 space-y-2">
+                                        {order.items.map((item) => (
+                                            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                                                <div>
+                                                    <span className="text-[#F6F2EB] font-medium">{item.product_name}</span>
+                                                    <span className="text-white/45 ml-2">
+                                                        ({item.sku}) · Qty {item.quantity} · ${Number(item.unit_price).toFixed(2)}
+                                                    </span>
+                                                </div>
+                                                {item.can_exchange ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openOrderExchange(order, item)}
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#C8A96E]/45 text-[#C8A96E] hover:bg-[#C8A96E]/10 cursor-pointer"
+                                                    >
+                                                        <Repeat className="w-3 h-3" /> Exchange Product
+                                                    </button>
+                                                ) : item.has_exchange_request ? (
+                                                    <span className="text-emerald-300 text-[11px]">Exchange Requested</span>
+                                                ) : null}
+                                            </div>
+                                        ))}
+                                    </div>
                                 )}
-                            </tbody>
-                        </table>
+                            </div>
+                        ))}
+                        {orders.length === 0 && (
+                            <p className="py-4 text-white/50 text-center text-sm">No orders yet.</p>
+                        )}
                     </div>
                 </div>
             </div>
+
+            {/* Post-Purchase Order Exchange Modal */}
+            {exchangeTarget && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-6">
+                    <div className="w-full max-w-lg rounded-2xl border border-[#C8A96E]/40 bg-[#0D0D10] p-7 relative">
+                        <button
+                            type="button"
+                            onClick={() => setExchangeTarget(null)}
+                            className="absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+
+                        <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-emerald-300 mb-2">
+                            <Repeat className="w-3.5 h-3.5" /> Order Item Exchange Request
+                        </div>
+                        <h3 className="font-serif text-2xl text-[#F6F2EB]">{exchangeTarget.item.product_name}</h3>
+                        <p className="text-xs text-white/50 mt-1">
+                            Order {exchangeTarget.order.order_number} · Paid ${Number(exchangeTarget.item.unit_price).toFixed(2)} USD
+                        </p>
+
+                        {(errors?.target_product_id || errors?.exchange_reason || errors?.condition_grade) && (
+                            <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+                                {errors.target_product_id || errors.exchange_reason || errors.condition_grade}
+                            </div>
+                        )}
+
+                        <form onSubmit={submitOrderExchange} className="mt-5 space-y-4">
+                            <div>
+                                <label className="block text-xs text-white/60 mb-1">Exchange For Product</label>
+                                <select
+                                    value={exchangeForm.target_product_id}
+                                    onChange={(e) => setExchangeForm((p) => ({ ...p, target_product_id: e.target.value }))}
+                                    className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                    required
+                                >
+                                    {exchangeableProducts.map((prod) => (
+                                        <option key={prod.id} value={prod.id}>
+                                            {prod.sku} — {prod.name} (${Number(prod.base_price).toFixed(2)})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-xs text-white/60 mb-1">Exchange Reason</label>
+                                    <select
+                                        value={exchangeForm.exchange_reason}
+                                        onChange={(e) => setExchangeForm((p) => ({ ...p, exchange_reason: e.target.value }))}
+                                        className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                    >
+                                        <option value="size_or_fit">Size or Fit</option>
+                                        <option value="style_upgrade">Style Change / Upgrade</option>
+                                        <option value="color_preference">Color Preference</option>
+                                        <option value="damaged_item">Damaged / Defect</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-xs text-white/60 mb-1">Item Condition</label>
+                                    <select
+                                        value={exchangeForm.condition_grade}
+                                        onChange={(e) => setExchangeForm((p) => ({ ...p, condition_grade: e.target.value }))}
+                                        className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                    >
+                                        <option value="mint">Mint / Unworn</option>
+                                        <option value="excellent">Excellent</option>
+                                        <option value="good">Good</option>
+                                        <option value="needs_repair">Needs Repair</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="rounded-xl border border-white/10 bg-[#0A0A0B] p-3.5 text-xs text-white/75 flex justify-between">
+                                <span>Settlement Adjustment</span>
+                                <span className={`font-semibold ${orderExchangeDiff < 0 ? 'text-emerald-300' : 'text-[#C8A96E]'}`}>
+                                    {orderExchangeDiff > 0
+                                        ? `+$${orderExchangeDiff.toFixed(2)} upgrade difference`
+                                        : (orderExchangeDiff < 0
+                                            ? `+$${Math.abs(orderExchangeDiff).toFixed(2)} LTJ 365 Credit refund`
+                                            : 'Even exchange ($0.00 difference)')}
+                                </span>
+                            </div>
+
+                            <textarea
+                                rows={2}
+                                value={exchangeForm.description}
+                                onChange={(e) => setExchangeForm((p) => ({ ...p, description: e.target.value }))}
+                                placeholder="Size note, replacement instructions, or issue details..."
+                                className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                            />
+
+                            <button
+                                type="submit"
+                                className="w-full py-3 rounded-full bg-[#C8A96E] text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.18em] cursor-pointer"
+                            >
+                                Submit Exchange Request
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
         </AppLayout>
     );
 }

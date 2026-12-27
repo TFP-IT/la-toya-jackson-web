@@ -1,9 +1,16 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
-import { CheckCircle2, Crown, Layers, Palette, RefreshCw, ShieldCheck, ShoppingBag, Sparkles, Tag, X } from 'lucide-react';
+import { CheckCircle2, Crown, Layers, Palette, RefreshCw, Repeat, ShieldCheck, ShoppingBag, Sparkles, Tag, X } from 'lucide-react';
 
-export default function Shop({ products = [], activeTier = 'all', userBargains = {} }) {
+const CONDITION_MULTIPLIERS = {
+    mint: 1.0,
+    excellent: 0.85,
+    good: 0.7,
+    needs_repair: 0.4,
+};
+
+export default function Shop({ products = [], activeTier = 'all', userBargains = {}, exchangeableProducts = [] }) {
     const { auth, currency, errors } = usePage().props;
     const rate = currency?.rate || 1;
     const symbol = currency?.symbol || '$';
@@ -15,6 +22,16 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
     const [customPrice, setCustomPrice] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [modalError, setModalError] = useState('');
+
+    const [exchangeProduct, setExchangeProduct] = useState(null);
+    const [exchangeForm, setExchangeForm] = useState({
+        listing_type: 'trade_in',
+        target_product_id: '',
+        asking_price: '',
+        condition_grade: 'mint',
+        exchange_reason: '',
+        description: '',
+    });
 
     const filters = [
         { key: 'all', label: 'All Pieces', href: '/shop' },
@@ -57,6 +74,45 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
         } finally {
             setLoadingOptions(false);
         }
+    };
+
+    const openExchangeModal = (product) => {
+        if (!auth?.user) {
+            router.visit('/login');
+            return;
+        }
+
+        setExchangeProduct(product);
+        setExchangeForm({
+            listing_type: 'trade_in',
+            target_product_id: '',
+            asking_price: Number(Number(product.base_price) * 0.75).toFixed(2),
+            condition_grade: 'mint',
+            exchange_reason: '',
+            description: '',
+        });
+    };
+
+    const submitExchange = (e) => {
+        e.preventDefault();
+        if (!exchangeProduct) return;
+
+        router.post(
+            '/exchange',
+            {
+                product_id: exchangeProduct.id,
+                listing_type: exchangeForm.listing_type,
+                target_product_id: exchangeForm.target_product_id || null,
+                asking_price: exchangeForm.listing_type === 'resale' ? exchangeForm.asking_price : null,
+                condition_grade: exchangeForm.condition_grade,
+                exchange_reason: exchangeForm.exchange_reason || null,
+                description: exchangeForm.description || null,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => setExchangeProduct(null),
+            }
+        );
     };
 
     const submitInitialOffer = (e) => {
@@ -132,7 +188,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 <button
                     type="button"
                     onClick={() => loadBargainModal(product)}
-                    className="mt-4 inline-flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-md transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-md transition cursor-pointer"
                 >
                     <Tag className="w-3.5 h-3.5" />
                     Bargain with Seller (Up to 10% off)
@@ -165,7 +221,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
             <button
                 type="button"
                 onClick={() => loadBargainModal(product)}
-                className={`mt-4 inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-md transition cursor-pointer ${meta.cls}`}
+                className={`inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-md transition cursor-pointer ${meta.cls}`}
             >
                 <Tag className="w-3.5 h-3.5" />
                 {meta.label}
@@ -176,6 +232,18 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
     const activeOffer = modalData?.active_offer;
     const minAllowed = modalData?.floor_price ?? 1;
     const maxAllowed = modalData ? Number((Number(modalData.base_price) - 0.01).toFixed(2)) : undefined;
+
+    const computedTradeInCredit = exchangeProduct
+        ? (
+            Number(exchangeProduct.base_price) *
+            ((Number(exchangeProduct.exchange_credit_pct ?? 70)) / 100) *
+            (CONDITION_MULTIPLIERS[exchangeForm.condition_grade] ?? 0.7)
+        ).toFixed(2)
+        : '0.00';
+
+    const swapTargets = exchangeProduct
+        ? exchangeableProducts.filter((item) => item.id !== exchangeProduct.id)
+        : [];
 
     return (
         <AppLayout>
@@ -239,7 +307,27 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                 <p className="mt-1 text-xs text-[#C8A96E]/80">{product.collection?.name}</p>
                                 <p className="mt-3 text-sm text-white/60 leading-relaxed">{product.description}</p>
 
-                                {renderBargainTrigger(product)}
+                                <div className="mt-4 flex flex-wrap items-center gap-2">
+                                    {renderBargainTrigger(product)}
+                                    {product.is_exchangeable && (
+                                        <button
+                                            type="button"
+                                            onClick={() => openExchangeModal(product)}
+                                            className="inline-flex items-center gap-1.5 text-[11px] text-[#C8A96E] bg-[#C8A96E]/10 hover:bg-[#C8A96E]/20 px-3 py-1.5 rounded-md transition cursor-pointer"
+                                        >
+                                            <Repeat className="w-3.5 h-3.5" />
+                                            Exchange / Trade-In
+                                        </button>
+                                    )}
+                                    {product.active_exchange_count > 0 && (
+                                        <Link
+                                            href={`/exchange?product_id=${product.id}`}
+                                            className="inline-flex items-center gap-1 text-[11px] text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 px-2.5 py-1.5 rounded-md transition"
+                                        >
+                                            {product.active_exchange_count} on Exchange
+                                        </Link>
+                                    )}
+                                </div>
                             </div>
 
                             <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between gap-2">
@@ -272,6 +360,130 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                     ))}
                 </div>
             </div>
+
+            {/* Product Exchange / Trade-In Modal */}
+            {exchangeProduct && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-6">
+                    <div className="w-full max-w-lg rounded-2xl border border-[#C8A96E]/40 bg-[#0D0D10] p-7 relative">
+                        <button
+                            type="button"
+                            onClick={() => setExchangeProduct(null)}
+                            className="absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+
+                        <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-emerald-300 mb-2">
+                            <Repeat className="w-3.5 h-3.5" /> LTJ Circular Product Exchange
+                        </div>
+                        <h3 className="font-serif text-2xl text-[#F6F2EB]">{exchangeProduct.name}</h3>
+                        <p className="text-xs text-white/50 mt-1">
+                            {exchangeProduct.sku} · List ${Number(exchangeProduct.base_price).toFixed(2)} USD · Trade-in ceiling {exchangeProduct.exchange_credit_pct}%
+                        </p>
+
+                        {(errors?.asking_price || errors?.target_product_id || errors?.product_id) && (
+                            <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+                                {errors.asking_price || errors.target_product_id || errors.product_id}
+                            </div>
+                        )}
+
+                        <form onSubmit={submitExchange} className="mt-5 space-y-4">
+                            <div>
+                                <label className="block text-xs text-white/60 mb-1">Exchange Option</label>
+                                <select
+                                    value={exchangeForm.listing_type}
+                                    onChange={(e) => setExchangeForm((prev) => ({ ...prev, listing_type: e.target.value }))}
+                                    className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                >
+                                    <option value="trade_in">Trade-In for LTJ 365 Credit / Upgrade</option>
+                                    <option value="swap">List for Peer-to-Peer Product Swap</option>
+                                    <option value="resale">List for Escrow Resale (10% fee)</option>
+                                </select>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-xs text-white/60 mb-1">Item Condition</label>
+                                    <select
+                                        value={exchangeForm.condition_grade}
+                                        onChange={(e) => setExchangeForm((prev) => ({ ...prev, condition_grade: e.target.value }))}
+                                        className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                    >
+                                        <option value="mint">Mint (100%)</option>
+                                        <option value="excellent">Excellent (85%)</option>
+                                        <option value="good">Good (70%)</option>
+                                        <option value="needs_repair">Needs Repair (40%)</option>
+                                    </select>
+                                </div>
+
+                                {exchangeForm.listing_type === 'resale' ? (
+                                    <div>
+                                        <label className="block text-xs text-white/60 mb-1">Asking Price (USD)</label>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            min="1"
+                                            value={exchangeForm.asking_price}
+                                            onChange={(e) => setExchangeForm((prev) => ({ ...prev, asking_price: e.target.value }))}
+                                            className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                            required
+                                        />
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <label className="block text-xs text-white/60 mb-1">Desired Replacement (Optional)</label>
+                                        <select
+                                            value={exchangeForm.target_product_id}
+                                            onChange={(e) => setExchangeForm((prev) => ({ ...prev, target_product_id: e.target.value }))}
+                                            className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                        >
+                                            <option value="">Any / Store Credit</option>
+                                            {swapTargets.map((item) => (
+                                                <option key={item.id} value={item.id}>
+                                                    {item.name} (${Number(item.base_price).toFixed(2)})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
+                            </div>
+
+                            {exchangeForm.listing_type === 'trade_in' && (
+                                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-200 flex items-center justify-between">
+                                    <span>Estimated Trade-In Valuation</span>
+                                    <span className="text-sm font-semibold">${computedTradeInCredit} LTJ 365 Credit</span>
+                                </div>
+                            )}
+
+                            <div>
+                                <label className="block text-xs text-white/60 mb-1">Notes / Fit Details</label>
+                                <textarea
+                                    rows={2}
+                                    value={exchangeForm.description}
+                                    onChange={(e) => setExchangeForm((prev) => ({ ...prev, description: e.target.value }))}
+                                    placeholder="Describe garment condition, size, or passport details..."
+                                    className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-between gap-3 pt-1">
+                                <Link
+                                    href={`/exchange?product_id=${exchangeProduct.id}`}
+                                    className="text-xs text-[#C8A96E] hover:underline"
+                                >
+                                    View Existing Exchange Listings →
+                                </Link>
+                                <button
+                                    type="submit"
+                                    className="px-6 py-2.5 rounded-full bg-[#C8A96E] text-[#0A0A0B] text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                                >
+                                    Submit to Exchange
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             {/* Bargain Engine Modal */}
             {bargainProduct && (

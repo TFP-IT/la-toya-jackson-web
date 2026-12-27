@@ -16,6 +16,7 @@
                     ['name' => 'Sizes', 'route' => 'admin.sizes.index', 'active' => 'admin.sizes.*', 'can' => 'sizes.view'],
                 ]],
                 ['name' => 'Bargain Queue', 'icon' => 'chat', 'route' => 'admin.bargains.index', 'active' => 'admin.bargains.*', 'can' => 'bargains.view'],
+                ['name' => 'Exchange Queue', 'icon' => 'list', 'route' => 'admin.exchanges.index', 'active' => 'admin.exchanges.*', 'can' => 'exchanges.view'],
             ],
         ],
         [

@@ -45,6 +45,9 @@ class RbacSeeder extends Seeder
             'bargains.view' => ['bargains', 'View bargain offers queue'],
             'bargains.update' => ['bargains', 'Counter, accept, or reject bargain offers'],
 
+            'exchanges.view' => ['exchanges', 'View circular exchange listings, swaps, trade-ins, and order exchanges'],
+            'exchanges.update' => ['exchanges', 'Approve, complete escrow/trade-in payouts, or reject exchanges'],
+
             'orders.view' => ['orders', 'View customer orders and delivery statuses'],
             'orders.update' => ['orders', 'Update order fulfillment and delivery'],
 
@@ -115,7 +118,7 @@ class RbacSeeder extends Seeder
                 'is_system' => false,
                 'permissions' => [
                     'admin.access',
-                    'products.view', 'categories.view', 'brands.view', 'sizes.view', 'bargains.view', 'orders.view',
+                    'products.view', 'categories.view', 'brands.view', 'sizes.view', 'bargains.view', 'exchanges.view', 'orders.view',
                     'designs.view', 'humanity.view', 'supply.view', 'intelligence.view',
                     'pipeline.view', 'royalties.view', 'experience.view',
                     'roles.view', 'users.view', 'users.create', 'users.update', 'users.assign_role', 'audit.view',
@@ -139,7 +142,7 @@ class RbacSeeder extends Seeder
                     'categories.view', 'categories.create', 'categories.update', 'categories.delete',
                     'brands.view', 'brands.create', 'brands.update', 'brands.delete',
                     'sizes.view', 'sizes.create', 'sizes.update', 'sizes.delete',
-                    'bargains.view', 'bargains.update', 'intelligence.view', 'pipeline.view', 'experience.view',
+                    'bargains.view', 'bargains.update', 'exchanges.view', 'exchanges.update', 'intelligence.view', 'pipeline.view', 'experience.view',
                 ],
             ],
             'manufacturer_tailor' => [
@@ -162,7 +165,7 @@ class RbacSeeder extends Seeder
                 'description' => 'Oversight of royalties, bargains, humanity fund exports, and audit trails.',
                 'is_system' => false,
                 'permissions' => [
-                    'admin.access', 'products.view', 'bargains.view', 'orders.view', 'designs.view',
+                    'admin.access', 'products.view', 'bargains.view', 'exchanges.view', 'orders.view', 'designs.view',
                     'humanity.view', 'humanity.export', 'royalties.view', 'royalties.create', 'royalties.update',
                     'intelligence.view', 'audit.view',
                 ],
@@ -172,14 +175,14 @@ class RbacSeeder extends Seeder
                 'is_system' => false,
                 'permissions' => [
                     'admin.access', 'products.view', 'categories.view', 'brands.view', 'sizes.view', 'bargains.view',
-                    'orders.view', 'humanity.view', 'users.view',
+                    'exchanges.view', 'exchanges.update', 'orders.view', 'humanity.view', 'users.view',
                 ],
             ],
             'auditor' => [
                 'description' => 'Read-only compliance access across operations, exports, and audit logs.',
                 'is_system' => false,
                 'permissions' => [
-                    'admin.access', 'products.view', 'categories.view', 'brands.view', 'sizes.view', 'bargains.view', 'orders.view',
+                    'admin.access', 'products.view', 'categories.view', 'brands.view', 'sizes.view', 'bargains.view', 'exchanges.view', 'orders.view',
                     'designs.view', 'humanity.view', 'humanity.export', 'supply.view', 'intelligence.view',
                     'pipeline.view', 'royalties.view', 'experience.view', 'roles.view', 'users.view', 'audit.view',
                 ],
