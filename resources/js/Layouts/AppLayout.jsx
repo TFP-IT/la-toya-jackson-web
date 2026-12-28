@@ -33,7 +33,6 @@ export default function AppLayout({ children }) {
     const currentCurrency = currency?.code || 'USD';
     const cleanPath = (url || '').split('?')[0];
     const isBackstageRoute =
-        cleanPath.startsWith('/dashboard') ||
         cleanPath.startsWith('/login') ||
         cleanPath.startsWith('/register');
 

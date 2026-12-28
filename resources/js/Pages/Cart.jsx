@@ -1,20 +1,26 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowRight, CheckCircle2, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
-import GlassButton from '@/Components/ui/GlassButton';
-import GlassCard from '@/Components/ui/GlassCard';
-import MotionReveal from '@/Components/ui/MotionReveal';
 
 export default function Cart({ items = [], subtotal = 0, pricing = {}, availableCoupons = [] }) {
-    const { auth } = usePage().props;
+    const { auth, currency } = usePage().props;
+    const rate = currency?.rate || 1;
+    const symbol = currency?.symbol || '$';
     const [manualCode, setManualCode] = useState('');
+
+    const fmt = (val) =>
+        `${symbol}${(Number(val || 0) * rate).toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })}`;
 
     const displaySubtotal = Number(pricing?.subtotal ?? subtotal ?? 0);
     const discountAmount = Number(pricing?.discount_amount ?? 0);
     const deliveryFee = Number(pricing?.delivery_fee ?? 0);
     const estimatedTotal = Number(pricing?.estimated_total ?? displaySubtotal + deliveryFee);
     const appliedCoupon = pricing?.applied_coupon || null;
+    const couponError = pricing?.coupon_error || null;
     const freeDeliveryReason = pricing?.free_delivery_reason || null;
     const remainingForFreeShipping = Math.max(0, 60 - Math.max(0, displaySubtotal - discountAmount));
 
@@ -42,152 +48,162 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
         router.delete('/cart/coupon', { preserveScroll: true });
     };
 
-    const couponTicketCls = (coupon, isApplied) => {
-        if (isApplied) {
-            return 'ring-2 ring-[#C99838] bg-[#FAF3E0] border-[#C99838] text-[#121214]';
-        }
-        if (coupon.discount_type === 'free_delivery') {
-            return 'bg-[#F5F964] border-[#C9C92E] text-[#121214]';
-        }
-        if (coupon.category_slug === 'accessories') {
-            return 'bg-[#FDE2E7] border-[#E89CAE] text-[#9F1239]';
-        }
-        return 'bg-[#F7CCD5] border-[#DF98A8] text-[#121214]';
-    };
-
     return (
         <AppLayout>
             <Head title="Shopping Bag" />
 
-            <div className="max-w-5xl mx-auto px-6 py-16 space-y-10">
-                <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
+                {/* Editorial Header */}
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#383115]/15 pb-6 mb-10">
                     <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] ltj-gold-ink font-semibold">
+                        <span className="text-[11px] uppercase tracking-[0.2em] ltj-gold-ink font-medium">
                             Order Preparation · {items.length} {items.length === 1 ? 'Piece' : 'Pieces'}
                         </span>
-                        <h1 className="mt-2 font-serif text-4xl ltj-ink">My bag</h1>
+                        <h1 className="mt-1.5 font-serif text-4xl md:text-5xl font-normal ltj-ink">My Bag</h1>
                     </div>
 
-                    {/* Signature Espresso Leather + Gold Arched Handles Tote Graphic */}
                     {items.length > 0 && (
-                        <div className="flex items-center gap-3 px-4 py-2.5 rounded-sm bg-[#383115] text-[#FAF5E4] border border-[#E7C888]/35">
-                            <ShoppingBag className="w-4 h-4 text-[#F6E3A6] shrink-0" />
-                            <div>
-                                <div className="font-serif text-xs uppercase tracking-[0.2em] text-[#F4DCA7]">
-                                    La Toya Jackson
-                                </div>
-                                <div className="font-mono text-[10px] text-[#CFC7BC]">
-                                    {freeDeliveryReason || `$${remainingForFreeShipping.toFixed(2)} away from Free Delivery`}
-                                </div>
-                            </div>
+                        <div className="text-xs text-emerald-800 font-medium">
+                            {freeDeliveryReason || `${fmt(remainingForFreeShipping)} away from complimentary delivery`}
                         </div>
                     )}
                 </div>
 
                 {items.length === 0 ? (
-                    <MotionReveal>
-                        <GlassCard className="p-12 text-center bg-white">
-                            <ShoppingBag className="w-10 h-10 ltj-muted mx-auto mb-4" />
-                            <p className="ltj-muted mb-6">Your bag is currently empty.</p>
-                            <GlassButton href="/shop" variant="primary" size="lg">
-                                Explore Catalog <ArrowRight className="w-4 h-4" />
-                            </GlassButton>
-                        </GlassCard>
-                    </MotionReveal>
+                    <div className="py-20 text-center border-b border-[#383115]/15">
+                        <ShoppingBag className="w-8 h-8 ltj-muted mx-auto mb-4 opacity-60" />
+                        <p className="font-serif text-2xl ltj-ink mb-2">Your bag is empty</p>
+                        <p className="text-sm ltj-muted mb-7">Explore seasonal silhouettes and numbered atelier editions.</p>
+                        <Link
+                            href="/shop"
+                            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-sm bg-[#383115] text-[#FAF5E4] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#4F451D] transition"
+                        >
+                            Explore Catalog <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                    </div>
                 ) : (
-                    <div className="grid lg:grid-cols-3 gap-8 items-start">
-                        <div className="lg:col-span-2 space-y-5">
-                            <div className="space-y-4">
-                                {items.map((item, idx) => (
-                                    <MotionReveal key={item.id} delayMs={Math.min(idx * 55, 275)}>
-                                        <GlassCard interactive className="p-5 bg-white">
-                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                <div>
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <span className="text-[10px] font-mono uppercase ltj-gold-ink font-semibold">
+                    <div className="grid lg:grid-cols-12 gap-12 items-start">
+                        {/* Left Unboxed Boutique Ledger */}
+                        <div className="lg:col-span-8 space-y-12">
+                            <div className="divide-y divide-[#383115]/15 border-b border-[#383115]/15">
+                                {items.map((item) => {
+                                    const thumb = item.product?.thumbnail_url || item.product?.image_url || null;
+                                    return (
+                                        <div
+                                            key={item.id}
+                                            className="py-6 first:pt-0 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+                                        >
+                                            <div className="flex items-start gap-5 min-w-0">
+                                                <Link
+                                                    href={`/products/${item.product?.slug}`}
+                                                    className="w-20 sm:w-24 aspect-[4/5] shrink-0 overflow-hidden rounded-sm bg-[#EFE6DC]"
+                                                >
+                                                    {thumb && (
+                                                        <img
+                                                            src={thumb}
+                                                            alt={item.product?.name || 'Cart item'}
+                                                            className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
+                                                        />
+                                                    )}
+                                                </Link>
+
+                                                <div className="min-w-0 pt-0.5">
+                                                    <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.16em] ltj-muted">
+                                                        <span className="ltj-gold-ink font-medium">
                                                             {item.product?.sku}
                                                         </span>
-                                                        {item.bargain_offer_id && (
-                                                            <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full ltj-badge-emerald">
-                                                                Accepted Offer
-                                                            </span>
-                                                        )}
                                                         {item.customization_snapshot?.size && (
-                                                            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full ltj-glass-well ltj-ink">
-                                                                Size {item.customization_snapshot.size}
-                                                            </span>
+                                                            <>
+                                                                <span aria-hidden="true">·</span>
+                                                                <span className="ltj-ink">
+                                                                    Size {item.customization_snapshot.size}
+                                                                </span>
+                                                            </>
                                                         )}
-                                                        {item.customization_snapshot?.monogram && (
-                                                            <span className="text-[10px] font-serif italic px-2.5 py-0.5 rounded-full bg-[#FBF0D6] border border-[#C99838]/40 text-[#8E641D]">
-                                                                Engraved: {item.customization_snapshot.monogram}
-                                                            </span>
+                                                        {item.bargain_offer_id && (
+                                                            <>
+                                                                <span aria-hidden="true">·</span>
+                                                                <span className="text-emerald-800 font-semibold">
+                                                                    Accepted Offer
+                                                                </span>
+                                                            </>
                                                         )}
                                                     </div>
+
                                                     <Link
                                                         href={`/products/${item.product?.slug}`}
-                                                        className="block font-serif text-lg ltj-ink hover:text-[#C40A20] transition mt-0.5"
+                                                        className="block font-serif text-xl ltj-ink hover:underline underline-offset-4 mt-1 truncate"
                                                     >
                                                         {item.product?.name}
                                                     </Link>
-                                                    <div className="font-mono text-xs ltj-muted mt-0.5">
-                                                        ${Number(item.unit_price).toFixed(2)} each
+
+                                                    <div className="text-xs ltj-muted mt-1 tabular-nums">
+                                                        {fmt(item.unit_price)} each
                                                     </div>
-                                                </div>
-                                                <div className="flex items-center gap-3 self-end sm:self-center">
-                                                    {item.bargain_offer_id ? (
-                                                        <span className="rounded-sm ltj-glass-well px-3 py-1.5 font-mono text-xs ltj-ink">
-                                                            Qty: 1
-                                                        </span>
-                                                    ) : (
-                                                        <select
-                                                            value={item.quantity}
-                                                            onChange={(e) => updateQty(item.id, Number(e.target.value))}
-                                                            className="rounded-sm ltj-input-glass px-3 py-1.5 text-sm font-mono"
-                                                        >
-                                                            {[1, 2, 3, 4, 5, 10].map((n) => (
-                                                                <option key={n} value={n}>
-                                                                    {n}
-                                                                </option>
-                                                            ))}
-                                                        </select>
+
+                                                    {item.customization_snapshot?.monogram && (
+                                                        <div className="text-xs font-serif italic ltj-gold-ink mt-1.5">
+                                                            Monogram: {item.customization_snapshot.monogram}
+                                                        </div>
                                                     )}
-                                                    <span className="w-20 text-right font-mono font-semibold ltj-ink">
-                                                        ${(Number(item.unit_price) * item.quantity).toFixed(2)}
-                                                    </span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => removeItem(item.id)}
-                                                        className="p-2 rounded-lg ltj-muted hover:text-[#C40A20] hover:bg-[#383115]/8 transition cursor-pointer"
-                                                        aria-label="Remove item"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
                                                 </div>
                                             </div>
-                                        </GlassCard>
-                                    </MotionReveal>
-                                ))}
+
+                                            <div className="flex items-center gap-4 self-end sm:self-center shrink-0">
+                                                {item.bargain_offer_id ? (
+                                                    <span className="px-3 py-1.5 rounded-sm border border-[#383115]/15 text-xs ltj-ink">
+                                                        Qty 1
+                                                    </span>
+                                                ) : (
+                                                    <select
+                                                        value={item.quantity}
+                                                        onChange={(e) => updateQty(item.id, Number(e.target.value))}
+                                                        aria-label={`Quantity for ${item.product?.name}`}
+                                                        className="rounded-sm ltj-input-glass px-3 py-1.5 text-xs font-mono"
+                                                    >
+                                                        {[1, 2, 3, 4, 5, 10].map((n) => (
+                                                            <option key={n} value={n}>
+                                                                {n}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                )}
+
+                                                <span className="w-24 text-right text-sm font-medium ltj-ink tabular-nums">
+                                                    {fmt(Number(item.unit_price) * item.quantity)}
+                                                </span>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeItem(item.id)}
+                                                    className="p-1.5 ltj-muted hover:text-[#C40A20] transition cursor-pointer"
+                                                    aria-label="Remove item"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
 
-                            {/* Interactive Pastel Coupon Ticket Tray */}
+                            {/* Editorial Promo Codes Section */}
                             {availableCoupons.length > 0 && (
-                                <GlassCard variant="elevated" className="p-5 space-y-4 bg-white">
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <span className="font-mono text-[10px] uppercase tracking-[0.2em] ltj-muted font-semibold flex items-center gap-1.5">
-                                            <Tag className="w-3.5 h-3.5 ltj-gold-ink" /> Tap a coupon to use it
-                                        </span>
+                                <div className="space-y-5">
+                                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#383115]/15 pb-3">
+                                        <h2 className="font-serif text-2xl ltj-ink">Available Codes</h2>
                                         {appliedCoupon && (
                                             <button
                                                 type="button"
                                                 onClick={removeCoupon}
-                                                className="inline-flex items-center gap-1 font-mono text-[10px] text-[#C40A20] hover:underline cursor-pointer"
+                                                className="inline-flex items-center gap-1 text-xs text-[#C40A20] hover:underline cursor-pointer"
                                             >
-                                                <X className="w-3 h-3" /> Clear ({appliedCoupon.code})
+                                                <X className="w-3.5 h-3.5" /> Remove {appliedCoupon.code}
                                             </button>
                                         )}
                                     </div>
 
-                                    <div className="grid sm:grid-cols-2 gap-2.5">
+                                    <div className="grid sm:grid-cols-2 gap-3.5">
                                         {availableCoupons.map((coupon) => {
                                             const isApplied = appliedCoupon?.id === coupon.id;
                                             return (
@@ -197,100 +213,118 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                                     onClick={() =>
                                                         isApplied ? removeCoupon() : applyCouponById(coupon.id)
                                                     }
-                                                    className={`rounded-sm border-2 border-dashed p-3 text-left transition cursor-pointer flex items-center justify-between gap-2 ${couponTicketCls(coupon, isApplied)}`}
+                                                    className={`group rounded-sm border text-left transition cursor-pointer flex items-stretch overflow-hidden ${
+                                                        isApplied
+                                                            ? 'border-[#383115] bg-[#F6EFE0]'
+                                                            : 'border-[#383115]/16 bg-white/80 hover:border-[#383115]/45'
+                                                    }`}
                                                 >
-                                                    <div>
-                                                        <div className="font-mono text-xs font-bold">
+                                                    <div
+                                                        className={`w-24 shrink-0 px-2.5 py-3 flex flex-col items-center justify-center text-center border-r border-dashed transition-colors ${
+                                                            isApplied
+                                                                ? 'bg-[#383115] text-[#F6E3A6] border-[#383115]/40'
+                                                                : 'bg-[#F1ECE2] text-[#2C2611] border-[#383115]/20 group-hover:bg-[#383115] group-hover:text-[#F6E3A6]'
+                                                        }`}
+                                                    >
+                                                        <span className="font-serif text-sm font-semibold leading-tight">
                                                             {coupon.badge_text || coupon.code}
-                                                        </div>
-                                                        <div className="text-[11px] opacity-80 mt-0.5">
-                                                            {coupon.subtitle || coupon.title}
-                                                        </div>
-                                                    </div>
-                                                    {isApplied ? (
-                                                        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                                                    ) : (
-                                                        <span className="font-mono text-[10px] uppercase font-bold shrink-0">
-                                                            Apply
                                                         </span>
-                                                    )}
+                                                    </div>
+
+                                                    <div className="flex-1 min-w-0 px-3.5 py-3 flex items-center justify-between gap-2">
+                                                        <div className="min-w-0">
+                                                            <div className="font-mono text-[10px] font-semibold tracking-wider text-[#383115] uppercase truncate">
+                                                                {coupon.code}
+                                                            </div>
+                                                            <div className="text-[11px] ltj-muted line-clamp-2 mt-0.5 leading-snug">
+                                                                {coupon.subtitle || coupon.title}
+                                                            </div>
+                                                        </div>
+                                                        {isApplied ? (
+                                                            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                                                        ) : (
+                                                            <span className="text-[10px] uppercase tracking-[0.14em] font-semibold ltj-gold-ink shrink-0">
+                                                                Apply
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </button>
                                             );
                                         })}
                                     </div>
 
-                                    <form onSubmit={applyManualCoupon} className="flex gap-2 pt-1">
+                                    {couponError && (
+                                        <div className="rounded-sm ltj-badge-rose px-3.5 py-2.5 text-xs">
+                                            {couponError}
+                                        </div>
+                                    )}
+
+                                    <form onSubmit={applyManualCoupon} className="flex gap-2.5 max-w-md pt-1">
                                         <input
                                             type="text"
                                             value={manualCode}
                                             onChange={(e) => setManualCode(e.target.value)}
-                                            placeholder="Have a promo code? (e.g., BAG20)"
-                                            className="flex-1 rounded-sm ltj-input-glass px-3.5 py-2 text-xs font-mono uppercase"
+                                            placeholder="Enter promo code (e.g. BAG20)"
+                                            className="flex-1 rounded-sm ltj-input-glass px-3.5 py-2.5 text-xs font-mono uppercase"
                                         />
-                                        <GlassButton type="submit" variant="ivory" size="sm">
+                                        <button
+                                            type="submit"
+                                            className="px-5 py-2.5 rounded-sm border border-[#383115]/25 bg-white/85 text-[11px] uppercase tracking-[0.16em] font-medium ltj-ink hover:border-[#383115] transition cursor-pointer whitespace-nowrap"
+                                        >
                                             Apply Code
-                                        </GlassButton>
+                                        </button>
                                     </form>
-                                </GlassCard>
+                                </div>
                             )}
                         </div>
 
-                        {/* Clean White Bag Receipt Card */}
-                        <MotionReveal delayMs={100}>
-                            <GlassCard variant="elevated" className="p-6 h-fit space-y-4 bg-white border-t-4 border-t-[#D5AA52]">
-                                <h2 className="font-serif text-xl ltj-ink">Order Summary</h2>
-                                <div className="space-y-2.5 text-sm border-b ltj-divider pb-4">
-                                    <div className="flex justify-between ltj-muted">
-                                        <span>Subtotal</span>
-                                        <span className="font-mono font-semibold ltj-ink">
-                                            ${displaySubtotal.toFixed(2)}
-                                        </span>
-                                    </div>
-                                    {discountAmount > 0 && (
-                                        <div className="flex justify-between text-emerald-700 font-medium">
-                                            <span>Coupon ({appliedCoupon?.code})</span>
-                                            <span className="font-mono">-${discountAmount.toFixed(2)}</span>
-                                        </div>
-                                    )}
-                                    <div className="flex justify-between ltj-muted">
-                                        <span className="inline-flex items-center gap-1.5">
-                                            <Truck className="w-3.5 h-3.5 ltj-gold-ink" /> Delivery
-                                        </span>
-                                        <span className={`font-mono font-semibold ${deliveryFee === 0 ? 'text-emerald-700' : 'ltj-ink'}`}>
-                                            {deliveryFee === 0 ? 'FREE' : `$${deliveryFee.toFixed(2)}`}
-                                        </span>
-                                    </div>
-                                    {freeDeliveryReason && (
-                                        <div className="text-[11px] font-mono text-emerald-700 font-medium">
-                                            ✓ {freeDeliveryReason}
-                                        </div>
-                                    )}
-                                </div>
+                        {/* Right Architectural Order Summary Rail */}
+                        <aside className="lg:col-span-4 rounded-sm border border-[#383115]/16 bg-white/88 p-7 space-y-5 lg:sticky lg:top-24">
+                            <h2 className="font-serif text-2xl ltj-ink border-b border-[#383115]/12 pb-3">
+                                Order Summary
+                            </h2>
 
-                                <div className="flex justify-between items-baseline">
-                                    <span className="font-mono text-xs uppercase tracking-wider ltj-muted">
-                                        TOTAL
-                                    </span>
-                                    <span className="font-serif text-2xl font-bold ltj-ink">
-                                        ${estimatedTotal.toFixed(2)}
+                            <div className="space-y-3 text-sm border-b border-[#383115]/12 pb-5">
+                                <div className="flex justify-between ltj-muted">
+                                    <span>Subtotal</span>
+                                    <span className="font-medium ltj-ink tabular-nums">{fmt(displaySubtotal)}</span>
+                                </div>
+                                {discountAmount > 0 && (
+                                    <div className="flex justify-between text-emerald-800 font-medium">
+                                        <span>Code ({appliedCoupon?.code})</span>
+                                        <span className="tabular-nums">-{fmt(discountAmount)}</span>
+                                    </div>
+                                )}
+                                <div className="flex justify-between ltj-muted">
+                                    <span>Delivery</span>
+                                    <span className={`font-medium tabular-nums ${deliveryFee === 0 ? 'text-emerald-800' : 'ltj-ink'}`}>
+                                        {deliveryFee === 0 ? 'Complimentary' : fmt(deliveryFee)}
                                     </span>
                                 </div>
+                                {freeDeliveryReason && (
+                                    <div className="text-[11px] text-emerald-800">
+                                        ✓ {freeDeliveryReason}
+                                    </div>
+                                )}
+                            </div>
 
-                                <div className="ltj-badge-emerald rounded-sm p-3 text-xs">
-                                    Includes 1 verified Buy One, Give One garment allocation at checkout.
-                                </div>
+                            <div className="flex justify-between items-baseline">
+                                <span className="text-xs uppercase tracking-[0.16em] ltj-muted">Total</span>
+                                <span className="font-serif text-3xl ltj-ink tabular-nums">{fmt(estimatedTotal)}</span>
+                            </div>
 
-                                <GlassButton
-                                    href={auth?.user ? '/checkout' : '/login'}
-                                    variant="primary"
-                                    size="lg"
-                                    className="w-full"
-                                >
-                                    {auth?.user ? `Check out · $${estimatedTotal.toFixed(2)}` : 'Log in to check out'}{' '}
-                                    <ArrowRight className="w-4 h-4" />
-                                </GlassButton>
-                            </GlassCard>
-                        </MotionReveal>
+                            <p className="text-xs ltj-muted leading-relaxed">
+                                Includes 1 verified Buy One, Give One essential garment allocation at checkout.
+                            </p>
+
+                            <Link
+                                href={auth?.user ? '/checkout' : '/login'}
+                                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-sm bg-[#383115] text-[#FAF5E4] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#4F451D] transition whitespace-nowrap"
+                            >
+                                {auth?.user ? `Checkout · ${fmt(estimatedTotal)}` : 'Sign in to Checkout'}{' '}
+                                <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                        </aside>
                     </div>
                 )}
             </div>

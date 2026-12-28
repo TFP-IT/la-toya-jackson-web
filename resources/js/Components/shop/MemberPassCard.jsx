@@ -39,53 +39,49 @@ export default function MemberPassCard({ user, loyalty }) {
     return (
         <>
             <div className="flex flex-col items-center">
-                {/* Crimson & Gold Lanyard Clasp */}
-                <div className="flex flex-col items-center" aria-hidden="true">
-                    <div className="w-1.5 h-4 rounded-t-full bg-gradient-to-b from-[#C40A20] to-[#E7C888]" />
-                    <div className="w-8 h-3 rounded-full border-2 border-[#E7C888]/85 bg-[#2A240E]" />
-                </div>
-
-                {/* Iridescent Holographic Member Pass */}
+                {/* Editorial Antique Olive-Bronze Member Pass */}
                 <button
                     ref={plateRef}
                     type="button"
                     onClick={handleFlip}
-                    className="relative w-full max-w-xs rounded-3xl border border-[#E7C888]/65 p-6 text-left shadow-[0_20px_48px_rgba(46,34,26,0.34)] cursor-pointer transition-shadow hover:shadow-[0_24px_56px_rgba(213,170,82,0.32)] overflow-hidden"
+                    className="relative w-full max-w-xs rounded-sm border border-[#E7C888]/45 p-6 text-left shadow-[0_18px_38px_-14px_rgba(42,36,14,0.28)] cursor-pointer overflow-hidden"
                     style={{
                         background: flipped
-                            ? 'linear-gradient(155deg, rgba(20,17,12,0.98), rgba(9,9,13,0.98))'
-                            : 'linear-gradient(145deg, #F6EFE6 0%, #F7DFC4 46%, #E8C794 100%)',
+                            ? 'linear-gradient(155deg, #2A240E 0%, #383115 100%)'
+                            : 'linear-gradient(155deg, #383115 0%, #4F451D 55%, #383115 100%)',
                     }}
                     aria-label="Flip member pass card"
                 >
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 opacity-45"
-                        style={{
-                            background:
-                                'radial-gradient(240px 140px at 20% 0%, rgba(255,255,255,0.45), transparent 65%)',
-                        }}
-                    />
-
                     {!flipped ? (
-                        <div className="relative z-10 flex flex-col items-center text-center space-y-4">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#141210] font-semibold">
-                                La Toya Jackson
-                            </span>
-
-                            <div className="w-full py-5 rounded-2xl border border-white/60 bg-gradient-to-br from-white/85 via-[#F9DEE4]/80 to-[#DFDDFB]/80 shadow-inner flex items-center justify-center">
-                                <span className="font-serif text-5xl font-bold text-[#141210]">{initial}</span>
-                            </div>
-
-                            <div className="font-mono text-base font-bold uppercase tracking-[0.2em] text-[#141210]">
-                                {user?.name}
-                            </div>
-
-                            <div className="w-full pt-3 border-t border-black/15 flex items-center justify-between text-[11px] font-mono">
-                                <span className="uppercase tracking-[0.18em] text-[#8E6727] font-bold">
-                                    {current.name}
+                        <div className="relative z-10 flex flex-col items-start space-y-5">
+                            <div className="w-full flex items-center justify-between">
+                                <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#F6E3A6]">
+                                    La Toya FAST
                                 </span>
-                                <span className="inline-flex items-center gap-1 text-[#141210]/75">
+                                <span className="font-mono text-[9px] uppercase tracking-[0.18em] px-2 py-0.5 rounded-sm border border-[#E7C888]/40 text-[#E7C888]">
+                                    Tier {current.level}
+                                </span>
+                            </div>
+
+                            <div className="w-full py-5 border-y border-[#E7C888]/22 flex items-center gap-4">
+                                <div className="w-12 h-12 rounded-sm border border-[#E7C888]/55 bg-[#2A240E] flex items-center justify-center shrink-0">
+                                    <span className="font-serif text-2xl text-[#F6E3A6]">{initial}</span>
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="font-serif text-lg text-[#FAF5E4] truncate">
+                                        {user?.name}
+                                    </div>
+                                    <div className="text-[10px] uppercase tracking-[0.2em] text-[#D5CCA8]">
+                                        {current.name} Member
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="w-full flex items-center justify-between text-[11px] font-mono">
+                                <span className="text-[#F6E3A6] tabular-nums">
+                                    {points.toLocaleString()} PTS
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-[#D5CCA8]">
                                     <RotateCw className="w-3 h-3" /> Tap to flip
                                 </span>
                             </div>
@@ -121,31 +117,31 @@ export default function MemberPassCard({ user, loyalty }) {
                 </button>
 
                 {/* Points & Tier Quick Summary */}
-                <div className="w-full max-w-xs mt-4 rounded-2xl p-4 space-y-2.5 bg-[#383115] border border-[#E7C888]/48 shadow-[0_0_20px_rgba(213,170,82,0.16)]">
+                <div className="w-full max-w-xs mt-3 rounded-sm p-4 space-y-2.5 bg-white/88 border border-[#383115]/14">
                     <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em]">
-                        <span className="text-[#E7C888]">Tier {current.level} · {current.name}</span>
+                        <span className="ltj-gold-ink font-semibold">Tier {current.level} · {current.name}</span>
                         <button
                             type="button"
                             onClick={() => setRoadmapOpen(true)}
-                            className="text-[#F5EFE6] hover:text-[#E7C888] underline cursor-pointer"
+                            className="ltj-ink hover:ltj-gold-ink underline cursor-pointer"
                         >
                             All tiers
                         </button>
                     </div>
 
                     <div className="flex items-baseline justify-between">
-                        <span className="font-serif text-3xl text-[#F5EFE6]">{points.toLocaleString()}</span>
-                        <span className="font-mono text-xs text-[#B4ADA2]">points</span>
+                        <span className="font-serif text-3xl ltj-ink tabular-nums">{points.toLocaleString()}</span>
+                        <span className="font-mono text-xs ltj-muted">points</span>
                     </div>
 
-                    <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                    <div className="h-1.5 rounded-sm bg-[#383115]/12 overflow-hidden">
                         <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#A87E37] via-[#F4DCA7] to-[#E7C888] transition-all duration-700"
+                            className="h-full rounded-sm bg-gradient-to-r from-[#383115] via-[#C99838] to-[#E7C888] transition-all duration-700"
                             style={{ width: `${loyalty?.progress_pct ?? 10}%` }}
                         />
                     </div>
 
-                    <p className="text-[11px] text-[#B4ADA2]">
+                    <p className="text-[11px] ltj-muted">
                         {next
                             ? `${Number(loyalty.points_to_next).toLocaleString()} more points to ${next.name}`
                             : 'Maximum Icon status unlocked'}

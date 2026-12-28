@@ -78,15 +78,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
         });
     };
 
-    const couponTicketClass = (coupon) => {
-        if (coupon.discount_type === 'free_delivery') {
-            return 'bg-[#F5F964] border-[#C9C92E] text-[#121214]';
-        }
-        if (coupon.category_slug === 'accessories') {
-            return 'bg-[#FDE2E7] border-[#E89CAE] text-[#9F1239]';
-        }
-        return 'bg-[#F7CCD5] border-[#DF98A8] text-[#121214]';
-    };
+    const couponTicketClass = () => 'bg-[#FAF8F3] border-[#383115]/18 text-[#2C2611] hover:border-[#383115]/45';
 
     return (
         <AppLayout>
