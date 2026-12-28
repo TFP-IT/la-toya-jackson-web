@@ -23,10 +23,14 @@
 
     <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-theme-lg dark:border-gray-800 dark:bg-white/3 sm:p-10"
         x-data="{ show: false }">
-        <div class="mb-8 text-center">
-            <div class="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-brand-500 text-base font-bold tracking-wider text-white shadow-theme-md">LTJ</div>
-            <h1 class="text-title-sm font-semibold text-gray-800 dark:text-white/90">Admin Command Center</h1>
-            <p class="mt-1.5 text-sm text-gray-500 dark:text-gray-400">Sign in to manage the LTJ platform</p>
+        <div class="mb-6 text-center">
+            <div class="mx-auto flex size-[95px] items-center justify-center rounded-2xl p-1.5 shadow-theme-md"
+                 style="background: linear-gradient(135deg, #d8ab4e 0%, #b88425 55%, #996a18 100%); box-shadow: 0 10px 22px -8px rgba(184, 132, 37, 0.6);">
+                <img src="{{ asset('admin-assets/img/logo.png') }}"
+                     alt="La Toya Jackson"
+                     class="h-full w-full object-contain"
+                     style="filter: brightness(0) invert(1) drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.35)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));">
+            </div>
         </div>
 
         @if ($errors->any())
