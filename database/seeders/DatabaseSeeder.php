@@ -653,5 +653,10 @@ class DatabaseSeeder extends Seeder
             'user_id' => $creator->id,
             'product_id' => $products['LTJ-FAST-005']->id,
         ]);
+
+        $this->call([
+            HumanityGovernanceSeeder::class,
+            RealisticStorefrontSeeder::class,
+        ]);
     }
 }

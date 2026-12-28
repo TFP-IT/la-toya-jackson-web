@@ -70,7 +70,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
 
                     {/* Signature Espresso Leather + Gold Arched Handles Tote Graphic */}
                     {items.length > 0 && (
-                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-[#141416] text-[#F4DCA7] border border-[#E7C888]/45 shadow-lg">
+                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-[#4A3B31] text-[#F4DCA7] border border-[#E7C888]/45 shadow-md">
                             <svg viewBox="0 0 40 40" className="w-9 h-9 shrink-0" fill="none" aria-hidden="true">
                                 <path d="M13 15 C13 7, 27 7, 27 15" stroke="#D5AA52" strokeWidth="2.4" strokeLinecap="round" />
                                 <rect x="6" y="15" width="28" height="20" rx="4" fill="#1F1E22" stroke="#E7C888" strokeWidth="1.4" />

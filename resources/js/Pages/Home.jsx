@@ -183,7 +183,7 @@ export default function Home({
                                         }`}
                                     >
                                         <div className="relative z-10 flex items-center justify-between">
-                                            <span className="font-mono text-[9px] uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/50 border border-white/20 text-[#F4DCA7]">
+                                            <span className="font-mono text-[9px] uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-[#4A3B31]/62 border border-white/25 text-[#F4DCA7]">
                                                 Look 0{idx + 1}
                                             </span>
                                             <span className="w-9 h-9 rounded-full ltj-btn-primary flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">

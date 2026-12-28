@@ -57,12 +57,12 @@ export default function Studio({ products = [], recentDesigns = [] }) {
 
             <div className="max-w-7xl mx-auto px-6 py-16">
                 <div className="mb-10">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] ltj-gold-ink">
                         Custom Tailoring
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">Co-Design Atelier</h1>
-                    <p className="mt-2 text-sm text-[#B4ADA2] max-w-2xl leading-relaxed">
-                        Every customizable silhouette pairs <strong className="text-[#F5EFE6]">House Tailoring Specs</strong> (fixed garment construction and seals) with <strong className="text-[#E7C888]">Custom Finishes</strong> submitted directly to community voting.
+                    <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">Co-Design Atelier</h1>
+                    <p className="mt-2 text-sm ltj-muted max-w-2xl leading-relaxed">
+                        Every customizable silhouette pairs <strong className="ltj-ink">House Tailoring Specs</strong> (fixed garment construction and seals) with <strong className="ltj-gold-ink">Custom Finishes</strong> submitted directly to community voting.
                     </p>
                 </div>
 
@@ -77,14 +77,14 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 onClick={() => setSelectedId(product.id)}
                                 className={`px-5 py-3 rounded-2xl text-left transition duration-200 cursor-pointer active:scale-95 ${
                                     active
-                                        ? 'ltj-glass-prestige ring-2 ring-[#E7C888] scale-[1.02] text-[#F5EFE6]'
-                                        : 'ltj-glass-panel text-[#B4ADA2] hover:text-[#F5EFE6] hover:-translate-y-0.5'
+                                        ? 'ltj-glass-prestige ring-2 ring-[#E7C888] scale-[1.02] ltj-ink'
+                                        : 'ltj-glass-panel ltj-muted hover:ltj-ink hover:-translate-y-0.5'
                                 }`}
                             >
-                                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#E7C888]">
+                                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] ltj-gold-ink">
                                     {product.sku}
                                 </span>
-                                <span className="font-serif text-base font-medium text-[#F5EFE6]">{product.name}</span>
+                                <span className="font-serif text-base font-medium ltj-ink">{product.name}</span>
                             </button>
                         );
                     })}
@@ -97,14 +97,14 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 <div className="flex items-center justify-between mb-6">
                                     <div className="flex items-center gap-3">
                                         <div className="w-10 h-10 rounded-xl ltj-glass-panel flex items-center justify-center">
-                                            <Lock className="w-4 h-4 text-[#E7C888]" />
+                                            <Lock className="w-4 h-4 ltj-gold-ink" />
                                         </div>
                                         <div>
-                                            <h2 className="font-serif text-xl text-[#F5EFE6]">House Tailoring Specs</h2>
-                                            <p className="text-xs text-[#B4ADA2]">Standard garment construction</p>
+                                            <h2 className="font-serif text-xl ltj-ink">House Tailoring Specs</h2>
+                                            <p className="text-xs ltj-muted">Standard garment construction</p>
                                         </div>
                                     </div>
-                                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[#B4ADA2]">
+                                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/10 border border-white/15 ltj-muted">
                                         Fixed
                                     </span>
                                 </div>
@@ -115,10 +115,10 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                             key={key}
                                             className="rounded-xl ltj-glass-panel p-4 flex items-center justify-between gap-4 transition-transform duration-200 hover:translate-x-0.5"
                                         >
-                                            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#B4ADA2]">
+                                            <span className="font-mono text-[11px] uppercase tracking-[0.12em] ltj-muted">
                                                 {key.replaceAll('_', ' ')}
                                             </span>
-                                            <span className="text-sm font-medium text-[#F5EFE6] text-right">{value}</span>
+                                            <span className="text-sm font-medium ltj-ink text-right">{value}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -130,14 +130,14 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 <div className="flex items-center justify-between mb-5">
                                     <div className="flex items-center gap-3">
                                         <div className="w-10 h-10 rounded-xl bg-[#E7C888]/15 border border-[#E7C888]/35 flex items-center justify-center">
-                                            <Palette className="w-4 h-4 text-[#E7C888]" />
+                                            <Palette className="w-4 h-4 ltj-gold-ink" />
                                         </div>
                                         <div>
-                                            <h2 className="font-serif text-xl text-[#F5EFE6]">Custom Finishes</h2>
-                                            <p className="text-xs text-[#E7C888]">Configure colorway and artwork details</p>
+                                            <h2 className="font-serif text-xl ltj-ink">Custom Finishes</h2>
+                                            <p className="text-xs ltj-gold-ink">Configure colorway and artwork details</p>
                                         </div>
                                     </div>
-                                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-[#E7C888]/15 border border-[#E7C888]/35 text-[#E7C888]">
+                                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-[#E7C888]/15 border border-[#E7C888]/35 ltj-gold-ink">
                                         Editable
                                     </span>
                                 </div>
@@ -150,16 +150,16 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                             style={{ backgroundColor: activeSwatch || '#E7C888' }}
                                         />
                                         <div>
-                                            <div className="font-mono text-[10px] uppercase tracking-wider text-[#B4ADA2]">
+                                            <div className="font-mono text-[10px] uppercase tracking-wider ltj-muted">
                                                 Active Specification
                                             </div>
-                                            <div className="text-xs font-medium text-[#F5EFE6]">
+                                            <div className="text-xs font-medium ltj-ink">
                                                 {selectedProduct.name}
                                                 {activeSwatch && ` · ${activeSwatch}`}
                                             </div>
                                         </div>
                                     </div>
-                                    <span className="font-mono text-[10px] text-[#E7C888]">
+                                    <span className="font-mono text-[10px] ltj-gold-ink">
                                         {(selectedProduct.customizable_zones_config || []).length} Zones
                                     </span>
                                 </div>
@@ -171,8 +171,8 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                         const isColor = zone.zone === 'colorway';
                                         return (
                                             <div key={zone.zone}>
-                                                <label className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#B4ADA2] mb-2.5">
-                                                    {zone.label} · <span className="text-[#F5EFE6]">{current}</span>
+                                                <label className="block font-mono text-[11px] uppercase tracking-[0.14em] ltj-muted mb-2.5">
+                                                    {zone.label} · <span className="ltj-ink">{current}</span>
                                                 </label>
                                                 <div className="flex flex-wrap gap-2.5">
                                                     {(zone.options || []).map((opt) => (
@@ -190,7 +190,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                                                     : `px-3.5 py-2 rounded-xl text-xs ${
                                                                           current === opt
                                                                               ? 'ltj-btn-primary font-semibold scale-[1.03]'
-                                                                              : 'ltj-glass-panel text-[#F5EFE6] hover:border-[#E7C888]/45 hover:-translate-y-0.5'
+                                                                              : 'ltj-glass-panel ltj-ink hover:border-[#E7C888]/45 hover:-translate-y-0.5'
                                                                       }`
                                                             }`}
                                                             style={isColor ? { backgroundColor: opt } : undefined}
@@ -206,7 +206,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 </div>
 
                                 <form onSubmit={submitDesign} className="mt-8 pt-6 border-t border-white/10 space-y-3">
-                                    <label className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#B4ADA2]">
+                                    <label className="block font-mono text-[11px] uppercase tracking-[0.14em] ltj-muted">
                                         Design Concept Title
                                     </label>
                                     <input
@@ -232,26 +232,26 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                 )}
 
                 <div className="mt-16">
-                    <h2 className="font-serif text-2xl md:text-3xl text-[#F5EFE6] mb-6">Recent Submissions</h2>
+                    <h2 className="font-serif text-2xl md:text-3xl ltj-ink mb-6">Recent Submissions</h2>
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
                         {recentDesigns.map((design, idx) => (
                             <MotionReveal key={design.id} delayMs={Math.min(idx * 65, 330)}>
                                 <GlassCard tilt interactive className="p-6 h-full">
                                     <div className="flex items-center justify-between text-xs mb-3">
-                                        <span className="font-mono text-[#E7C888]">{design.design_code}</span>
-                                        <span className="uppercase tracking-wider text-[10px] px-2.5 py-0.5 rounded-full ltj-glass-well text-[#B4ADA2]">
+                                        <span className="font-mono ltj-gold-ink">{design.design_code}</span>
+                                        <span className="uppercase tracking-wider text-[10px] px-2.5 py-0.5 rounded-full ltj-glass-well ltj-muted">
                                             {design.status.replaceAll('_', ' ')}
                                         </span>
                                     </div>
-                                    <h3 className="font-serif text-lg text-[#F5EFE6]">
+                                    <h3 className="font-serif text-lg ltj-ink">
                                         {design.title || design.base_product?.name}
                                     </h3>
-                                    <p className="text-xs text-[#B4ADA2] mt-1">
+                                    <p className="text-xs ltj-muted mt-1">
                                         by {design.user?.name} · {design.base_product?.sku}
                                     </p>
-                                    <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-[#B4ADA2]">
-                                        <span className="flex items-center gap-1.5 text-[#F5EFE6] font-mono">
-                                            <ThumbsUp className="w-3.5 h-3.5 text-[#E7C888]" /> {design.votes_count} votes
+                                    <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-xs ltj-muted">
+                                        <span className="flex items-center gap-1.5 ltj-ink font-mono">
+                                            <ThumbsUp className="w-3.5 h-3.5 ltj-gold-ink" /> {design.votes_count} votes
                                         </span>
                                         <span className="capitalize">Tier: {design.user?.membership_tier}</span>
                                     </div>

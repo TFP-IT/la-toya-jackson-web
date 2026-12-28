@@ -193,7 +193,7 @@ export default function AmbientBackdrop({ mode = 'storefront' }) {
         <div
             className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-colors duration-700"
             style={{
-                backgroundColor: isBackstage ? '#0A0A0D' : storefrontPalette.bg,
+                backgroundColor: isBackstage ? '#2B2320' : storefrontPalette.bg,
             }}
             aria-hidden="true"
         >

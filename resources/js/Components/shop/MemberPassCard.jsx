@@ -42,7 +42,7 @@ export default function MemberPassCard({ user, loyalty }) {
                 {/* Crimson & Gold Lanyard Clasp */}
                 <div className="flex flex-col items-center" aria-hidden="true">
                     <div className="w-1.5 h-4 rounded-t-full bg-gradient-to-b from-[#C40A20] to-[#E7C888]" />
-                    <div className="w-8 h-3 rounded-full border-2 border-[#E7C888]/85 bg-[#0A0A0D]" />
+                    <div className="w-8 h-3 rounded-full border-2 border-[#E7C888]/85 bg-[#3A2E27]" />
                 </div>
 
                 {/* Iridescent Holographic Member Pass */}
@@ -50,7 +50,7 @@ export default function MemberPassCard({ user, loyalty }) {
                     ref={plateRef}
                     type="button"
                     onClick={handleFlip}
-                    className="relative w-full max-w-xs rounded-3xl border border-[#E7C888]/65 p-6 text-left shadow-[0_24px_60px_rgba(0,0,0,0.85)] cursor-pointer transition-shadow hover:shadow-[0_28px_70px_rgba(231,200,136,0.28)] overflow-hidden"
+                    className="relative w-full max-w-xs rounded-3xl border border-[#E7C888]/65 p-6 text-left shadow-[0_20px_48px_rgba(46,34,26,0.34)] cursor-pointer transition-shadow hover:shadow-[0_24px_56px_rgba(213,170,82,0.32)] overflow-hidden"
                     style={{
                         background: flipped
                             ? 'linear-gradient(155deg, rgba(20,17,12,0.98), rgba(9,9,13,0.98))'
@@ -121,7 +121,7 @@ export default function MemberPassCard({ user, loyalty }) {
                 </button>
 
                 {/* Points & Tier Quick Summary */}
-                <div className="w-full max-w-xs mt-4 rounded-2xl p-4 space-y-2.5 bg-[#121114] border border-[#E7C888]/35">
+                <div className="w-full max-w-xs mt-4 rounded-2xl p-4 space-y-2.5 bg-[#3B2F27] border border-[#E7C888]/40">
                     <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em]">
                         <span className="text-[#E7C888]">Tier {current.level} · {current.name}</span>
                         <button

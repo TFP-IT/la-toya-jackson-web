@@ -32,12 +32,12 @@ export default function Creators({ designs = [], podium = [] }) {
             <div className="max-w-7xl mx-auto px-6 py-16 space-y-14">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] ltj-gold-ink">
                             Community Curation
                         </span>
-                        <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">Creator Gallery</h1>
-                        <p className="mt-2 text-sm text-[#B4ADA2] max-w-2xl leading-relaxed">
-                            Vote on upcoming 45-day community designs. Selected concepts earn <strong className="text-[#F5EFE6]">2,500 LTJ Points</strong>; production runs earn <strong className="text-[#F5EFE6]">10,000 LTJ Points</strong> plus royalty eligibility.
+                        <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">Creator Gallery</h1>
+                        <p className="mt-2 text-sm ltj-muted max-w-2xl leading-relaxed">
+                            Vote on upcoming 45-day community designs. Selected concepts earn <strong className="ltj-ink">2,500 LTJ Points</strong>; production runs earn <strong className="ltj-ink">10,000 LTJ Points</strong> plus royalty eligibility.
                         </p>
                     </div>
                     <GlassButton href="/studio" variant="primary">
@@ -49,10 +49,10 @@ export default function Creators({ designs = [], podium = [] }) {
                 {orderedPodium.length > 0 && (
                     <section id="podium" className="space-y-4">
                         <div className="flex items-center justify-between">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888] flex items-center gap-1.5">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.24em] ltj-gold-ink flex items-center gap-1.5">
                                 <Trophy className="w-3.5 h-3.5" /> Competition Podium
                             </span>
-                            <span className="font-mono text-[10px] text-[#B4ADA2]">Top voted seasonal leaders</span>
+                            <span className="font-mono text-[10px] ltj-muted">Top voted seasonal leaders</span>
                         </div>
 
                         <div className="grid md:grid-cols-3 gap-5 items-end">
@@ -68,17 +68,17 @@ export default function Creators({ designs = [], podium = [] }) {
                                         }`}
                                     >
                                         <div className="flex items-center justify-between mb-3">
-                                            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#E7C888]">
+                                            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider ltj-gold-ink">
                                                 {isFirst && <Crown className="w-4 h-4" />} Rank #{leader.rank}
                                             </span>
-                                            <span className="font-mono text-xs text-[#F5EFE6]">
+                                            <span className="font-mono text-xs ltj-ink">
                                                 {Number(leader.votes_count || 0).toLocaleString()} votes
                                             </span>
                                         </div>
-                                        <div className="font-serif text-xl text-[#F5EFE6]">
+                                        <div className="font-serif text-xl ltj-ink">
                                             {leader.title || leader.base_product?.name}
                                         </div>
-                                        <div className="text-xs text-[#B4ADA2] mt-1">
+                                        <div className="text-xs ltj-muted mt-1">
                                             {leader.user?.name} · {leader.design_code}
                                         </div>
                                     </GlassCard>
@@ -94,15 +94,15 @@ export default function Creators({ designs = [], podium = [] }) {
                             <GlassCard tilt interactive className="p-6 h-full flex flex-col justify-between">
                                 <div>
                                     <div className="flex items-center justify-between text-xs mb-3">
-                                        <span className="font-mono text-[#E7C888]">{design.design_code}</span>
-                                        <span className="uppercase tracking-wider text-[10px] px-2.5 py-0.5 rounded-full ltj-glass-well text-[#B4ADA2]">
+                                        <span className="font-mono ltj-gold-ink">{design.design_code}</span>
+                                        <span className="uppercase tracking-wider text-[10px] px-2.5 py-0.5 rounded-full ltj-glass-well ltj-muted">
                                             {design.status.replaceAll('_', ' ')}
                                         </span>
                                     </div>
-                                    <h2 className="font-serif text-xl text-[#F5EFE6]">
+                                    <h2 className="font-serif text-xl ltj-ink">
                                         {design.title || design.base_product?.name}
                                     </h2>
-                                    <p className="text-xs text-[#B4ADA2] mt-1">
+                                    <p className="text-xs ltj-muted mt-1">
                                         by {design.user?.name} ({design.user?.membership_tier}) · {design.base_product?.sku}
                                     </p>
 
@@ -111,7 +111,7 @@ export default function Creators({ designs = [], podium = [] }) {
                                             {Object.entries(design.customization_payload).map(([k, v]) => (
                                                 <span
                                                     key={k}
-                                                    className="font-mono text-[10px] px-2.5 py-1 rounded-lg ltj-glass-well text-[#F5EFE6]"
+                                                    className="font-mono text-[10px] px-2.5 py-1 rounded-lg ltj-glass-well ltj-ink"
                                                 >
                                                     {k.replaceAll('_', ' ')}: {String(v)}
                                                 </span>
@@ -121,8 +121,8 @@ export default function Creators({ designs = [], podium = [] }) {
                                 </div>
 
                                 <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
-                                    <span className="font-mono text-sm font-semibold text-[#F5EFE6] flex items-center gap-1.5">
-                                        <Award className="w-4 h-4 text-[#E7C888]" />{' '}
+                                    <span className="font-mono text-sm font-semibold ltj-ink flex items-center gap-1.5">
+                                        <Award className="w-4 h-4 ltj-gold-ink" />{' '}
                                         <AnimatedCounter value={design.votes_count} /> votes
                                     </span>
                                     <GlassButton

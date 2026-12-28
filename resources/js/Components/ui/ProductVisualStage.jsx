@@ -223,7 +223,7 @@ export default function ProductVisualStage({
 
             {/* Tier / Custom Badge */}
             {badge && (
-                <span className="absolute top-3 left-3 z-20 rounded-full bg-[#121214]/90 border border-[#E7C888]/50 px-2.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-[#F6E3A6]">
+                <span className="absolute top-3 left-3 z-20 rounded-full bg-[#4A3B31]/85 border border-[#E7C888]/55 px-2.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-[#F6E3A6]">
                     {badge}
                 </span>
             )}

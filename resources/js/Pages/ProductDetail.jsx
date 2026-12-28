@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Box, Check, Heart, Minus, PenTool, Plus, ShieldC
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import GarmentShowcase3DModal from '@/Components/3d/GarmentShowcase3DModal';
+import Product360Viewer from '@/Components/shop/Product360Viewer';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import MotionReveal from '@/Components/ui/MotionReveal';
@@ -122,7 +123,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                 {/* Main Split PDP Stage */}
                 <div className="grid lg:grid-cols-12 gap-10 items-start">
                     <MotionReveal className="lg:col-span-6 space-y-4">
-                        <ProductVisualStage
+                        <Product360Viewer
                             product={product}
                             heightClass="h-[380px] sm:h-[460px]"
                             badge={product.tier === 'prestige' ? 'PRESTIGE COUTURE' : 'FAST EDITION'}
@@ -434,6 +435,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                     title: product.name,
                     subtitle: `${product.sku} · ${product.collection?.name || 'La Toya FAST'}`,
                     tier: product.tier,
+                    product,
                     specs: [
                         ['Edition', product.tier === 'prestige' ? 'Prestige Couture' : 'Every 45 FAST'],
                         ['Valuation', `$${Number(product.base_price).toFixed(2)} USD`],

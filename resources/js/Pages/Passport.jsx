@@ -18,7 +18,7 @@ export default function Passport({ passport }) {
                 <MotionReveal>
                     <GlassCard variant="prestige" tilt tiltStrength="high" className="p-8 md:p-10">
                         <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
-                            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#E7C888]">
+                            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] ltj-gold-ink">
                                 <QrCode className="w-4 h-4" /> Certificate of Authenticity
                             </span>
                             <span
@@ -35,40 +35,40 @@ export default function Passport({ passport }) {
 
                         <div className="flex flex-wrap items-start justify-between gap-4">
                             <div>
-                                <h1 className="font-serif text-3xl md:text-4xl text-[#F5EFE6]">
+                                <h1 className="font-serif text-3xl md:text-4xl ltj-ink">
                                     {passport.product?.name}
                                 </h1>
-                                <p className="text-xs font-mono text-[#E7C888] mt-1.5">
+                                <p className="text-xs font-mono ltj-gold-ink mt-1.5">
                                     {passport.qr_code} · {passport.product?.sku}
                                 </p>
                             </div>
                             <GlassButton type="button" variant="glass" size="sm" onClick={() => setShowArtifact(true)}>
-                                <Box className="w-3.5 h-3.5 text-[#E7C888]" /> View 3D Seal
+                                <Box className="w-3.5 h-3.5 ltj-gold-ink" /> View 3D Seal
                             </GlassButton>
                         </div>
 
                         <div className="mt-8 space-y-3 text-sm">
-                            <div className="rounded-xl bg-black/40 border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-black/55">
-                                <span className="text-[#B4ADA2] flex items-center gap-2">
-                                    <Globe2 className="w-4 h-4 text-[#E7C888]" /> Origin
+                            <div className="rounded-xl ltj-glass-well p-4 flex justify-between items-center transition-colors">
+                                <span className="ltj-muted flex items-center gap-2">
+                                    <Globe2 className="w-4 h-4 ltj-gold-ink" /> Origin
                                 </span>
-                                <span className="text-[#F5EFE6] font-medium">{passport.origin_country}</span>
+                                <span className="ltj-ink font-medium">{passport.origin_country}</span>
                             </div>
-                            <div className="rounded-xl bg-black/40 border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-black/55">
-                                <span className="text-[#B4ADA2] flex items-center gap-2">
-                                    <User className="w-4 h-4 text-[#E7C888]" /> Designer
+                            <div className="rounded-xl ltj-glass-well p-4 flex justify-between items-center transition-colors">
+                                <span className="ltj-muted flex items-center gap-2">
+                                    <User className="w-4 h-4 ltj-gold-ink" /> Designer
                                 </span>
-                                <span className="text-[#F5EFE6] font-medium">
+                                <span className="ltj-ink font-medium">
                                     {passport.designer?.name || 'LTJ Studio'}
                                 </span>
                             </div>
-                            <div className="rounded-xl bg-black/40 border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-black/55">
-                                <span className="text-[#B4ADA2]">RFID UID</span>
-                                <span className="font-mono text-xs text-[#F5EFE6]">{passport.rfid_uid || '—'}</span>
+                            <div className="rounded-xl ltj-glass-well p-4 flex justify-between items-center transition-colors">
+                                <span className="ltj-muted">RFID UID</span>
+                                <span className="font-mono text-xs ltj-ink">{passport.rfid_uid || '—'}</span>
                             </div>
-                            <div className="rounded-xl bg-black/40 border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-black/55">
-                                <span className="text-[#B4ADA2]">NFC Token</span>
-                                <span className="font-mono text-xs text-[#F5EFE6]">{passport.nfc_token || '—'}</span>
+                            <div className="rounded-xl ltj-glass-well p-4 flex justify-between items-center transition-colors">
+                                <span className="ltj-muted">NFC Token</span>
+                                <span className="font-mono text-xs ltj-ink">{passport.nfc_token || '—'}</span>
                             </div>
                             {passport.order?.humanity_contribution_id && (
                                 <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-4 flex justify-between items-center">

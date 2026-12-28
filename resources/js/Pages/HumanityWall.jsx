@@ -15,10 +15,10 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                     <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300 flex items-center gap-2">
                         <HeartHandshake className="w-4 h-4" /> Buy One, Give One Ledger
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">
+                    <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">
                         Verified Order-Matched Giving
                     </h1>
-                    <p className="mt-4 text-sm text-[#B4ADA2] leading-relaxed">
+                    <p className="mt-4 text-sm ltj-muted leading-relaxed">
                         Every eligible purchase funds a new, locally procured essential garment through audited regional partners. To protect beneficiary dignity and privacy, no photographs or personal beneficiary data are ever collected.
                     </p>
                 </div>
@@ -29,14 +29,14 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                             <div className="font-mono text-[11px] uppercase tracking-wider text-emerald-300">
                                 Total Impacts
                             </div>
-                            <div className="mt-2 text-3xl font-serif text-[#F5EFE6]">
+                            <div className="mt-2 text-3xl font-serif ltj-ink">
                                 <AnimatedCounter value={totals.all || 0} />
                             </div>
                         </GlassCard>
                     </MotionReveal>
                     <MotionReveal delayMs={70}>
                         <GlassCard tilt className="p-6 h-full">
-                            <div className="font-mono text-[11px] uppercase tracking-wider text-[#B4ADA2]">
+                            <div className="font-mono text-[11px] uppercase tracking-wider ltj-muted">
                                 Verified
                             </div>
                             <div className="mt-2 text-3xl font-serif text-emerald-300">
@@ -46,20 +46,20 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                     </MotionReveal>
                     <MotionReveal delayMs={140}>
                         <GlassCard tilt className="p-6 h-full">
-                            <div className="font-mono text-[11px] uppercase tracking-wider text-[#B4ADA2]">
+                            <div className="font-mono text-[11px] uppercase tracking-wider ltj-muted">
                                 Distributed
                             </div>
-                            <div className="mt-2 text-3xl font-serif text-[#F5EFE6]">
+                            <div className="mt-2 text-3xl font-serif ltj-ink">
                                 <AnimatedCounter value={totals.distributed || 0} />
                             </div>
                         </GlassCard>
                     </MotionReveal>
                     <MotionReveal delayMs={210}>
                         <GlassCard variant="prestige" tilt className="p-6 h-full">
-                            <div className="font-mono text-[11px] uppercase tracking-wider text-[#E7C888]">
+                            <div className="font-mono text-[11px] uppercase tracking-wider ltj-gold-ink">
                                 Active Territories
                             </div>
-                            <div className="mt-2 text-3xl font-serif text-[#F5EFE6]">
+                            <div className="mt-2 text-3xl font-serif ltj-ink">
                                 <AnimatedCounter value={totals.territories || 0} />
                             </div>
                         </GlassCard>
@@ -67,7 +67,7 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                 </div>
 
                 <div className="mb-14">
-                    <h2 className="font-serif text-2xl md:text-3xl text-[#F5EFE6] mb-6 flex items-center gap-2">
+                    <h2 className="font-serif text-2xl md:text-3xl ltj-ink mb-6 flex items-center gap-2">
                         <Globe2 className="w-5 h-5 text-emerald-300" /> Regional Procurement Partners
                     </h2>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -75,12 +75,12 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                             <MotionReveal key={t.id} delayMs={Math.min(idx * 60, 300)}>
                                 <GlassCard tilt interactive className="p-6 h-full">
                                     <div className="flex items-center justify-between mb-3">
-                                        <h3 className="font-serif text-xl text-[#F5EFE6]">{t.name}</h3>
+                                        <h3 className="font-serif text-xl ltj-ink">{t.name}</h3>
                                         <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">
                                             {t.region}
                                         </span>
                                     </div>
-                                    <div className="text-xs text-[#B4ADA2] flex items-center justify-between pt-3 border-t border-white/10">
+                                    <div className="text-xs ltj-muted flex items-center justify-between pt-3 border-t border-white/10">
                                         <span>
                                             {t.impact_count} contributions ({t.verified_count} verified)
                                         </span>
@@ -97,16 +97,16 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                 <MotionReveal>
                     <GlassCard className="p-6 md:p-8">
                         <div className="flex items-center justify-between mb-5">
-                            <h2 className="font-serif text-2xl text-[#F5EFE6] flex items-center gap-2">
-                                <ShieldCheck className="w-5 h-5 text-[#E7C888]" /> Allocation Category Matrix
+                            <h2 className="font-serif text-2xl ltj-ink flex items-center gap-2">
+                                <ShieldCheck className="w-5 h-5 ltj-gold-ink" /> Allocation Category Matrix
                             </h2>
-                            <span className="font-mono text-[11px] uppercase tracking-wider text-[#B4ADA2]">
+                            <span className="font-mono text-[11px] uppercase tracking-wider ltj-muted">
                                 Procurement Reference
                             </span>
                         </div>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm text-left">
-                                <thead className="font-mono text-xs uppercase tracking-wider text-[#B4ADA2] border-b border-white/10">
+                                <thead className="font-mono text-xs uppercase tracking-wider ltj-muted border-b border-white/10">
                                     <tr>
                                         <th className="py-3 pr-4">Customer Purchases</th>
                                         <th className="py-3 pr-4">Allocated Donation</th>
@@ -116,11 +116,11 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                                 <tbody className="divide-y divide-white/10">
                                     {rules.map((rule) => (
                                         <tr key={rule.id} className="hover:bg-white/[0.04] transition-colors">
-                                            <td className="py-3.5 pr-4 font-medium text-[#F5EFE6]">
+                                            <td className="py-3.5 pr-4 font-medium ltj-ink">
                                                 {rule.purchased_category}
                                             </td>
-                                            <td className="py-3.5 pr-4 text-[#B4ADA2]">{rule.donated_item_category}</td>
-                                            <td className="py-3.5 text-right text-[#E7C888] font-mono text-xs">
+                                            <td className="py-3.5 pr-4 ltj-muted">{rule.donated_item_category}</td>
+                                            <td className="py-3.5 text-right ltj-gold-ink font-mono text-xs">
                                                 ${Number(rule.estimated_cost_min).toFixed(0)}–$
                                                 {Number(rule.estimated_cost_max).toFixed(0)}
                                             </td>

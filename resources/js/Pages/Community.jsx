@@ -54,28 +54,28 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
 
             <div className="max-w-5xl mx-auto px-6 py-16 space-y-12">
                 <div>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] ltj-gold-ink">
                         Member Forum
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">
+                    <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">
                         Community & Advisory Polls
                     </h1>
                 </div>
 
                 {polls.length > 0 && (
                     <section className="space-y-5">
-                        <h2 className="font-serif text-2xl text-[#F5EFE6] flex items-center gap-2">
-                            <Vote className="w-5 h-5 text-[#E7C888]" /> Collection Advisory Polls
+                        <h2 className="font-serif text-2xl ltj-ink flex items-center gap-2">
+                            <Vote className="w-5 h-5 ltj-gold-ink" /> Collection Advisory Polls
                         </h2>
                         <div className="grid md:grid-cols-2 gap-5">
                             {polls.map((poll, idx) => (
                                 <MotionReveal key={poll.id} delayMs={idx * 80}>
                                     <GlassCard variant="prestige" className="p-6 space-y-4 h-full">
                                         <div>
-                                            <span className="font-mono text-[10px] uppercase tracking-wider text-[#E7C888]">
+                                            <span className="font-mono text-[10px] uppercase tracking-wider ltj-gold-ink">
                                                 {poll.topic}
                                             </span>
-                                            <h3 className="font-serif text-lg text-[#F5EFE6] mt-1">{poll.question}</h3>
+                                            <h3 className="font-serif text-lg ltj-ink mt-1">{poll.question}</h3>
                                         </div>
                                         <div className="space-y-2.5">
                                             {poll.options.map((opt, optionIndex) => {
@@ -97,8 +97,8 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                                         }`}
                                                     >
                                                         <div className="flex justify-between text-xs mb-2">
-                                                            <span className="text-[#F5EFE6] font-medium">{opt}</span>
-                                                            <span className="text-[#E7C888] font-mono">
+                                                            <span className="ltj-ink font-medium">{opt}</span>
+                                                            <span className="ltj-gold-ink font-mono">
                                                                 <AnimatedCounter value={pct} suffix="%" /> ({count})
                                                             </span>
                                                         </div>
@@ -163,11 +163,11 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                         <MotionReveal key={post.id} delayMs={Math.min(idx * 55, 275)}>
                             <GlassCard interactive className="p-6">
                                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
-                                    <span className="px-3 py-0.5 rounded-full bg-[#E7C888]/15 border border-[#E7C888]/30 text-[#E7C888] font-medium">
+                                    <span className="px-3 py-0.5 rounded-full bg-[#E7C888]/15 border border-[#E7C888]/30 ltj-gold-ink font-medium">
                                         {post.campaign}
                                     </span>
                                     <div className="flex items-center gap-3">
-                                        <span className="text-[#B4ADA2]">
+                                        <span className="ltj-muted">
                                             {post.user?.name} ({post.user?.membership_tier})
                                         </span>
                                         {post.user && auth?.user?.id !== post.user.id && (
@@ -177,7 +177,7 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] uppercase tracking-wider cursor-pointer transition active:scale-95 ${
                                                     post.is_following
                                                         ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
-                                                        : 'border-white/15 bg-white/5 text-[#F5EFE6] hover:border-[#E7C888]'
+                                                        : 'border-white/15 bg-white/5 ltj-ink hover:border-[#E7C888]'
                                                 }`}
                                             >
                                                 {post.is_following ? (
@@ -190,14 +190,14 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                         )}
                                     </div>
                                 </div>
-                                <h2 className="font-serif text-xl text-[#F5EFE6]">{post.title}</h2>
-                                <p className="mt-2 text-sm text-[#B4ADA2] leading-relaxed">{post.body}</p>
+                                <h2 className="font-serif text-xl ltj-ink">{post.title}</h2>
+                                <p className="mt-2 text-sm ltj-muted leading-relaxed">{post.body}</p>
                             </GlassCard>
                         </MotionReveal>
                     ))}
                     {posts.length === 0 && (
-                        <GlassCard className="p-12 text-center text-[#B4ADA2]">
-                            <MessageSquare className="w-8 h-8 mx-auto mb-2 text-[#B4ADA2]/50" />
+                        <GlassCard className="p-12 text-center ltj-muted">
+                            <MessageSquare className="w-8 h-8 mx-auto mb-2 ltj-muted/50" />
                             Be the first member to share an editorial look or discussion note.
                         </GlassCard>
                     )}

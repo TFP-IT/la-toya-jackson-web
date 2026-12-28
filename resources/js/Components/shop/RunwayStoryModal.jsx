@@ -27,7 +27,7 @@ function RunwayArtStage({ look }) {
     const palette =
         mode === 'look://silver-night'
             ? {
-                  bg: 'from-[#0E1826] via-[#090B12] to-[#060608]',
+                  bg: 'from-[#2A3A4E] via-[#3A343B] to-[#4A3B31]',
                   glow: 'rgba(125, 211, 252, 0.28)',
                   stroke: '#E2E8F0',
                   accent: '#38BDF8',
@@ -139,18 +139,18 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[110] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[110] bg-[#2E241E]/62 backdrop-blur-md flex items-center justify-center p-4"
             role="dialog"
             aria-modal="true"
             aria-label="Runway Lookbook Story"
         >
-            <div className="relative w-full max-w-md h-[82vh] max-h-[760px] rounded-3xl overflow-hidden border border-[#E7C888]/35 bg-[#070709] shadow-[0_30px_90px_rgba(0,0,0,0.9)] flex flex-col justify-between">
+            <div className="relative w-full max-w-md h-[82vh] max-h-[760px] rounded-3xl overflow-hidden border border-[#E7C888]/40 bg-[#3B2F27] shadow-[0_24px_64px_rgba(46,34,26,0.45)] flex flex-col justify-between">
                 <div className="absolute inset-0">
                     <RunwayArtStage look={look} />
                 </div>
 
                 {/* Top Story Controls */}
-                <div className="relative z-20 p-5 bg-gradient-to-b from-black/80 via-black/40 to-transparent space-y-3">
+                <div className="relative z-20 p-5 bg-gradient-to-b from-[#3A2E27]/76 via-[#3A2E27]/32 to-transparent space-y-3">
                     <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${looks.length}, minmax(0, 1fr))` }}>
                         {looks.map((item, idx) => (
                             <button
@@ -208,7 +208,7 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
                     <button
                         type="button"
                         onClick={() => setCurrentIdx((prev) => (prev - 1 + looks.length) % looks.length)}
-                        className="w-9 h-9 rounded-full bg-black/55 border border-white/15 flex items-center justify-center text-[#F5EFE6] hover:border-[#E7C888]/50 transition cursor-pointer"
+                        className="w-9 h-9 rounded-full bg-[#4A3B31]/62 border border-white/20 flex items-center justify-center text-[#FAF4EC] hover:border-[#E7C888]/60 transition cursor-pointer"
                         aria-label="Previous look"
                     >
                         <ChevronLeft className="w-4 h-4" />
@@ -216,7 +216,7 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
                     <button
                         type="button"
                         onClick={() => setCurrentIdx((prev) => (prev + 1) % looks.length)}
-                        className="w-9 h-9 rounded-full bg-black/55 border border-white/15 flex items-center justify-center text-[#F5EFE6] hover:border-[#E7C888]/50 transition cursor-pointer"
+                        className="w-9 h-9 rounded-full bg-[#4A3B31]/62 border border-white/20 flex items-center justify-center text-[#FAF4EC] hover:border-[#E7C888]/60 transition cursor-pointer"
                         aria-label="Next look"
                     >
                         <ChevronRight className="w-4 h-4" />
@@ -224,7 +224,7 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
                 </div>
 
                 {/* Bottom Caption, Wishlist, Share & Shop CTA */}
-                <div className="relative z-20 p-5 bg-gradient-to-t from-black/95 via-black/75 to-transparent space-y-4">
+                <div className="relative z-20 p-5 bg-gradient-to-t from-[#3A2E27]/88 via-[#3A2E27]/60 to-transparent space-y-4">
                     <div className="flex items-end justify-between gap-4">
                         <div>
                             <h3 className="font-serif text-2xl text-[#F5EFE6]">{look.title}</h3>
