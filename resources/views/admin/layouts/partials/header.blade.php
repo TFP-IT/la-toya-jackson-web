@@ -17,6 +17,16 @@
             </x-ui.button>
         </div>
 
+        @can('products.view')
+            <form method="GET" action="{{ route('admin.products.index') }}" role="search" class="w-full border-b border-gray-200 px-3 py-2 xl:max-w-md xl:border-b-0 xl:p-0 dark:border-gray-800">
+                <div class="relative">
+                    <span class="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400"><x-svg.search class="size-5" /></span>
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="Search products by name or SKU..." aria-label="Search products"
+                        class="h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 ps-12 pe-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-800 dark:bg-white/3 dark:text-white/90 dark:placeholder:text-white/30">
+                </div>
+            </form>
+        @endcan
+
         <div :class="menuOpen ? 'flex' : 'hidden'" class="w-full items-center justify-between gap-4 px-5 py-4 shadow-theme-md xl:flex xl:justify-end xl:px-0 xl:shadow-none">
             <div class="flex items-center gap-2 2xsm:gap-3">
                 <x-ui.button variant="outline" size="icon-lg" aria-label="Toggle theme" @click="$store.theme.toggle()">

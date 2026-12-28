@@ -6,7 +6,14 @@
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between">
-            <p class="text-sm text-gray-500 dark:text-gray-400">Manage FAST and PRESTIGE SKUs across Every 45 and Legacy collections.</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                @if ($search !== '')
+                    {{ $products->count() }} {{ \Illuminate\Support\Str::plural('result', $products->count()) }} for &ldquo;{{ $search }}&rdquo;
+                    <a href="{{ route('admin.products.index') }}" class="ms-2 text-brand-500 underline">Clear</a>
+                @else
+                    Manage FAST and PRESTIGE SKUs across Every 45 and Legacy collections.
+                @endif
+            </p>
             @can('products.create')
                 <a href="{{ route('admin.products.create') }}"
                    class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs font-semibold uppercase tracking-wider hover:bg-brand-600 transition cursor-pointer">+ New Product</a>

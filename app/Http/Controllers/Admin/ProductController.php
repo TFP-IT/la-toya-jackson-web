@@ -22,11 +22,20 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $products = Product::with(['collection', 'category', 'brand'])->withCount('variants')->latest()->get();
+        $search = trim((string) $request->query('q', ''));
 
-        return view('admin.products.index', compact('products'));
+        $products = Product::with(['collection', 'category', 'brand'])
+            ->withCount('variants')
+            ->when($search !== '', function ($query) use ($search): void {
+                $term = '%'.addcslashes($search, '%_\\').'%';
+                $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('sku', 'like', $term));
+            })
+            ->latest()
+            ->get();
+
+        return view('admin.products.index', compact('products', 'search'));
     }
 
     public function create(): View

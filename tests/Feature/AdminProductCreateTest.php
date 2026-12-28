@@ -142,4 +142,15 @@ class AdminProductCreateTest extends TestCase
         $this->assertDatabaseHas('colors', ['id' => $color->id, 'name' => 'Crimson', 'hex_code' => '#dc143c']);
         $this->put("/admin/colors/{$color->id}", ['name' => 'Crimson', 'hex_code' => 'red', 'status' => 'active'])->assertSessionHasErrors('hex_code');
     }
+
+    public function test_products_can_be_searched_by_name_or_sku(): void
+    {
+        $admin = $this->admin();
+        Product::create(['sku' => 'LTJ-ALPHA-1', 'name' => 'Alpha Hoodie', 'slug' => 'alpha-hoodie', 'tier' => 'fast', 'base_price' => 10, 'stock_qty' => 1, 'status' => 'active']);
+        Product::create(['sku' => 'LTJ-BETA-1', 'name' => 'Beta Jacket', 'slug' => 'beta-jacket', 'tier' => 'fast', 'base_price' => 10, 'stock_qty' => 1, 'status' => 'active']);
+
+        $this->actingAs($admin)->get('/admin/products?q=hoodie')->assertOk()->assertSee('Alpha Hoodie')->assertDontSee('Beta Jacket');
+        $this->get('/admin/products?q=BETA-1')->assertOk()->assertSee('Beta Jacket')->assertDontSee('Alpha Hoodie');
+        $this->get('/admin/products')->assertOk()->assertSee('Alpha Hoodie')->assertSee('Beta Jacket')->assertSee('Search products');
+    }
 }
