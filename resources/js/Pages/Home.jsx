@@ -59,22 +59,22 @@ export default function Home({
             <Head title="Collection & Atelier" />
 
             {/* Editorial Split Hero */}
-            <section ref={heroScopeRef} className="relative overflow-hidden border-b border-white/10">
-                <div className="max-w-[1440px] mx-auto px-6 py-14 md:py-20 lg:py-24">
+            <section ref={heroScopeRef} className="relative overflow-hidden border-b ltj-divider">
+                <div className="max-w-[1440px] mx-auto px-6 py-12 md:py-16 lg:py-20">
                     <div className="grid lg:grid-cols-12 items-center gap-12 lg:gap-10">
                         <div className="lg:col-span-7 text-center lg:text-left">
-                            <span className="ltj-hero-stagger inline-block font-mono text-[10px] uppercase tracking-[0.26em] text-[#E7C888] mb-5">
+                            <span className="ltj-hero-stagger inline-flex items-center gap-2 px-4 py-1.5 rounded-full ltj-btn-crimson font-mono text-[10px] uppercase tracking-[0.24em] mb-5">
                                 La Toya Jackson · The Fashion Democracy
                             </span>
 
-                            <h1 className="ltj-hero-stagger font-serif text-5xl sm:text-6xl md:text-7xl font-normal tracking-tight leading-[1.02] text-[#F5EFE6]">
+                            <h1 className="ltj-hero-stagger font-serif text-5xl sm:text-6xl md:text-7xl font-normal tracking-tight leading-[1.02] ltj-ink">
                                 Co-Created Tailoring.{' '}
                                 <span className="italic ltj-text-shimmer block sm:inline pr-1">
                                     Built to Endure.
                                 </span>
                             </h1>
 
-                            <p className="ltj-hero-stagger mt-6 text-sm md:text-base text-[#B4ADA2] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                            <p className="ltj-hero-stagger mt-6 text-sm md:text-base ltj-muted max-w-xl mx-auto lg:mx-0 leading-relaxed">
                                 Ready-to-wear capsules released every 45 days, customizable atelier garments, NFC-verified couture editions, and direct order-matched giving.
                             </p>
 
@@ -83,34 +83,34 @@ export default function Home({
                                     Explore Catalog{' '}
                                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                                 </GlassButton>
-                                <GlassButton href="/studio" variant="glass" size="lg" rounded="xl">
-                                    <Palette className="w-3.5 h-3.5 text-[#E7C888]" /> Open Atelier
+                                <GlassButton href="/studio" variant="ivory" size="lg" rounded="xl">
+                                    <Palette className="w-3.5 h-3.5 ltj-gold-ink" /> Open Atelier
                                 </GlassButton>
                             </div>
 
                             {/* Live House Summary */}
                             <div className="ltj-hero-stagger mt-12 grid grid-cols-3 gap-3.5 max-w-lg mx-auto lg:mx-0">
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#E7C888]/35">
-                                    <div className="font-mono text-lg sm:text-xl text-[#F5EFE6]">
+                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#C99838]/50">
+                                    <div className="font-mono text-lg sm:text-xl font-bold ltj-ink">
                                         <AnimatedCounter value={metrics.communityDesigns || 0} />
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#B4ADA2] mt-0.5">
+                                    <div className="text-[10px] uppercase tracking-[0.14em] ltj-muted mt-0.5">
                                         Community Designs
                                     </div>
                                 </div>
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#E7C888]/35">
-                                    <div className="font-mono text-lg sm:text-xl text-[#E7C888]">
+                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#C99838]/50">
+                                    <div className="font-mono text-lg sm:text-xl font-bold text-[#C40A20]">
                                         <AnimatedCounter value={metrics.activeAuctions || 0} />
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#B4ADA2] mt-0.5">
+                                    <div className="text-[10px] uppercase tracking-[0.14em] ltj-muted mt-0.5">
                                         Archive Lots
                                     </div>
                                 </div>
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-emerald-400/35">
-                                    <div className="font-mono text-lg sm:text-xl text-emerald-300">
+                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-emerald-500/45">
+                                    <div className="font-mono text-lg sm:text-xl font-bold text-emerald-700">
                                         <AnimatedCounter value={impactCount} />
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#B4ADA2] mt-0.5">
+                                    <div className="text-[10px] uppercase tracking-[0.14em] ltj-muted mt-0.5">
                                         Verified Impacts
                                     </div>
                                 </div>
@@ -126,19 +126,19 @@ export default function Home({
                     </div>
                 </div>
 
-                <div className="border-t border-white/10 bg-black/25">
+                <div className="border-t ltj-band">
                     <div className="max-w-[1440px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
                         <div className="flex items-center gap-3">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#E7C888]">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.2em] ltj-gold-ink font-semibold">
                                 Current Release
                             </span>
-                            <span className="text-[#F5EFE6] font-medium">
+                            <span className="ltj-ink font-semibold">
                                 {every45Drop?.name || 'Every 45 - Drop 01'}
                             </span>
                         </div>
                         <Link
                             href="/creators"
-                            className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#E7C888] hover:text-white inline-flex items-center gap-1.5 transition group"
+                            className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C40A20] hover:underline inline-flex items-center gap-1.5 transition group"
                         >
                             Vote on Upcoming Pieces{' '}
                             <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -160,10 +160,10 @@ export default function Home({
 
                         <div className="lg:col-span-7">
                             <div className="flex items-center justify-between mb-3">
-                                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#E7C888] flex items-center gap-1.5">
+                                <span className="font-mono text-[10px] uppercase tracking-[0.22em] ltj-gold-ink font-semibold flex items-center gap-1.5">
                                     <Film className="w-3.5 h-3.5" /> On The Runway
                                 </span>
-                                <span className="font-mono text-[10px] text-[#B4ADA2]">
+                                <span className="font-mono text-[10px] ltj-muted">
                                     Tap any look to watch fullscreen
                                 </span>
                             </div>
@@ -174,14 +174,16 @@ export default function Home({
                                         key={look.id}
                                         type="button"
                                         onClick={() => setActiveRunwayIdx(idx)}
-                                        className="group relative h-64 rounded-3xl overflow-hidden ltj-glass-prestige border border-[#E7C888]/30 text-left p-5 flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition-all duration-300"
+                                        className={`group relative h-64 rounded-3xl overflow-hidden border text-left p-5 flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition-all duration-300 shadow-lg ${
+                                            idx === 0
+                                                ? 'bg-gradient-to-br from-[#231D2B] to-[#0E0C12] border-[#E7C888]/40'
+                                                : idx === 1
+                                                  ? 'bg-gradient-to-br from-[#101C2B] to-[#090B10] border-sky-300/35'
+                                                  : 'bg-gradient-to-br from-[#9F0B1C] to-[#3B060D] border-white/25'
+                                        }`}
                                     >
-                                        <div
-                                            aria-hidden="true"
-                                            className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent"
-                                        />
                                         <div className="relative z-10 flex items-center justify-between">
-                                            <span className="font-mono text-[9px] uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/70 border border-white/15 text-[#E7C888]">
+                                            <span className="font-mono text-[9px] uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-black/50 border border-white/20 text-[#F4DCA7]">
                                                 Look 0{idx + 1}
                                             </span>
                                             <span className="w-9 h-9 rounded-full ltj-btn-primary flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
@@ -190,10 +192,10 @@ export default function Home({
                                         </div>
 
                                         <div className="relative z-10">
-                                            <div className="font-serif text-xl text-[#F5EFE6] group-hover:text-[#E7C888] transition-colors">
+                                            <div className="font-serif text-xl text-white group-hover:text-[#F4DCA7] transition-colors">
                                                 {look.title}
                                             </div>
-                                            <p className="text-[11px] text-[#B4ADA2] line-clamp-2 mt-1">
+                                            <p className="text-[11px] text-white/80 line-clamp-2 mt-1">
                                                 {look.subtitle}
                                             </p>
                                         </div>
@@ -215,9 +217,9 @@ export default function Home({
                     ].map(([num, title, desc], idx) => (
                         <MotionReveal key={title} delayMs={idx * 90}>
                             <GlassCard tilt interactive className="p-7 h-full">
-                                <div className="font-mono text-[10px] tracking-[0.22em] text-[#E7C888] mb-2">{num}</div>
-                                <h2 className="font-serif text-xl text-[#F5EFE6]">{title}</h2>
-                                <p className="text-xs text-[#B4ADA2] mt-2 leading-relaxed">{desc}</p>
+                                <div className="font-mono text-[10px] tracking-[0.22em] text-[#C40A20] font-bold mb-2">{num}</div>
+                                <h2 className="font-serif text-xl ltj-ink">{title}</h2>
+                                <p className="text-xs ltj-muted mt-2 leading-relaxed">{desc}</p>
                             </GlassCard>
                         </MotionReveal>
                     ))}
@@ -229,12 +231,12 @@ export default function Home({
                 <section id="recommended" className="max-w-[1440px] mx-auto px-6 pt-16 pb-4">
                     <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
                         <div>
-                            <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.24em] ltj-gold-ink font-semibold">
                                 Curated Matching Picks
                             </span>
-                            <h2 className="mt-1 font-serif text-3xl text-[#F5EFE6]">Recommended For You</h2>
+                            <h2 className="mt-1 font-serif text-3xl ltj-ink">Recommended For You</h2>
                         </div>
-                        <GlassButton href="/shop" variant="glass" size="sm">
+                        <GlassButton href="/shop" variant="ivory" size="sm">
                             Open Look Ruler <ArrowUpRight className="w-3.5 h-3.5" />
                         </GlassButton>
                     </div>
@@ -251,24 +253,24 @@ export default function Home({
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <span className="font-mono text-[10px] text-[#E7C888]">
+                                                    <span className="font-mono text-[10px] ltj-gold-ink font-semibold">
                                                         ★ {Number(product.reviews_avg_rating || 5).toFixed(1)}
                                                     </span>
                                                     <button
                                                         type="button"
                                                         onClick={(e) => toggleWishlist(e, product.id)}
                                                         className={`p-1 rounded-full transition cursor-pointer ${
-                                                            isWished ? 'text-rose-400' : 'text-[#B4ADA2] hover:text-rose-300'
+                                                            isWished ? 'text-[#C40A20]' : 'ltj-muted hover:text-[#C40A20]'
                                                         }`}
                                                         aria-label="Toggle wishlist"
                                                     >
                                                         <Heart className={`w-3.5 h-3.5 ${isWished ? 'fill-current' : ''}`} />
                                                     </button>
                                                 </div>
-                                                <h3 className="font-serif text-lg text-[#F5EFE6] truncate group-hover:text-[#E7C888] transition-colors mt-0.5">
+                                                <h3 className="font-serif text-lg ltj-ink truncate group-hover:text-[#C40A20] transition-colors mt-0.5">
                                                     {product.name}
                                                 </h3>
-                                                <div className="font-mono text-sm text-[#E7C888] mt-1">
+                                                <div className="font-mono text-sm font-bold ltj-ink mt-1">
                                                     ${Number(product.base_price).toFixed(2)}
                                                 </div>
                                             </div>
@@ -283,14 +285,14 @@ export default function Home({
 
             {/* LTJ FAST Collection */}
             <section className="max-w-[1440px] mx-auto px-6 py-20">
-                <MotionReveal className="flex flex-wrap items-end justify-between gap-4 mb-10 border-b border-white/10 pb-6">
+                <MotionReveal className="flex flex-wrap items-end justify-between gap-4 mb-10 border-b ltj-divider pb-6">
                     <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#E7C888]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.26em] ltj-gold-ink font-semibold">
                             90% Allocation · Ready-to-Wear
                         </span>
-                        <h2 className="mt-2 font-serif text-3xl md:text-5xl text-[#F5EFE6]">LTJ FAST Collection</h2>
+                        <h2 className="mt-2 font-serif text-3xl md:text-5xl ltj-ink">LTJ FAST Collection</h2>
                     </div>
-                    <GlassButton href="/shop?tier=fast" variant="glass" size="sm">
+                    <GlassButton href="/shop?tier=fast" variant="ivory" size="sm">
                         View All <ArrowUpRight className="w-3.5 h-3.5" />
                     </GlassButton>
                 </MotionReveal>
@@ -298,10 +300,7 @@ export default function Home({
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {featuredFast.map((product, idx) => (
                         <MotionReveal key={product.id} delayMs={idx * 70} className="h-full">
-                            <Link
-                                href={`/products/${product.slug}`}
-                                className="group block h-full"
-                            >
+                            <Link href={`/products/${product.slug}`} className="group block h-full">
                                 <GlassCard tilt interactive className="p-5 h-full flex flex-col justify-between gap-5">
                                     <ProductVisualStage
                                         product={product}
@@ -311,26 +310,26 @@ export default function Home({
 
                                     <div className="flex-1 flex flex-col justify-between">
                                         <div>
-                                            <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#E7C888] mb-1">
+                                            <div className="flex items-center gap-1.5 font-mono text-[10px] ltj-gold-ink font-semibold mb-1">
                                                 <Star className="w-3 h-3 fill-current" />
                                                 <span>{Number(product.reviews_avg_rating || 5).toFixed(1)}</span>
-                                                <span className="text-[#B4ADA2]">
+                                                <span className="ltj-muted">
                                                     ({product.reviews_count || 1})
                                                 </span>
                                             </div>
-                                            <h3 className="font-serif text-lg text-[#F5EFE6] group-hover:text-[#E7C888] transition">
+                                            <h3 className="font-serif text-lg ltj-ink group-hover:text-[#C40A20] transition">
                                                 {product.name}
                                             </h3>
-                                            <p className="text-xs text-[#B4ADA2] mt-1">
+                                            <p className="text-xs ltj-muted mt-1">
                                                 {product.collection?.name || 'Every 45 Drop'}
                                             </p>
                                         </div>
 
-                                        <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3.5">
-                                            <span className="font-serif text-xl text-[#E7C888]">
+                                        <div className="mt-5 flex items-center justify-between border-t ltj-divider pt-3.5">
+                                            <span className="font-serif text-xl font-semibold ltj-ink">
                                                 ${Number(product.base_price).toFixed(2)}
                                             </span>
-                                            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#B4ADA2] group-hover:text-[#F5EFE6] inline-flex items-center gap-1 transition">
+                                            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] ltj-gold-ink group-hover:text-[#C40A20] inline-flex items-center gap-1 transition">
                                                 {product.is_customizable ? 'Personalize' : 'Details'}{' '}
                                                 <ArrowUpRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                             </span>
@@ -344,14 +343,14 @@ export default function Home({
             </section>
 
             {/* Velvet Champagne Couture Showcase Band */}
-            <section className="bg-black/25 border-y border-[#E7C888]/25">
+            <section className="ltj-band border-y">
                 <div className="max-w-[1440px] mx-auto px-6 py-24">
                     <MotionReveal className="text-center max-w-2xl mx-auto mb-14">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#E7C888]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#C40A20] font-semibold">
                             10% Limited Allocation
                         </span>
-                        <h2 className="mt-3 font-serif text-4xl md:text-5xl text-[#F5EFE6]">LTJ Prestige Editions</h2>
-                        <p className="mt-4 text-xs md:text-sm text-[#B4ADA2] leading-relaxed">
+                        <h2 className="mt-3 font-serif text-4xl md:text-5xl ltj-ink">LTJ Prestige Editions</h2>
+                        <p className="mt-4 text-xs md:text-sm ltj-muted leading-relaxed">
                             Numbered Italian atelier tailoring paired with cryptographic RFID and NFC digital ownership certificates.
                         </p>
                     </MotionReveal>
@@ -368,20 +367,20 @@ export default function Home({
                                         />
 
                                         <div>
-                                            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#E7C888] mb-2">
-                                                <ShieldCheck className="w-3.5 h-3.5" /> Numbered Edition
+                                            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] ltj-gold-ink font-semibold mb-2">
+                                                <ShieldCheck className="w-3.5 h-3.5 text-[#C40A20]" /> Numbered Edition
                                             </div>
-                                            <h3 className="font-serif text-2xl md:text-3xl text-[#F5EFE6]">{product.name}</h3>
-                                            <p className="mt-2.5 text-xs md:text-sm text-[#B4ADA2] leading-relaxed">
+                                            <h3 className="font-serif text-2xl md:text-3xl ltj-ink">{product.name}</h3>
+                                            <p className="mt-2.5 text-xs md:text-sm ltj-muted leading-relaxed">
                                                 {product.description}
                                             </p>
                                         </div>
 
-                                        <div className="flex items-center justify-between border-t border-[#E7C888]/20 pt-5">
-                                            <span className="font-serif text-2xl text-[#E7C888]">
+                                        <div className="flex items-center justify-between border-t ltj-divider pt-5">
+                                            <span className="font-serif text-2xl font-semibold ltj-ink">
                                                 ${Number(product.base_price).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </span>
-                                            <GlassButton href={`/products/${product.slug}`} variant="ivory" size="sm">
+                                            <GlassButton href={`/products/${product.slug}`} variant="primary" size="sm">
                                                 Inspect Silhouette <ArrowUpRight className="w-3.5 h-3.5" />
                                             </GlassButton>
                                         </div>
@@ -397,13 +396,13 @@ export default function Home({
             <section className="max-w-[1440px] mx-auto px-6 py-24">
                 <MotionReveal>
                     <GlassCard variant="emerald" tilt className="p-10 md:p-14 text-center max-w-4xl mx-auto">
-                        <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center mx-auto mb-5">
-                            <HeartHandshake className="w-5 h-5 text-emerald-300" />
+                        <div className="w-11 h-11 rounded-2xl ltj-badge-emerald flex items-center justify-center mx-auto mb-5">
+                            <HeartHandshake className="w-5 h-5" />
                         </div>
-                        <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-emerald-300">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-emerald-700 font-semibold">
                             Verified Order-Matched Giving
                         </div>
-                        <h2 className="mt-3 font-serif text-4xl md:text-5xl text-[#F5EFE6]">
+                        <h2 className="mt-3 font-serif text-4xl md:text-5xl ltj-ink">
                             {impactCount > 0 ? (
                                 <>
                                     <AnimatedCounter value={impactCount} /> Garments Funded to Date
@@ -412,7 +411,7 @@ export default function Home({
                                 'One Garment Funded With Every Order'
                             )}
                         </h2>
-                        <p className="mt-4 text-xs md:text-sm text-[#B4ADA2] max-w-lg mx-auto leading-relaxed">
+                        <p className="mt-4 text-xs md:text-sm ltj-muted max-w-lg mx-auto leading-relaxed">
                             Every qualifying LTJ order generates a traceable contribution ID for locally procured essential clothing—audited strictly without beneficiary photographs.
                         </p>
                         <div className="mt-8">

@@ -89,7 +89,7 @@ export default function GlassCard({
 
     const surfaceClass = VARIANT_CLASSES[variant] || VARIANT_CLASSES.default;
     const interactiveClass = interactive
-        ? 'transition-[border-color,box-shadow] duration-300 hover:border-[#E7C888]/45'
+        ? 'transition-[border-color,box-shadow] duration-300 hover:border-[#C99838]/55'
         : 'transition-[border-color,box-shadow] duration-300';
     const sheenCls = variant === 'dark' ? 'ltj-card-specular-dark' : 'ltj-card-specular';
 

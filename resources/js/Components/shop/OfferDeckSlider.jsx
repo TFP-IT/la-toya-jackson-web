@@ -1,24 +1,45 @@
 import { router } from '@inertiajs/react';
 import { ArrowRight, RotateCcw, Sparkles, Tag } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap, prefersReducedMotion } from '@/lib/gsapSetup';
 import GlassButton from '@/Components/ui/GlassButton';
 
 const TONE_MAP = {
     rose: {
-        card: 'border-rose-400/35 bg-gradient-to-br from-[#231016]/95 via-[#130C10]/95 to-[#09090D]/95',
-        badge: 'text-rose-200 border-rose-400/35 bg-rose-500/15',
-        glow: 'rgba(244, 63, 94, 0.16)',
+        card: 'border-[#9B0A1A] bg-gradient-to-br from-[#CA0C22] via-[#B4091D] to-[#8F0716] text-white',
+        headline: 'text-white',
+        sub: 'text-white/90',
+        badge: 'text-white border-white/40 bg-white/15',
+        borderTop: 'border-white/20',
+        ambient: 'rose',
+        btnVariant: 'ivory',
     },
     emerald: {
-        card: 'border-emerald-400/35 bg-gradient-to-br from-[#0F241C]/95 via-[#0B1712]/95 to-[#09090D]/95',
-        badge: 'text-emerald-200 border-emerald-400/35 bg-emerald-500/15',
-        glow: 'rgba(16, 185, 129, 0.18)',
+        card: 'border-[#DEC72E] bg-gradient-to-br from-[#F7E84C] via-[#F2DF46] to-[#E5CD2F] text-[#121214]',
+        headline: 'text-[#121214]',
+        sub: 'text-[#121214]/80',
+        badge: 'text-[#121214] border-[#121214]/25 bg-black/10',
+        borderTop: 'border-black/15',
+        ambient: 'cream',
+        btnVariant: 'bronze',
     },
     champagne: {
-        card: 'border-[#E7C888]/40 bg-gradient-to-br from-[#1F1A11]/95 via-[#12110E]/95 to-[#09090D]/95',
-        badge: 'text-[#F4DCA7] border-[#E7C888]/40 bg-[#E7C888]/15',
-        glow: 'rgba(231, 200, 136, 0.2)',
+        card: 'border-[#E7C888]/50 bg-gradient-to-br from-[#171618] via-[#101012] to-[#0A0A0C] text-[#F5EFE6]',
+        headline: 'text-[#F5DF4D]',
+        sub: 'text-[#EAE3D8]',
+        badge: 'text-[#F4DCA7] border-[#E7C888]/40 bg-white/10',
+        borderTop: 'border-white/15',
+        ambient: 'blush',
+        btnVariant: 'primary',
+    },
+    pink: {
+        card: 'border-[#EB9FAF] bg-gradient-to-br from-[#FAD3DC] via-[#F6BECA] to-[#EEA8B9] text-[#121214]',
+        headline: 'text-[#121214]',
+        sub: 'text-[#121214]/80',
+        badge: 'text-[#9F1239] border-[#9F1239]/25 bg-white/60',
+        borderTop: 'border-black/10',
+        ambient: 'rose',
+        btnVariant: 'ivory',
     },
 };
 
@@ -27,14 +48,28 @@ export default function OfferDeckSlider({ offers = [] }) {
     const topCardRef = useRef(null);
     const dragStartRef = useRef(null);
 
-    if (!offers.length) {
-        return null;
-    }
-
     const finished = index >= offers.length;
     const current = finished ? null : offers[index];
     const next = !finished && index + 1 < offers.length ? offers[index + 1] : null;
-    const tone = TONE_MAP[current?.tone] || TONE_MAP.champagne;
+
+    const resolveToneKey = (offer) => {
+        if (!offer) return 'champagne';
+        if (offer.code === 'WELCOME10') return 'pink';
+        return offer.tone || 'champagne';
+    };
+
+    const tone = TONE_MAP[resolveToneKey(current)] || TONE_MAP.champagne;
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || !offers.length) {
+            return;
+        }
+        window.dispatchEvent(new CustomEvent('ltj:ambient-tone', { detail: finished ? 'blush' : tone.ambient }));
+    }, [index, finished, offers.length, tone.ambient]);
+
+    if (!offers.length) {
+        return null;
+    }
 
     const advanceCard = (direction = 1) => {
         const el = topCardRef.current;
@@ -82,19 +117,19 @@ export default function OfferDeckSlider({ offers = [] }) {
     return (
         <div className="w-full max-w-md mx-auto lg:mx-0">
             <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#E7C888] flex items-center gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] ltj-gold-ink font-semibold flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" /> Exclusive Offers Deck
                 </span>
-                <span className="font-mono text-[10px] text-[#B4ADA2]">
-                    {finished ? 'Completed' : `${index + 1} / ${offers.length}`} · Swipe or click
+                <span className="font-mono text-[10px] ltj-muted">
+                    {finished ? 'Completed' : `${index + 1} / ${offers.length}`} · Swipe any way
                 </span>
             </div>
 
             <div className="relative h-64">
                 {finished ? (
-                    <div className="h-full rounded-3xl ltj-glass-panel border border-[#E7C888]/30 p-7 flex flex-col items-center justify-center text-center">
-                        <p className="font-serif text-xl text-[#F5EFE6]">You have seen every offer</p>
-                        <p className="text-xs text-[#B4ADA2] mt-1.5 mb-5">
+                    <div className="h-full rounded-3xl bg-white border border-black/10 p-7 flex flex-col items-center justify-center text-center shadow-[0_20px_50px_rgba(42,24,16,0.14)]">
+                        <p className="font-serif text-xl text-[#121214]">You have seen every offer</p>
+                        <p className="text-xs text-[#5C554D] mt-1.5 mb-5">
                             Replay the stack anytime or apply codes directly inside your bag.
                         </p>
                         <GlassButton type="button" variant="primary" size="md" onClick={() => setIndex(0)}>
@@ -106,7 +141,7 @@ export default function OfferDeckSlider({ offers = [] }) {
                         {next && (
                             <div
                                 aria-hidden="true"
-                                className="absolute inset-x-3 top-3 bottom-0 rounded-3xl border border-white/10 bg-[#121216]/90 scale-[0.96] rotate-2 opacity-70 pointer-events-none"
+                                className="absolute inset-x-3 top-3 bottom-0 rounded-3xl border border-black/10 bg-white/80 scale-[0.96] rotate-2 pointer-events-none shadow-md"
                             />
                         )}
 
@@ -114,10 +149,7 @@ export default function OfferDeckSlider({ offers = [] }) {
                             ref={topCardRef}
                             onPointerDown={handlePointerDown}
                             onPointerUp={handlePointerUp}
-                            className={`relative h-full rounded-3xl border p-6 shadow-[0_20px_50px_rgba(0,0,0,0.75)] flex flex-col justify-between select-none cursor-grab active:cursor-grabbing ${tone.card}`}
-                            style={{
-                                boxShadow: `0 22px 50px rgba(0,0,0,0.75), inset 0 1px 0 ${tone.glow}`,
-                            }}
+                            className={`relative h-full rounded-3xl border p-6 shadow-[0_22px_50px_rgba(42,24,16,0.22)] flex flex-col justify-between select-none cursor-grab active:cursor-grabbing ${tone.card}`}
                         >
                             <div className="flex items-start justify-between gap-3">
                                 <span
@@ -128,27 +160,27 @@ export default function OfferDeckSlider({ offers = [] }) {
                                 <button
                                     type="button"
                                     onClick={() => advanceCard(1)}
-                                    className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#B4ADA2] hover:text-[#F5EFE6] px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 transition cursor-pointer"
+                                    className={`font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full border transition cursor-pointer ${tone.badge}`}
                                 >
                                     Next →
                                 </button>
                             </div>
 
                             <div>
-                                <div className="font-serif text-4xl sm:text-5xl tracking-tight text-[#F5EFE6]">
+                                <div className={`font-serif text-4xl sm:text-5xl font-bold tracking-tight ${tone.headline}`}>
                                     {current.headline}
                                 </div>
-                                <div className="text-sm font-medium text-[#E7C888] mt-1">{current.title}</div>
-                                <p className="text-xs text-[#B4ADA2] mt-1 leading-relaxed">{current.subtitle}</p>
+                                <div className={`text-sm font-semibold mt-1 ${tone.sub}`}>{current.title}</div>
+                                <p className={`text-xs mt-1 leading-relaxed opacity-85`}>{current.subtitle}</p>
                             </div>
 
-                            <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
-                                <span className="font-mono text-[10px] text-[#B4ADA2]">
-                                    Swipe card for next offer
+                            <div className={`flex items-center justify-between gap-3 pt-2 border-t ${tone.borderTop}`}>
+                                <span className="font-mono text-[10px] opacity-80">
+                                    Swipe any way for the next offer
                                 </span>
                                 <GlassButton
                                     type="button"
-                                    variant="primary"
+                                    variant={tone.btnVariant}
                                     size="sm"
                                     onClick={() => applyOffer(current)}
                                 >

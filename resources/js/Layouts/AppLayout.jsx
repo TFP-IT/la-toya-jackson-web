@@ -32,6 +32,11 @@ export default function AppLayout({ children }) {
     const availableCurrencies = currency?.available || ['USD', 'EUR', 'GBP'];
     const currentCurrency = currency?.code || 'USD';
     const cleanPath = (url || '').split('?')[0];
+    const isBackstageRoute =
+        cleanPath.startsWith('/dashboard') ||
+        cleanPath.startsWith('/login') ||
+        cleanPath.startsWith('/register') ||
+        cleanPath.startsWith('/auctions');
 
     const isActiveLink = useCallback(
         (href) => cleanPath === href || cleanPath.startsWith(`${href}/`),
@@ -119,7 +124,11 @@ export default function AppLayout({ children }) {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-[#070709] text-[#F5EFE6] selection:bg-[#D6B472]/30 selection:text-[#F5EFE6] relative">
+        <div
+            className={`min-h-screen flex flex-col selection:bg-[#D5AA52]/30 relative ${
+                isBackstageRoute ? 'ltj-theme-backstage' : ''
+            }`}
+        >
             {seo && (
                 <Head>
                     {seo.description && <meta head-key="description" name="description" content={seo.description} />}
@@ -134,7 +143,7 @@ export default function AppLayout({ children }) {
                 </Head>
             )}
 
-            <AmbientBackdrop />
+            <AmbientBackdrop mode={isBackstageRoute ? 'backstage' : 'storefront'} />
             <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
 
             {/* Top Hairline Scroll Progress Bar */}
@@ -146,8 +155,8 @@ export default function AppLayout({ children }) {
                 />
             </div>
 
-            {/* Slim Editorial Telemetry Strip */}
-            <div className="relative z-40 bg-[#050507]/95 border-b border-[#E7C888]/15 text-[#F5EFE6]/85">
+            {/* Slim Editorial Telemetry Strip (Espresso Header Band) */}
+            <div className="relative z-40 bg-[#140F0C] border-b border-[#E7C888]/20 text-[#F5EFE6]">
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-7 flex items-center justify-center sm:justify-between text-[9px] font-mono uppercase tracking-[0.24em]">
                     <span className="hidden sm:inline text-[#B4ADA2]">New York · Milan</span>
                     <span className="inline-flex items-center gap-2 text-[#F5EFE6]">
@@ -163,9 +172,9 @@ export default function AppLayout({ children }) {
                 </div>
             </div>
 
-            {/* Architectural Edge-to-Edge Frosted Smoked-Glass Header */}
+            {/* Architectural Edge-to-Edge Frosted Espresso Header */}
             <header
-                className={`sticky top-0 z-50 w-full transition-colors duration-300 ${
+                className={`sticky top-0 z-50 w-full text-[#F5EFE6] transition-colors duration-300 ${
                     scrolled ? 'ltj-nav-ribbon ltj-nav-ribbon-scrolled' : 'ltj-nav-ribbon'
                 }`}
             >
@@ -179,7 +188,7 @@ export default function AppLayout({ children }) {
                         <button
                             type="button"
                             onClick={() => setMobileOpen(!mobileOpen)}
-                            className="lg:hidden p-2 rounded-xl ltj-btn-glass cursor-pointer"
+                            className="lg:hidden p-2 rounded-xl bg-white/10 border border-white/15 text-[#F5EFE6] hover:bg-white/15 cursor-pointer"
                             aria-label="Toggle Menu"
                         >
                             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -304,7 +313,7 @@ export default function AppLayout({ children }) {
                         <button
                             type="button"
                             onClick={() => setSearchOpen(true)}
-                            className="sm:hidden relative p-2 rounded-full ltj-btn-glass cursor-pointer"
+                            className="sm:hidden relative p-2 rounded-full bg-white/10 border border-white/15 text-[#F5EFE6] cursor-pointer"
                             title="Search Catalog"
                             aria-label="Search catalog"
                         >
@@ -313,7 +322,7 @@ export default function AppLayout({ children }) {
 
                         <Link
                             href="/cart"
-                            className="sm:hidden relative p-2 rounded-full ltj-btn-glass"
+                            className="sm:hidden relative p-2 rounded-full bg-white/10 border border-white/15 text-[#F5EFE6]"
                             title="Shopping Bag"
                         >
                             <ShoppingBag className="w-4 h-4" />
@@ -332,7 +341,7 @@ export default function AppLayout({ children }) {
                             <div className="flex items-center gap-2">
                                 <Link
                                     href="/dashboard"
-                                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ltj-glass-prestige text-[10px] font-mono uppercase tracking-[0.12em] text-[#E7C888] hover:border-[#E7C888]/65 active:scale-95 transition"
+                                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#2C2117] border border-[#E7C888]/50 text-[10px] font-mono uppercase tracking-[0.12em] text-[#F4DCA7] hover:border-[#F4DCA7] active:scale-95 transition"
                                 >
                                     <User className="w-3 h-3" /> {Number(user.points_balance || 0).toLocaleString()} pts
                                 </Link>
@@ -340,7 +349,7 @@ export default function AppLayout({ children }) {
                                     href="/logout"
                                     method="post"
                                     as="button"
-                                    className="p-2 rounded-full ltj-btn-glass text-[#B4ADA2] hover:text-white cursor-pointer"
+                                    className="p-2 rounded-full bg-white/10 border border-white/15 text-[#CFC7BC] hover:text-white cursor-pointer"
                                     title="Sign out"
                                 >
                                     <LogOut className="w-4 h-4" />
@@ -359,7 +368,7 @@ export default function AppLayout({ children }) {
                 </div>
 
                 {mobileOpen && (
-                    <div className="lg:hidden border-t border-[#E7C888]/20 bg-[#0D0D12]/95 px-4 py-5 space-y-3 ltj-modal-enter shadow-2xl">
+                    <div className="lg:hidden border-t border-[#E7C888]/25 bg-[#18130F]/98 px-4 py-5 space-y-3 ltj-modal-enter shadow-2xl">
                         <div className="grid grid-cols-2 gap-2">
                             {navLinks.map((item) => {
                                 const active = isActiveLink(item.href);
@@ -371,7 +380,7 @@ export default function AppLayout({ children }) {
                                         className={`px-3.5 py-2.5 rounded-xl text-xs uppercase tracking-[0.16em] transition ${
                                             active
                                                 ? 'bg-[#E7C888] text-[#111114] font-semibold'
-                                                : 'ltj-glass-well text-[#F5EFE6]'
+                                                : 'bg-white/10 border border-white/10 text-[#F5EFE6]'
                                         }`}
                                     >
                                         {item.label}
@@ -382,7 +391,7 @@ export default function AppLayout({ children }) {
                                 <Link
                                     href="/dashboard"
                                     onClick={() => setMobileOpen(false)}
-                                    className="px-3.5 py-2.5 rounded-xl text-xs uppercase tracking-[0.16em] ltj-glass-prestige text-[#E7C888]"
+                                    className="px-3.5 py-2.5 rounded-xl text-xs uppercase tracking-[0.16em] bg-[#2C2117] border border-[#E7C888]/40 text-[#F4DCA7]"
                                 >
                                     Account
                                 </Link>
@@ -390,13 +399,13 @@ export default function AppLayout({ children }) {
                         </div>
 
                         <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2 text-xs text-[#B4ADA2]">
+                            <div className="flex items-center gap-2 text-xs text-[#CFC7BC]">
                                 <Globe className="w-3.5 h-3.5 text-[#E7C888]" />
                                 <select
                                     aria-label="Mobile Currency"
                                     value={currentCurrency}
                                     onChange={(e) => switchCurrency(e.target.value)}
-                                    className="ltj-input-glass rounded-lg px-2.5 py-1 text-xs font-mono"
+                                    className="bg-[#120E0B] border border-white/15 text-[#F5EFE6] rounded-lg px-2.5 py-1 text-xs font-mono"
                                 >
                                     {availableCurrencies.map((code) => (
                                         <option key={code} value={code}>
@@ -419,14 +428,14 @@ export default function AppLayout({ children }) {
             <main className="relative z-10 flex-1">
                 {flash?.success && (
                     <div className="max-w-7xl mx-auto px-6 pt-5 ltj-toast-slide">
-                        <div className="ltj-glass-emerald rounded-xl px-4 py-3 text-xs tracking-wide text-emerald-200 font-medium">
+                        <div className="ltj-badge-emerald rounded-xl px-4 py-3 text-xs tracking-wide font-medium shadow-md">
                             {flash.success}
                         </div>
                     </div>
                 )}
                 {flash?.error && (
                     <div className="max-w-7xl mx-auto px-6 pt-5 ltj-toast-slide">
-                        <div className="rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-3 text-xs tracking-wide text-rose-200 font-medium">
+                        <div className="ltj-badge-rose rounded-xl px-4 py-3 text-xs tracking-wide font-medium shadow-md">
                             {flash.error}
                         </div>
                     </div>
@@ -436,7 +445,7 @@ export default function AppLayout({ children }) {
                 </div>
             </main>
 
-            <footer className="relative z-10 mt-16 border-t border-[#E7C888]/15 bg-[#060608]/95">
+            <footer className="relative z-10 mt-16 border-t border-[#E7C888]/25 bg-[#16120F] text-[#F5EFE6]">
                 <div className="max-w-[1440px] mx-auto px-6 py-16 grid md:grid-cols-4 gap-10">
                     <div className="md:col-span-2 space-y-4">
                         <div className="font-serif text-lg tracking-[0.22em] text-[#F5EFE6]">

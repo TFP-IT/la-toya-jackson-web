@@ -15,16 +15,16 @@ function detectSilhouette(product) {
 }
 
 function GarmentSketch({ kind }) {
-    const stroke = 'rgba(245, 239, 230, 0.86)';
-    const muted = 'rgba(231, 200, 136, 0.78)';
-    const fill = 'rgba(255, 255, 255, 0.04)';
+    const stroke = 'currentColor';
+    const muted = '#B88732';
+    const fill = 'rgba(213, 170, 82, 0.09)';
 
     if (kind === 'glasses') {
         return (
-            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="w-24 h-24 ltj-ink" fill="none" aria-hidden="true">
                 <path
                     d="M14 52 C14 40, 48 40, 52 52 C52 68, 22 74, 16 60 Z M68 52 C72 40, 106 40, 106 52 C104 68, 68 68, 68 52 Z"
-                    fill="rgba(231, 200, 136, 0.14)"
+                    fill="rgba(196, 10, 32, 0.14)"
                     stroke={stroke}
                     strokeWidth="1.6"
                     strokeLinejoin="round"
@@ -38,7 +38,7 @@ function GarmentSketch({ kind }) {
 
     if (kind === 'bag') {
         return (
-            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="w-24 h-24 ltj-ink" fill="none" aria-hidden="true">
                 <path d="M44 40 C44 20, 76 20, 76 40" stroke={muted} strokeWidth="2.2" strokeLinecap="round" />
                 <rect x="24" y="40" width="72" height="58" rx="8" fill={fill} stroke={stroke} strokeWidth="1.5" />
                 <path d="M24 56 L60 66 L96 56" stroke={muted} strokeWidth="1.3" className="ltj-sketch-seam" />
@@ -49,7 +49,7 @@ function GarmentSketch({ kind }) {
 
     if (kind === 'shoes') {
         return (
-            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="w-24 h-24 ltj-ink" fill="none" aria-hidden="true">
                 <path
                     d="M36 26 L62 24 L60 56 C62 66, 78 76, 98 80 C104 82, 104 92, 94 94 L32 94 L34 72 L36 26 Z"
                     fill={fill}
@@ -65,7 +65,7 @@ function GarmentSketch({ kind }) {
 
     if (kind === 'bomber') {
         return (
-            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="w-24 h-24 ltj-ink" fill="none" aria-hidden="true">
                 <path
                     d="M44 22 Q60 28 76 22 L98 36 L106 76 L88 80 L84 52 L84 94 L36 94 L36 52 L32 80 L14 76 L22 36 Z"
                     fill={fill}
@@ -81,7 +81,7 @@ function GarmentSketch({ kind }) {
 
     if (kind === 'trench') {
         return (
-            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="w-24 h-24 ltj-ink" fill="none" aria-hidden="true">
                 <path
                     d="M46 16 L60 22 L74 16 L94 30 L102 82 L86 84 L82 48 L88 104 L32 104 L38 48 L34 84 L18 82 L26 30 Z"
                     fill={fill}
@@ -97,7 +97,7 @@ function GarmentSketch({ kind }) {
 
     if (kind === 'hoodie') {
         return (
-            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="w-24 h-24 ltj-ink" fill="none" aria-hidden="true">
                 <path
                     d="M42 28 C44 14, 76 14, 78 28 L98 38 L104 80 L88 82 L84 50 L84 96 L36 96 L36 50 L32 82 L16 80 L22 38 Z"
                     fill={fill}
@@ -113,7 +113,7 @@ function GarmentSketch({ kind }) {
 
     if (kind === 'trouser') {
         return (
-            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="w-24 h-24 ltj-ink" fill="none" aria-hidden="true">
                 <path
                     d="M36 20 L84 20 L88 104 L64 104 L60 52 L56 104 L32 104 Z"
                     fill={fill}
@@ -130,7 +130,7 @@ function GarmentSketch({ kind }) {
 
     if (kind === 'blazer') {
         return (
-            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="w-24 h-24 ltj-ink" fill="none" aria-hidden="true">
                 <path
                     d="M45 18 L60 34 L75 18 L94 30 L102 82 L86 84 L82 48 L84 98 L36 98 L38 48 L34 84 L18 82 L26 30 Z"
                     fill={fill}
@@ -146,7 +146,7 @@ function GarmentSketch({ kind }) {
 
     if (kind === 'gown') {
         return (
-            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="w-24 h-24 ltj-ink" fill="none" aria-hidden="true">
                 <path
                     d="M44 20 L52 20 L60 34 L68 20 L76 20 L80 42 L74 52 L94 106 L26 106 L46 52 L40 42 Z"
                     fill={fill}
@@ -161,7 +161,7 @@ function GarmentSketch({ kind }) {
     }
 
     return (
-        <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+        <svg viewBox="0 0 120 120" className="w-24 h-24 ltj-ink" fill="none" aria-hidden="true">
             <path
                 d="M46 22 Q60 30 74 22 L92 36 L86 96 L34 96 L28 36 Z"
                 fill={fill}
@@ -184,35 +184,35 @@ export default function ProductVisualStage({
 
     return (
         <div
-            className={`relative w-full ${heightClass} rounded-xl overflow-hidden flex items-center justify-center group bg-[#0A0A0E]/90 border border-white/10 shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)]`}
+            className={`relative w-full ${heightClass} rounded-xl overflow-hidden flex items-center justify-center group ltj-glass-well`}
         >
-            {/* Velvet Champagne Light Cone & Spotlight */}
+            {/* Warm Blush & Champagne Studio Overhead Light Cone */}
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
                 style={{
                     background:
-                        'radial-gradient(240px 140px at 50% 8%, rgba(231, 200, 136, 0.22), transparent 68%), radial-gradient(200px 120px at 50% 100%, rgba(231, 200, 136, 0.08), transparent 72%)',
+                        'radial-gradient(240px 140px at 50% 8%, rgba(213, 170, 82, 0.22), transparent 68%), radial-gradient(200px 120px at 50% 100%, rgba(196, 10, 32, 0.08), transparent 72%)',
                 }}
             />
 
             {/* Corner Atelier Grid Details */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-3 border border-dashed border-[#E7C888]/20 rounded-lg transition-colors duration-300 group-hover:border-[#E7C888]/40"
+                className="pointer-events-none absolute inset-3 border border-dashed border-[#C99838]/30 rounded-lg transition-colors duration-300 group-hover:border-[#C99838]/60"
             />
 
             {/* Reflection Sweep on Hover */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-[#E7C888]/18 to-transparent -skew-x-12 transition-transform duration-700 ease-out group-hover:translate-x-[350%]"
+                className="pointer-events-none absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent -skew-x-12 transition-transform duration-700 ease-out group-hover:translate-x-[350%]"
             />
 
             {photoUrl ? (
                 <img
                     src={photoUrl}
                     alt={product?.name || 'LTJ Piece'}
-                    className="relative z-10 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
+                    className="relative z-10 w-full h-full object-cover opacity-95 group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                 />
             ) : (
@@ -223,14 +223,14 @@ export default function ProductVisualStage({
 
             {/* Tier / Custom Badge */}
             {badge && (
-                <span className="absolute top-3 left-3 z-20 rounded-full bg-black/75 border border-[#E7C888]/40 px-2.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-[#E7C888]">
+                <span className="absolute top-3 left-3 z-20 rounded-full bg-[#121214]/90 border border-[#E7C888]/50 px-2.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-[#F6E3A6]">
                     {badge}
                 </span>
             )}
 
             {/* SKU Tag */}
             {product?.sku && (
-                <span className="absolute bottom-2.5 right-3 z-20 font-mono text-[9px] uppercase tracking-[0.18em] text-[#B4ADA2]">
+                <span className="absolute bottom-2.5 right-3 z-20 font-mono text-[9px] uppercase tracking-[0.18em] ltj-muted">
                     {product.sku}
                 </span>
             )}

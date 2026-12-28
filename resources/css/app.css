@@ -4,65 +4,201 @@
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-serif: "Playfair Display", Georgia, serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-    --color-obsidian: #070709;
-    --color-velvet: #101015;
-    --color-ivory: #F5EFE6;
-    --color-mist: #B4ADA2;
-    --color-champagne: #E7C888;
-    --color-bronze: #C9A35E;
+    --color-obsidian: #121214;
+    --color-espresso: #1E1712;
+    --color-blush: #F6DCD4;
+    --color-ivory: #FAF7F2;
+    --color-mist: #5C554D;
+    --color-champagne: #D5AA52;
+    --color-bronze: #8E6727;
+    --color-crimson: #C40A20;
+    --color-saffron: #F5DF4D;
     --color-jewel: #10B981;
 }
 
 @layer base {
     :root {
+        color-scheme: light;
         --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
         --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+        --ltj-canvas: #F6DCD4;
+        --ltj-surface: rgba(255, 255, 255, 0.86);
+        --ltj-surface-strong: rgba(255, 255, 255, 0.96);
+        --ltj-surface-well: rgba(247, 236, 230, 0.82);
+        --ltj-surface-prestige: linear-gradient(145deg, rgba(255, 253, 248, 0.96) 0%, rgba(251, 239, 214, 0.92) 100%);
+        --ltj-surface-emerald: linear-gradient(145deg, rgba(242, 252, 246, 0.96) 0%, rgba(224, 246, 233, 0.92) 100%);
+        --ltj-shadow: 0 20px 44px -18px rgba(42, 24, 16, 0.16), 0 4px 12px -4px rgba(42, 24, 16, 0.08);
+        --ltj-shadow-elevated: 0 28px 56px -18px rgba(42, 24, 16, 0.22), 0 0 0 1px rgba(196, 147, 56, 0.18);
+
+        --ltj-ink: #121214;
+        --ltj-muted: #5C554D;
+        --ltj-gold-ink: #8E641D;
+        --ltj-crimson: #C40A20;
+        --ltj-border: rgba(20, 18, 16, 0.10);
+        --ltj-border-gold: rgba(196, 147, 56, 0.44);
+        --ltj-input-bg: rgba(255, 255, 255, 0.92);
+        --ltj-input-border: rgba(20, 18, 16, 0.16);
+        --ltj-input-placeholder: rgba(92, 85, 77, 0.58);
+        --ltj-shimmer: linear-gradient(115deg, #7C5314 0%, #C40A20 38%, #A87B28 68%, #7C5314 100%);
+        --ltj-band-bg: rgba(255, 255, 255, 0.46);
+        --ltj-select-bg: #FAF6F2;
+        --ltj-select-ink: #121214;
+
+        --ltj-badge-emerald-bg: rgba(16, 185, 129, 0.14);
+        --ltj-badge-emerald-border: rgba(5, 150, 105, 0.34);
+        --ltj-badge-emerald-ink: #065F46;
+        --ltj-badge-rose-bg: rgba(196, 10, 32, 0.10);
+        --ltj-badge-rose-border: rgba(196, 10, 32, 0.32);
+        --ltj-badge-rose-ink: #9F1239;
+        --ltj-badge-sky-bg: rgba(14, 165, 233, 0.12);
+        --ltj-badge-sky-border: rgba(2, 132, 199, 0.32);
+        --ltj-badge-sky-ink: #075985;
+        --ltj-badge-amber-bg: rgba(245, 158, 11, 0.18);
+        --ltj-badge-amber-border: rgba(180, 83, 9, 0.34);
+        --ltj-badge-amber-ink: #92400E;
     }
 
-    html {
+    .ltj-theme-backstage {
         color-scheme: dark;
+        --ltj-canvas: #0A0A0D;
+        --ltj-surface: linear-gradient(155deg, rgba(24, 23, 28, 0.72) 0%, rgba(12, 12, 16, 0.86) 100%);
+        --ltj-surface-strong: linear-gradient(155deg, rgba(30, 29, 36, 0.88) 0%, rgba(14, 14, 19, 0.94) 100%);
+        --ltj-surface-well: rgba(12, 12, 16, 0.78);
+        --ltj-surface-prestige: linear-gradient(145deg, rgba(46, 35, 18, 0.72) 0%, rgba(17, 13, 9, 0.88) 100%);
+        --ltj-surface-emerald: linear-gradient(155deg, rgba(12, 42, 31, 0.78) 0%, rgba(7, 22, 17, 0.90) 100%);
+        --ltj-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        --ltj-shadow-elevated: 0 28px 56px -18px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(231, 200, 136, 0.14);
+
+        --ltj-ink: #F5EFE6;
+        --ltj-muted: #B4ADA2;
+        --ltj-gold-ink: #E7C888;
+        --ltj-border: rgba(255, 255, 255, 0.12);
+        --ltj-border-gold: rgba(231, 200, 136, 0.36);
+        --ltj-input-bg: rgba(11, 11, 15, 0.84);
+        --ltj-input-border: rgba(255, 255, 255, 0.18);
+        --ltj-input-placeholder: rgba(180, 173, 162, 0.56);
+        --ltj-shimmer: linear-gradient(115deg, #B98D46 0%, #F7E3B5 32%, #D6AE66 54%, #FAF0D7 74%, #B98D46 100%);
+        --ltj-band-bg: rgba(0, 0, 0, 0.25);
+        --ltj-select-bg: #14141A;
+        --ltj-select-ink: #F5EFE6;
+
+        --ltj-badge-emerald-bg: rgba(16, 185, 129, 0.16);
+        --ltj-badge-emerald-border: rgba(52, 211, 153, 0.34);
+        --ltj-badge-emerald-ink: #A7F3D0;
+        --ltj-badge-rose-bg: rgba(244, 63, 94, 0.16);
+        --ltj-badge-rose-border: rgba(251, 113, 133, 0.34);
+        --ltj-badge-rose-ink: #FECDD3;
+        --ltj-badge-sky-bg: rgba(56, 189, 248, 0.16);
+        --ltj-badge-sky-border: rgba(56, 189, 248, 0.32);
+        --ltj-badge-sky-ink: #BAE6FD;
+        --ltj-badge-amber-bg: rgba(245, 158, 11, 0.18);
+        --ltj-badge-amber-border: rgba(251, 191, 36, 0.34);
+        --ltj-badge-amber-ink: #FDE68A;
     }
 
     body {
         font-family: var(--font-sans);
-        background-color: #070709;
-        color: #F5EFE6;
+        background-color: var(--ltj-canvas);
+        color: var(--ltj-ink);
     }
 
     select option {
-        background-color: #14141A;
+        background-color: var(--ltj-select-bg);
+        color: var(--ltj-select-ink);
+    }
+
+    .ltj-nav-ribbon select option {
+        background-color: #1A1511;
         color: #F5EFE6;
     }
 }
 
 @layer components {
-    /* Bounded frosted smoked-crystal glass strictly for architectural navigation & drawers */
+    .ltj-ink {
+        color: var(--ltj-ink);
+    }
+
+    .ltj-muted {
+        color: var(--ltj-muted);
+    }
+
+    .ltj-gold-ink {
+        color: var(--ltj-gold-ink);
+    }
+
+    .ltj-crimson-ink {
+        color: var(--ltj-crimson);
+    }
+
+    .ltj-divider {
+        border-color: var(--ltj-border);
+    }
+
+    .ltj-band {
+        background-color: var(--ltj-band-bg);
+        border-color: var(--ltj-border);
+    }
+
+    .ltj-badge-emerald {
+        background: var(--ltj-badge-emerald-bg);
+        border: 1px solid var(--ltj-badge-emerald-border);
+        color: var(--ltj-badge-emerald-ink);
+    }
+
+    .ltj-badge-rose {
+        background: var(--ltj-badge-rose-bg);
+        border: 1px solid var(--ltj-badge-rose-border);
+        color: var(--ltj-badge-rose-ink);
+    }
+
+    .ltj-badge-sky {
+        background: var(--ltj-badge-sky-bg);
+        border: 1px solid var(--ltj-badge-sky-border);
+        color: var(--ltj-badge-sky-ink);
+    }
+
+    .ltj-badge-amber {
+        background: var(--ltj-badge-amber-bg);
+        border: 1px solid var(--ltj-badge-amber-border);
+        color: var(--ltj-badge-amber-ink);
+    }
+
+    .ltj-glass-card-ivory {
+        background: #FAF9F6;
+        color: #121214;
+        border: 1px solid rgba(20, 18, 16, 0.10);
+        box-shadow: 0 18px 38px -14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Warm Espresso-Gold Architectural Navigation Chrome (matches Mobile Video top dark bar) */
     .ltj-glass-chrome {
         background: linear-gradient(
             160deg,
-            rgba(22, 22, 29, 0.88) 0%,
-            rgba(12, 12, 16, 0.92) 100%
+            rgba(30, 23, 18, 0.94) 0%,
+            rgba(16, 13, 11, 0.96) 100%
         );
-        backdrop-filter: blur(16px) saturate(150%);
-        -webkit-backdrop-filter: blur(16px) saturate(150%);
-        border: 1px solid rgba(231, 200, 136, 0.22);
+        backdrop-filter: blur(16px) saturate(145%);
+        -webkit-backdrop-filter: blur(16px) saturate(145%);
+        border: 1px solid rgba(231, 200, 136, 0.28);
+        color: #F5EFE6;
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.14),
-            0 24px 48px -18px rgba(0, 0, 0, 0.72);
+            inset 0 1px 0 rgba(255, 240, 210, 0.16),
+            0 24px 48px -18px rgba(0, 0, 0, 0.52);
     }
 
     .ltj-nav-ribbon {
         background: linear-gradient(
             180deg,
-            rgba(13, 13, 18, 0.72) 0%,
-            rgba(8, 8, 12, 0.62) 100%
+            rgba(30, 23, 18, 0.92) 0%,
+            rgba(18, 14, 11, 0.88) 100%
         );
-        backdrop-filter: blur(16px) saturate(150%);
-        -webkit-backdrop-filter: blur(16px) saturate(150%);
-        border-bottom: 1px solid rgba(231, 200, 136, 0.14);
+        backdrop-filter: blur(16px) saturate(145%);
+        -webkit-backdrop-filter: blur(16px) saturate(145%);
+        border-bottom: 1px solid rgba(231, 200, 136, 0.22);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.08),
-            0 12px 32px -18px rgba(0, 0, 0, 0.65);
+            inset 0 1px 0 rgba(255, 240, 210, 0.10),
+            0 12px 32px -18px rgba(24, 14, 8, 0.45);
         transition:
             background 260ms ease,
             border-color 260ms ease,
@@ -72,13 +208,13 @@
     .ltj-nav-ribbon-scrolled {
         background: linear-gradient(
             180deg,
-            rgba(14, 14, 19, 0.88) 0%,
-            rgba(9, 9, 13, 0.84) 100%
+            rgba(24, 18, 14, 0.97) 0%,
+            rgba(14, 11, 9, 0.95) 100%
         );
-        border-bottom-color: rgba(231, 200, 136, 0.28);
+        border-bottom-color: rgba(231, 200, 136, 0.36);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.12),
-            0 18px 40px -16px rgba(0, 0, 0, 0.78);
+            inset 0 1px 0 rgba(255, 240, 210, 0.16),
+            0 18px 40px -16px rgba(15, 10, 6, 0.62);
     }
 
     .ltj-nav-slider {
@@ -89,13 +225,13 @@
         border-radius: 9999px;
         background: linear-gradient(
             180deg,
-            rgba(231, 200, 136, 0.18) 0%,
-            rgba(201, 163, 94, 0.08) 100%
+            rgba(231, 200, 136, 0.22) 0%,
+            rgba(201, 163, 94, 0.10) 100%
         );
-        border: 1px solid rgba(231, 200, 136, 0.34);
+        border: 1px solid rgba(231, 200, 136, 0.4);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.18),
-            0 6px 18px -6px rgba(231, 200, 136, 0.28);
+            inset 0 1px 0 rgba(255, 255, 255, 0.2),
+            0 6px 18px -6px rgba(231, 200, 136, 0.3);
         transition:
             transform 280ms var(--ease-spring),
             width 280ms var(--ease-spring),
@@ -111,7 +247,7 @@
         bottom: -1px;
         height: 2px;
         border-radius: 9999px;
-        background: linear-gradient(90deg, transparent, #E7C888, transparent);
+        background: linear-gradient(90deg, transparent, #F5DF4D, transparent);
     }
 
     .ltj-monogram-crest {
@@ -120,139 +256,104 @@
         border-radius: 10px;
         background: linear-gradient(
             145deg,
-            rgba(46, 36, 20, 0.94) 0%,
-            rgba(19, 16, 12, 0.96) 100%
+            rgba(56, 42, 22, 0.96) 0%,
+            rgba(22, 17, 12, 0.98) 100%
         );
-        border: 1px solid rgba(231, 200, 136, 0.48);
-        color: #E7C888;
+        border: 1px solid rgba(231, 200, 136, 0.56);
+        color: #F4DCA7;
         box-shadow:
-            inset 0 1px 0 rgba(255, 240, 210, 0.28),
+            inset 0 1px 0 rgba(255, 240, 210, 0.32),
             0 6px 16px -6px rgba(231, 200, 136, 0.38);
         transition: transform 240ms var(--ease-bounce), border-color 200ms ease, box-shadow 200ms ease;
     }
 
     .group:hover .ltj-monogram-crest {
         transform: translateY(-1px) scale(1.05);
-        border-color: rgba(243, 218, 163, 0.8);
+        border-color: rgba(246, 227, 166, 0.88);
         box-shadow:
-            inset 0 1px 0 rgba(255, 245, 220, 0.4),
-            0 8px 22px -6px rgba(231, 200, 136, 0.52);
+            inset 0 1px 0 rgba(255, 245, 220, 0.45),
+            0 8px 22px -6px rgba(231, 200, 136, 0.56);
     }
 
     .ltj-utility-capsule {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(231, 200, 136, 0.24);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.1),
-            0 6px 16px -8px rgba(0, 0, 0, 0.5);
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 6px 16px -8px rgba(0, 0, 0, 0.45);
         transition: border-color 180ms ease, background-color 180ms ease;
     }
 
     .ltj-utility-capsule:hover {
-        background: rgba(255, 255, 255, 0.09);
-        border-color: rgba(231, 200, 136, 0.4);
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(231, 200, 136, 0.5);
     }
 
-    /* Translucent Smoked Crystal Surface System (lets animated backdrop shine through cleanly) */
+    /* Theme-Reactive Frosted Glass Surface System */
     .ltj-glass-panel {
-        background: linear-gradient(
-            155deg,
-            rgba(22, 22, 29, 0.56) 0%,
-            rgba(11, 11, 16, 0.72) 100%
-        );
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.16),
-            0 20px 44px -18px rgba(0, 0, 0, 0.65),
-            0 2px 8px -2px rgba(0, 0, 0, 0.35);
+        background: var(--ltj-surface);
+        color: var(--ltj-ink);
+        border: 1px solid var(--ltj-border);
+        box-shadow: var(--ltj-shadow);
     }
 
     .ltj-glass-elevated {
-        background: linear-gradient(
-            155deg,
-            rgba(28, 28, 37, 0.66) 0%,
-            rgba(13, 13, 19, 0.80) 100%
-        );
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.24),
-            0 28px 56px -18px rgba(0, 0, 0, 0.78),
-            0 0 0 1px rgba(231, 200, 136, 0.10);
+        background: var(--ltj-surface-strong);
+        color: var(--ltj-ink);
+        border: 1px solid var(--ltj-border);
+        box-shadow: var(--ltj-shadow-elevated);
     }
 
     .ltj-glass-prestige {
-        background: linear-gradient(
-            145deg,
-            rgba(44, 34, 18, 0.62) 0%,
-            rgba(17, 13, 9, 0.78) 100%
-        );
-        border: 1px solid rgba(231, 200, 136, 0.34);
-        box-shadow:
-            inset 0 1px 0 rgba(244, 220, 167, 0.28),
-            0 24px 48px -18px rgba(0, 0, 0, 0.75),
-            0 0 28px -12px rgba(231, 200, 136, 0.18);
+        background: var(--ltj-surface-prestige);
+        color: var(--ltj-ink);
+        border: 1px solid var(--ltj-border-gold);
+        box-shadow: var(--ltj-shadow);
     }
 
     .ltj-glass-dark {
         background: linear-gradient(
             155deg,
-            rgba(18, 18, 24, 0.94) 0%,
-            rgba(9, 9, 13, 0.98) 100%
+            rgba(28, 22, 18, 0.96) 0%,
+            rgba(12, 10, 12, 0.98) 100%
         );
-        border: 1px solid rgba(231, 200, 136, 0.30);
+        border: 1px solid rgba(231, 200, 136, 0.36);
         color: #F5EFE6;
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.16),
-            0 28px 54px -16px rgba(0, 0, 0, 0.85),
-            0 0 24px -10px rgba(231, 200, 136, 0.22);
+            0 28px 54px -16px rgba(18, 12, 8, 0.42);
     }
 
     .ltj-glass-emerald {
-        background: linear-gradient(
-            155deg,
-            rgba(12, 42, 31, 0.78) 0%,
-            rgba(7, 22, 17, 0.90) 100%
-        );
-        border: 1px solid rgba(52, 211, 153, 0.28);
-        box-shadow:
-            inset 0 1px 0 rgba(167, 243, 208, 0.18),
-            0 22px 44px -16px rgba(0, 0, 0, 0.72),
-            0 0 28px -14px rgba(16, 185, 129, 0.22);
+        background: var(--ltj-surface-emerald);
+        color: var(--ltj-ink);
+        border: 1px solid var(--ltj-badge-emerald-border);
+        box-shadow: var(--ltj-shadow);
     }
 
     .ltj-glass-well {
-        background: linear-gradient(
-            180deg,
-            rgba(8, 8, 11, 0.74) 0%,
-            rgba(16, 16, 22, 0.56) 100%
-        );
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        box-shadow:
-            inset 0 2px 5px rgba(0, 0, 0, 0.45),
-            0 1px 0 rgba(255, 255, 255, 0.06);
+        background: var(--ltj-surface-well);
+        color: var(--ltj-ink);
+        border: 1px solid var(--ltj-border);
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
     }
 
     .ltj-input-glass {
-        background: rgba(11, 11, 15, 0.78);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        color: #F5EFE6;
-        box-shadow:
-            inset 0 1px 3px rgba(0, 0, 0, 0.45),
-            0 1px 0 rgba(255, 255, 255, 0.06);
+        background: var(--ltj-input-bg);
+        border: 1px solid var(--ltj-input-border);
+        color: var(--ltj-ink);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
         transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
     }
 
     .ltj-input-glass::placeholder {
-        color: rgba(180, 173, 162, 0.55);
+        color: var(--ltj-input-placeholder);
     }
 
     .ltj-input-glass:focus {
         outline: none;
-        border-color: #E7C888;
-        box-shadow:
-            inset 0 1px 2px rgba(0, 0, 0, 0.35),
-            0 0 0 3px rgba(231, 200, 136, 0.2);
-        background: rgba(16, 16, 22, 0.94);
+        border-color: #C99838;
+        box-shadow: 0 0 0 3px rgba(213, 170, 82, 0.25);
     }
 
     .ltj-btn-sheen {
@@ -268,7 +369,7 @@
         background: linear-gradient(
             105deg,
             transparent 0%,
-            rgba(255, 255, 255, 0.34) 50%,
+            rgba(255, 255, 255, 0.36) 50%,
             transparent 100%
         );
         transform: translateX(0) skewX(-18deg);
@@ -281,21 +382,34 @@
     }
 
     .ltj-btn-primary {
-        background: linear-gradient(135deg, #F4DCA7 0%, #D6AE66 52%, #A87E37 100%);
-        color: #111114;
-        border: 1px solid rgba(255, 240, 205, 0.45);
+        background: linear-gradient(135deg, #F6E3A6 0%, #D5AA52 52%, #B88732 100%);
+        color: #121214;
+        border: 1px solid rgba(196, 147, 56, 0.55);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.55),
-            0 10px 24px -8px rgba(214, 174, 102, 0.42);
+            inset 0 1px 0 rgba(255, 255, 255, 0.65),
+            0 10px 24px -8px rgba(184, 135, 50, 0.42);
         transition: transform 240ms var(--ease-bounce), filter 180ms ease, box-shadow 220ms ease;
     }
 
     .ltj-btn-primary:hover:not(:disabled) {
         transform: translateY(-2px);
-        filter: brightness(1.06);
+        filter: brightness(1.05);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.65),
-            0 16px 34px -8px rgba(231, 200, 136, 0.56);
+            inset 0 1px 0 rgba(255, 255, 255, 0.72),
+            0 16px 34px -8px rgba(184, 135, 50, 0.52);
+    }
+
+    .ltj-btn-crimson {
+        background: linear-gradient(135deg, #D20D25 0%, #A60A1C 100%);
+        color: #FFFFFF;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 12px 28px -10px rgba(180, 10, 30, 0.45);
+        transition: transform 240ms var(--ease-bounce), filter 180ms ease;
+    }
+
+    .ltj-btn-crimson:hover:not(:disabled) {
+        transform: translateY(-2px);
+        filter: brightness(1.08);
     }
 
     .ltj-btn-bronze {
@@ -314,35 +428,31 @@
     }
 
     .ltj-btn-ivory {
-        background: linear-gradient(135deg, #FFFFFF 0%, #EFE9DE 100%);
-        color: #111114;
-        border: 1px solid rgba(255, 255, 255, 0.6);
+        background: linear-gradient(135deg, #FFFFFF 0%, #F4ECE1 100%);
+        color: #121214;
+        border: 1px solid rgba(20, 18, 16, 0.14);
         box-shadow:
             inset 0 1px 0 #FFFFFF,
-            0 10px 24px -8px rgba(255, 255, 255, 0.24);
+            0 10px 24px -8px rgba(42, 24, 16, 0.16);
         transition: transform 240ms var(--ease-bounce), filter 180ms ease;
     }
 
     .ltj-btn-ivory:hover:not(:disabled) {
         transform: translateY(-2px);
-        filter: brightness(1.04);
+        filter: brightness(0.99);
     }
 
     .ltj-btn-glass {
-        background: rgba(255, 255, 255, 0.06);
-        color: #F5EFE6;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.14),
-            0 8px 20px -10px rgba(0, 0, 0, 0.55);
-        transition: transform 240ms var(--ease-bounce), border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+        background: var(--ltj-surface);
+        color: var(--ltj-ink);
+        border: 1px solid var(--ltj-border);
+        box-shadow: 0 8px 20px -10px rgba(20, 18, 16, 0.14);
+        transition: transform 240ms var(--ease-bounce), border-color 180ms ease, background-color 180ms ease;
     }
 
     .ltj-btn-glass:hover:not(:disabled) {
         transform: translateY(-2px);
-        background: rgba(255, 255, 255, 0.12);
-        border-color: rgba(231, 200, 136, 0.55);
-        color: #FFFFFF;
+        border-color: var(--ltj-border-gold);
     }
 
     .ltj-btn-emerald {
@@ -365,7 +475,7 @@
         transition: opacity 260ms ease;
         background: radial-gradient(
             380px circle at var(--mx, 50%) var(--my, 15%),
-            rgba(231, 200, 136, 0.14),
+            rgba(213, 170, 82, 0.16),
             transparent 58%
         );
     }
@@ -386,14 +496,7 @@
     }
 
     .ltj-text-shimmer {
-        background: linear-gradient(
-            115deg,
-            #B98D46 0%,
-            #F7E3B5 32%,
-            #D6AE66 54%,
-            #FAF0D7 74%,
-            #B98D46 100%
-        );
+        background: var(--ltj-shimmer);
         background-size: 220% auto;
         -webkit-background-clip: text;
         background-clip: text;
@@ -649,6 +752,7 @@
     }
 
     .ltj-btn-primary:hover,
+    .ltj-btn-crimson:hover,
     .ltj-btn-bronze:hover,
     .ltj-btn-ivory:hover,
     .ltj-btn-glass:hover,

@@ -68,29 +68,29 @@ export default function Checkout({
             <Head title="Checkout" />
 
             <div className="max-w-4xl mx-auto px-6 py-16">
-                <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.24em] ltj-gold-ink font-semibold">
                     Order Review
                 </span>
-                <h1 className="mt-2 font-serif text-4xl text-[#F5EFE6] mb-8">Checkout</h1>
+                <h1 className="mt-2 font-serif text-4xl ltj-ink mb-8">Checkout</h1>
 
                 <div className="grid md:grid-cols-2 gap-8">
                     <MotionReveal className="space-y-6">
-                        <GlassCard className="p-6">
-                            <h2 className="font-serif text-xl text-[#F5EFE6] mb-4">Items ({items.length})</h2>
+                        <GlassCard className="p-6 bg-white">
+                            <h2 className="font-serif text-xl ltj-ink mb-4">Items ({items.length})</h2>
                             <div className="space-y-3">
                                 {items.map((item) => (
                                     <div key={item.id} className="flex justify-between text-sm gap-3">
                                         <div>
-                                            <span className="text-[#B4ADA2]">
+                                            <span className="ltj-muted">
                                                 {item.product?.name} × {item.quantity}
                                             </span>
                                             {item.customization_snapshot?.monogram && (
-                                                <span className="block font-mono text-[10px] text-[#E7C888]">
+                                                <span className="block font-mono text-[10px] ltj-gold-ink">
                                                     Engraving: {item.customization_snapshot.monogram}
                                                 </span>
                                             )}
                                         </div>
-                                        <span className="font-mono text-[#F5EFE6] font-medium">
+                                        <span className="font-mono ltj-ink font-semibold">
                                             ${(Number(item.unit_price) * item.quantity).toFixed(2)}
                                         </span>
                                     </div>
@@ -99,15 +99,15 @@ export default function Checkout({
                         </GlassCard>
 
                         {/* Delivery Address Picker */}
-                        <GlassCard className="p-6 space-y-4">
+                        <GlassCard className="p-6 space-y-4 bg-white">
                             <div className="flex items-center justify-between gap-2">
-                                <h2 className="font-serif text-xl text-[#F5EFE6] flex items-center gap-2">
-                                    <MapPin className="w-4 h-4 text-[#E7C888]" /> Delivery Address
+                                <h2 className="font-serif text-xl ltj-ink flex items-center gap-2">
+                                    <MapPin className="w-4 h-4 ltj-gold-ink" /> Delivery Address
                                 </h2>
                                 <button
                                     type="button"
                                     onClick={() => setShowNewAddress((s) => !s)}
-                                    className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-[#E7C888] hover:underline cursor-pointer"
+                                    className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider ltj-gold-ink font-semibold hover:underline cursor-pointer"
                                 >
                                     <Plus className="w-3 h-3" /> Add New
                                 </button>
@@ -120,8 +120,8 @@ export default function Checkout({
                                             key={addr.id}
                                             className={`block rounded-xl p-3 border cursor-pointer transition ${
                                                 String(data.address_id) === String(addr.id)
-                                                    ? 'ltj-glass-prestige border-[#E7C888]'
-                                                    : 'ltj-glass-well border-white/10'
+                                                    ? 'ltj-glass-prestige border-[#C99838]'
+                                                    : 'ltj-glass-well'
                                             }`}
                                         >
                                             <div className="flex items-start gap-2.5">
@@ -133,13 +133,13 @@ export default function Checkout({
                                                     className="mt-1"
                                                 />
                                                 <div className="text-xs">
-                                                    <div className="font-mono uppercase text-[#E7C888] font-semibold">
+                                                    <div className="font-mono uppercase ltj-gold-ink font-semibold">
                                                         {addr.label} {addr.is_default && '· Default'}
                                                     </div>
-                                                    <div className="text-[#F5EFE6] font-medium mt-0.5">
+                                                    <div className="ltj-ink font-medium mt-0.5">
                                                         {addr.recipient_name}
                                                     </div>
-                                                    <div className="text-[#B4ADA2]">
+                                                    <div className="ltj-muted">
                                                         {addr.address_line_1}, {addr.city}, {addr.country}
                                                     </div>
                                                 </div>
@@ -150,13 +150,13 @@ export default function Checkout({
                             )}
 
                             {addresses.length === 0 && !showNewAddress && (
-                                <p className="text-xs text-[#B4ADA2]">
+                                <p className="text-xs ltj-muted">
                                     No saved delivery address yet. Add one below or manage addresses in your Account tab.
                                 </p>
                             )}
 
                             {showNewAddress && (
-                                <form onSubmit={saveInlineAddress} className="pt-2 border-t border-white/10 space-y-2.5">
+                                <form onSubmit={saveInlineAddress} className="pt-2 border-t ltj-divider space-y-2.5">
                                     <div className="grid grid-cols-2 gap-2">
                                         <input
                                             type="text"
@@ -201,7 +201,7 @@ export default function Checkout({
                                             required
                                         />
                                     </div>
-                                    <GlassButton type="submit" variant="glass" size="sm" disabled={addressForm.processing}>
+                                    <GlassButton type="submit" variant="ivory" size="sm" disabled={addressForm.processing}>
                                         Save Address
                                     </GlassButton>
                                 </form>
@@ -209,11 +209,11 @@ export default function Checkout({
                         </GlassCard>
 
                         <GlassCard variant="prestige" className="p-6 space-y-4">
-                            <h2 className="font-serif text-xl text-[#F5EFE6] flex items-center gap-2">
-                                <Coins className="w-5 h-5 text-[#E7C888]" /> Redeem Rewards
+                            <h2 className="font-serif text-xl ltj-ink flex items-center gap-2">
+                                <Coins className="w-5 h-5 ltj-gold-ink" /> Redeem Rewards
                             </h2>
                             <div>
-                                <label className="block text-xs text-[#B4ADA2] mb-1.5">
+                                <label className="block text-xs ltj-muted mb-1.5">
                                     LTJ Points (100 pts = $1 · Max {maxPointsRedeemable.toLocaleString()} pts)
                                 </label>
                                 <input
@@ -232,21 +232,21 @@ export default function Checkout({
                                 />
                             </div>
                             {availableCredit > 0 && (
-                                <label className="flex items-center gap-2.5 text-sm text-[#F5EFE6] cursor-pointer">
+                                <label className="flex items-center gap-2.5 text-sm ltj-ink cursor-pointer">
                                     <input
                                         type="checkbox"
                                         checked={data.use_anniversary_credit}
                                         onChange={(e) => setData('use_anniversary_credit', e.target.checked)}
                                     />
-                                    <Award className="w-4 h-4 text-[#E7C888]" />
+                                    <Award className="w-4 h-4 ltj-gold-ink" />
                                     Apply Store Credit (${availableCredit.toFixed(2)} available)
                                 </label>
                             )}
                         </GlassCard>
 
-                        <GlassCard className="p-6 space-y-4">
-                            <h2 className="font-serif text-xl text-[#F5EFE6] flex items-center gap-2">
-                                <Truck className="w-4 h-4 text-[#E7C888]" /> Delivery Method
+                        <GlassCard className="p-6 space-y-4 bg-white">
+                            <h2 className="font-serif text-xl ltj-ink flex items-center gap-2">
+                                <Truck className="w-4 h-4 ltj-gold-ink" /> Delivery Method
                             </h2>
                             <select
                                 value={data.delivery_mode}
@@ -260,7 +260,7 @@ export default function Checkout({
                             </select>
                             {data.delivery_mode === 'my_fashion_day' && (
                                 <div>
-                                    <label className="block text-xs text-[#B4ADA2] mb-1.5">
+                                    <label className="block text-xs ltj-muted mb-1.5">
                                         Preferred Delivery Date
                                     </label>
                                     <input
@@ -277,44 +277,44 @@ export default function Checkout({
 
                     <MotionReveal delayMs={100}>
                         <form onSubmit={submit}>
-                            <GlassCard variant="elevated" className="p-6 h-fit space-y-4">
-                                <h2 className="font-serif text-2xl text-[#F5EFE6]">Payment Summary</h2>
-                                <div className="space-y-2 text-sm border-b border-white/10 pb-4">
-                                    <div className="flex justify-between text-[#B4ADA2]">
+                            <GlassCard variant="elevated" className="p-6 h-fit space-y-4 bg-white">
+                                <h2 className="font-serif text-2xl ltj-ink">Payment Summary</h2>
+                                <div className="space-y-2 text-sm border-b ltj-divider pb-4">
+                                    <div className="flex justify-between ltj-muted">
                                         <span>Subtotal</span>
-                                        <span className="font-mono text-[#F5EFE6]">${baseSubtotal.toFixed(2)}</span>
+                                        <span className="font-mono ltj-ink font-semibold">${baseSubtotal.toFixed(2)}</span>
                                     </div>
                                     {couponDiscount > 0 && (
-                                        <div className="flex justify-between text-emerald-300">
+                                        <div className="flex justify-between text-emerald-700 font-medium">
                                             <span>Coupon ({pricing?.applied_coupon?.code})</span>
                                             <span className="font-mono">-${couponDiscount.toFixed(2)}</span>
                                         </div>
                                     )}
-                                    <div className="flex justify-between text-[#B4ADA2]">
+                                    <div className="flex justify-between ltj-muted">
                                         <span>Delivery Fee</span>
-                                        <span className={`font-mono ${baseDelivery === 0 ? 'text-emerald-300' : 'text-[#F5EFE6]'}`}>
+                                        <span className={`font-mono font-semibold ${baseDelivery === 0 ? 'text-emerald-700' : 'ltj-ink'}`}>
                                             {baseDelivery === 0 ? 'FREE' : `$${baseDelivery.toFixed(2)}`}
                                         </span>
                                     </div>
                                     {pointsDiscount > 0 && (
-                                        <div className="flex justify-between text-[#E7C888]">
+                                        <div className="flex justify-between ltj-gold-ink font-medium">
                                             <span>LTJ Points ({data.points_to_redeem} pts)</span>
                                             <span className="font-mono">-${pointsDiscount.toFixed(2)}</span>
                                         </div>
                                     )}
                                     {creditUsed > 0 && (
-                                        <div className="flex justify-between text-emerald-300">
+                                        <div className="flex justify-between text-emerald-700 font-medium">
                                             <span>Store Credit</span>
                                             <span className="font-mono">-${creditUsed.toFixed(2)}</span>
                                         </div>
                                     )}
                                 </div>
-                                <div className="flex justify-between text-xl font-semibold text-[#F5EFE6]">
+                                <div className="flex justify-between text-xl font-bold ltj-ink">
                                     <span>Total</span>
-                                    <span className="font-mono text-[#E7C888]">${total.toFixed(2)}</span>
+                                    <span className="font-mono ltj-gold-ink">${total.toFixed(2)}</span>
                                 </div>
-                                <div className="ltj-glass-emerald flex items-start gap-2 rounded-xl p-3.5 text-xs text-emerald-200">
-                                    <HeartHandshake className="w-4 h-4 flex-shrink-0 mt-0.5 text-emerald-300" />
+                                <div className="ltj-badge-emerald flex items-start gap-2 rounded-xl p-3.5 text-xs">
+                                    <HeartHandshake className="w-4 h-4 flex-shrink-0 mt-0.5" />
                                     <span>
                                         A verified Buy One, Give One contribution ID is generated with your order.
                                     </span>

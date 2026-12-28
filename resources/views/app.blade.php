@@ -38,7 +38,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
     @inertiaHead
 </head>
-<body class="bg-[#070709] text-[#F5EFE6] antialiased selection:bg-[#D6B472]/30 selection:text-[#F5EFE6]">
+<body class="bg-[#F6DCD4] text-[#121214] antialiased selection:bg-[#D5AA52]/30 selection:text-[#121214]">
     @inertia
 </body>
 </html>

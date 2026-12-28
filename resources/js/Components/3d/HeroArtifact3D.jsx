@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-export default function HeroArtifact3D({ accentColor = 0xe7c888, secondaryColor = 0x10b981, onUnavailable }) {
+export default function HeroArtifact3D({ accentColor = 0xe6c46d, secondaryColor = 0xc40a20, onUnavailable }) {
     const containerRef = useRef(null);
     const canvasRef = useRef(null);
 

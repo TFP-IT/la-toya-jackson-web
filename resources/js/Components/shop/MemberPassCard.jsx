@@ -1,4 +1,4 @@
-import { Award, CheckCircle2, Lock, Mail, RotateCw, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { Award, CheckCircle2, Lock, Mail, RotateCw, ShieldCheck, Star } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { gsap, prefersReducedMotion } from '@/lib/gsapSetup';
 import GlassButton from '@/Components/ui/GlassButton';
@@ -39,53 +39,53 @@ export default function MemberPassCard({ user, loyalty }) {
     return (
         <>
             <div className="flex flex-col items-center">
-                {/* Lanyard Clasp */}
+                {/* Crimson & Gold Lanyard Clasp */}
                 <div className="flex flex-col items-center" aria-hidden="true">
-                    <div className="w-1.5 h-4 rounded-t-full bg-gradient-to-b from-rose-500 to-[#E7C888]" />
-                    <div className="w-8 h-3 rounded-full border-2 border-[#E7C888]/80 bg-[#0B0B0F]" />
+                    <div className="w-1.5 h-4 rounded-t-full bg-gradient-to-b from-[#C40A20] to-[#E7C888]" />
+                    <div className="w-8 h-3 rounded-full border-2 border-[#E7C888]/85 bg-[#0A0A0D]" />
                 </div>
 
-                {/* Holographic Plate */}
+                {/* Iridescent Holographic Member Pass */}
                 <button
                     ref={plateRef}
                     type="button"
                     onClick={handleFlip}
-                    className="relative w-full max-w-xs rounded-3xl border border-[#E7C888]/55 p-6 text-left shadow-[0_24px_60px_rgba(0,0,0,0.85)] cursor-pointer transition-shadow hover:shadow-[0_28px_70px_rgba(231,200,136,0.2)] overflow-hidden"
+                    className="relative w-full max-w-xs rounded-3xl border border-[#E7C888]/65 p-6 text-left shadow-[0_24px_60px_rgba(0,0,0,0.85)] cursor-pointer transition-shadow hover:shadow-[0_28px_70px_rgba(231,200,136,0.28)] overflow-hidden"
                     style={{
                         background: flipped
-                            ? 'linear-gradient(155deg, rgba(20,17,12,0.96), rgba(9,9,13,0.98))'
-                            : 'linear-gradient(145deg, rgba(231,200,136,0.22), rgba(244,220,167,0.12) 45%, rgba(16,185,129,0.14))',
+                            ? 'linear-gradient(155deg, rgba(20,17,12,0.98), rgba(9,9,13,0.98))'
+                            : 'linear-gradient(145deg, #F6EFE6 0%, #F7DFC4 46%, #E8C794 100%)',
                     }}
                     aria-label="Flip member pass card"
                 >
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 opacity-40"
+                        className="pointer-events-none absolute inset-0 opacity-45"
                         style={{
                             background:
-                                'radial-gradient(240px 140px at 20% 0%, rgba(255,255,255,0.35), transparent 65%)',
+                                'radial-gradient(240px 140px at 20% 0%, rgba(255,255,255,0.45), transparent 65%)',
                         }}
                     />
 
                     {!flipped ? (
                         <div className="relative z-10 flex flex-col items-center text-center space-y-4">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#F5EFE6]">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#141210] font-semibold">
                                 La Toya Jackson
                             </span>
 
-                            <div className="w-full py-5 rounded-2xl border border-white/25 bg-gradient-to-br from-[#F5EFE6]/85 via-[#F4DCA7]/70 to-rose-200/75 shadow-inner flex items-center justify-center">
+                            <div className="w-full py-5 rounded-2xl border border-white/60 bg-gradient-to-br from-white/85 via-[#F9DEE4]/80 to-[#DFDDFB]/80 shadow-inner flex items-center justify-center">
                                 <span className="font-serif text-5xl font-bold text-[#141210]">{initial}</span>
                             </div>
 
-                            <div className="font-mono text-base font-bold uppercase tracking-[0.2em] text-[#F5EFE6]">
+                            <div className="font-mono text-base font-bold uppercase tracking-[0.2em] text-[#141210]">
                                 {user?.name}
                             </div>
 
-                            <div className="w-full pt-3 border-t border-white/20 flex items-center justify-between text-[11px] font-mono">
-                                <span className="uppercase tracking-[0.18em] text-[#E7C888] font-semibold">
+                            <div className="w-full pt-3 border-t border-black/15 flex items-center justify-between text-[11px] font-mono">
+                                <span className="uppercase tracking-[0.18em] text-[#8E6727] font-bold">
                                     {current.name}
                                 </span>
-                                <span className="inline-flex items-center gap-1 text-[#F5EFE6]/80">
+                                <span className="inline-flex items-center gap-1 text-[#141210]/75">
                                     <RotateCw className="w-3 h-3" /> Tap to flip
                                 </span>
                             </div>
@@ -121,7 +121,7 @@ export default function MemberPassCard({ user, loyalty }) {
                 </button>
 
                 {/* Points & Tier Quick Summary */}
-                <div className="w-full max-w-xs mt-4 ltj-glass-prestige rounded-2xl p-4 space-y-2.5 border border-[#E7C888]/30">
+                <div className="w-full max-w-xs mt-4 rounded-2xl p-4 space-y-2.5 bg-[#121114] border border-[#E7C888]/35">
                     <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em]">
                         <span className="text-[#E7C888]">Tier {current.level} · {current.name}</span>
                         <button
@@ -171,31 +171,31 @@ export default function MemberPassCard({ user, loyalty }) {
                                 tier.is_current
                                     ? 'ltj-glass-prestige border-[#E7C888] shadow-[0_0_24px_rgba(231,200,136,0.18)]'
                                     : tier.unlocked
-                                      ? 'ltj-glass-panel border-emerald-400/30'
+                                      ? 'ltj-glass-panel border-emerald-400/35'
                                       : 'ltj-glass-well border-white/10 opacity-85'
                             }`}
                         >
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-2">
                                     {tier.unlocked ? (
-                                        <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+                                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                                     ) : (
-                                        <Lock className="w-4 h-4 text-[#B4ADA2]" />
+                                        <Lock className="w-4 h-4 ltj-muted" />
                                     )}
-                                    <span className="font-serif text-base uppercase tracking-wide text-[#F5EFE6]">
+                                    <span className="font-serif text-base uppercase tracking-wide ltj-ink">
                                         {tier.name}
                                     </span>
                                 </div>
-                                <span className="font-mono text-xs text-[#E7C888]">
+                                <span className="font-mono text-xs ltj-gold-ink">
                                     {tier.is_current ? 'You are here' : `${tier.min_points.toLocaleString()} pts`}
                                 </span>
                             </div>
-                            <p className="text-xs text-[#B4ADA2] mt-1.5">{tier.perk}</p>
+                            <p className="text-xs ltj-muted mt-1.5">{tier.perk}</p>
                         </div>
                     ))}
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-white/10 flex justify-end">
+                <div className="mt-5 pt-4 border-t ltj-divider flex justify-end">
                     <GlassButton type="button" variant="primary" size="sm" onClick={() => setRoadmapOpen(false)}>
                         <ShieldCheck className="w-3.5 h-3.5" /> Close Roadmap
                     </GlassButton>

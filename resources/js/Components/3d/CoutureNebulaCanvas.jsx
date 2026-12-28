@@ -26,22 +26,26 @@ const SILK_VERTEX_SHADER = `
 
 const SILK_FRAGMENT_SHADER = `
     uniform float uTime;
+    uniform float uLightMode;
     varying vec2 vUv;
     varying float vElevation;
 
     void main() {
         float crest = smoothstep(-0.75, 1.05, vElevation);
-        vec3 obsidianBase = vec3(0.03, 0.03, 0.04);
-        vec3 champagne = vec3(0.91, 0.78, 0.53);
-        vec3 emerald = vec3(0.06, 0.72, 0.50);
 
-        float emeraldMix = smoothstep(0.15, 0.85, sin(vUv.x * 3.14159 + uTime * 0.14) * 0.5 + 0.5);
-        vec3 tint = mix(champagne, emerald, emeraldMix * 0.42);
-        vec3 color = mix(obsidianBase, tint, crest * 0.44);
+        vec3 darkBase = vec3(0.03, 0.03, 0.04);
+        vec3 lightBase = vec3(0.99, 0.96, 0.95);
+        vec3 champagne = vec3(0.86, 0.68, 0.34);
+        vec3 crimsonRose = vec3(0.84, 0.24, 0.32);
+
+        float mixWave = smoothstep(0.15, 0.85, sin(vUv.x * 3.14159 + uTime * 0.14) * 0.5 + 0.5);
+        vec3 accentTint = mix(champagne, crimsonRose, mixWave * 0.42);
+        vec3 base = mix(darkBase, lightBase, uLightMode);
+        vec3 color = mix(base, accentTint, crest * mix(0.44, 0.55, uLightMode));
 
         vec2 centered = vUv - 0.5;
         float vignette = smoothstep(0.78, 0.12, length(centered));
-        float alpha = vignette * (0.14 + crest * 0.26);
+        float alpha = vignette * (mix(0.14, 0.10, uLightMode) + crest * mix(0.26, 0.32, uLightMode));
 
         gl_FragColor = vec4(color, alpha);
     }
@@ -64,7 +68,7 @@ const DUST_VERTEX_SHADER = `
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
         gl_Position = projectionMatrix * mvPosition;
         gl_PointSize = aScale * uPixelRatio * (46.0 / max(1.0, -mvPosition.z));
-        vAlpha = smoothstep(-10.0, 1.0, mvPosition.z) * 0.85;
+        vAlpha = smoothstep(-10.0, 1.0, mvPosition.z) * 0.82;
     }
 `;
 
@@ -80,8 +84,9 @@ const DUST_FRAGMENT_SHADER = `
     }
 `;
 
-export default function CoutureNebulaCanvas({ onUnavailable }) {
+export default function CoutureNebulaCanvas({ mode = 'storefront', onUnavailable }) {
     const canvasRef = useRef(null);
+    const isLight = mode !== 'backstage';
 
     useEffect(() => {
         if (typeof window === 'undefined') {
@@ -121,7 +126,6 @@ export default function CoutureNebulaCanvas({ onUnavailable }) {
         const camera = new THREE.PerspectiveCamera(50, width / Math.max(height, 1), 0.1, 100);
         camera.position.set(0, 0, 9.5);
 
-        // Undulating GLSL couture silk ribbon plane
         const silkGeo = new THREE.PlaneGeometry(24, 15, 68, 38);
         const silkMat = new THREE.ShaderMaterial({
             vertexShader: SILK_VERTEX_SHADER,
@@ -130,10 +134,11 @@ export default function CoutureNebulaCanvas({ onUnavailable }) {
                 uTime: { value: 0 },
                 uMouse: { value: new THREE.Vector2(0, 0) },
                 uScroll: { value: 0 },
+                uLightMode: { value: isLight ? 1.0 : 0.0 },
             },
             transparent: true,
             depthWrite: false,
-            blending: THREE.AdditiveBlending,
+            blending: isLight ? THREE.NormalBlending : THREE.AdditiveBlending,
             side: THREE.DoubleSide,
         });
         const silkMesh = new THREE.Mesh(silkGeo, silkMat);
@@ -141,13 +146,12 @@ export default function CoutureNebulaCanvas({ onUnavailable }) {
         silkMesh.position.set(0, -0.4, -1.6);
         scene.add(silkMesh);
 
-        // Subtle matching wireframe architectural twin behind the wave
         const wireGeo = new THREE.PlaneGeometry(22, 13, 36, 22);
         const wireMat = new THREE.MeshBasicMaterial({
-            color: 0xe7c888,
+            color: isLight ? 0xc29137 : 0xe7c888,
             wireframe: true,
             transparent: true,
-            opacity: 0.06,
+            opacity: isLight ? 0.09 : 0.06,
             depthWrite: false,
         });
         const wireMesh = new THREE.Mesh(wireGeo, wireMat);
@@ -155,14 +159,13 @@ export default function CoutureNebulaCanvas({ onUnavailable }) {
         wireMesh.position.set(0, 0.2, -3.0);
         scene.add(wireMesh);
 
-        // Volumetric 3D gold & emerald particle dust field
-        const dustCount = width < 768 ? 160 : 340;
+        const dustCount = width < 768 ? 160 : 320;
         const positions = new Float32Array(dustCount * 3);
         const scales = new Float32Array(dustCount);
         const colors = new Float32Array(dustCount * 3);
-        const champagneColor = new THREE.Color(0xf3daa3);
-        const ivoryColor = new THREE.Color(0xf5efe6);
-        const emeraldColor = new THREE.Color(0x34d399);
+        const champagneColor = new THREE.Color(isLight ? 0xc89535 : 0xf3daa3);
+        const pearlColor = new THREE.Color(isLight ? 0xffffff : 0xf5efe6);
+        const crimsonColor = new THREE.Color(isLight ? 0xd93848 : 0x34d399);
 
         for (let i = 0; i < dustCount; i += 1) {
             positions[i * 3] = (Math.random() - 0.5) * 24;
@@ -170,7 +173,7 @@ export default function CoutureNebulaCanvas({ onUnavailable }) {
             positions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1;
             scales[i] = 0.7 + Math.random() * 1.9;
 
-            const swatch = i % 7 === 0 ? emeraldColor : i % 3 === 0 ? ivoryColor : champagneColor;
+            const swatch = i % 7 === 0 ? crimsonColor : i % 3 === 0 ? pearlColor : champagneColor;
             colors[i * 3] = swatch.r;
             colors[i * 3 + 1] = swatch.g;
             colors[i * 3 + 2] = swatch.b;
@@ -190,7 +193,7 @@ export default function CoutureNebulaCanvas({ onUnavailable }) {
             },
             transparent: true,
             depthWrite: false,
-            blending: THREE.AdditiveBlending,
+            blending: isLight ? THREE.NormalBlending : THREE.AdditiveBlending,
         });
         const dustPoints = new THREE.Points(dustGeo, dustMat);
         scene.add(dustPoints);
@@ -267,7 +270,7 @@ export default function CoutureNebulaCanvas({ onUnavailable }) {
             dustMat.dispose();
             renderer.dispose();
         };
-    }, [onUnavailable]);
+    }, [isLight, onUnavailable]);
 
     return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />;
 }

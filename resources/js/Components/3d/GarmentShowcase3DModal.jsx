@@ -31,8 +31,8 @@ export default function GarmentShowcase3DModal({ open, onClose, item }) {
                     }
                 >
                     <HeroArtifact3D
-                        accentColor={isEmerald ? 0x34d399 : 0xe7c888}
-                        secondaryColor={isEmerald ? 0xe7c888 : 0x10b981}
+                        accentColor={0xe6c46d}
+                        secondaryColor={isEmerald ? 0x10b981 : 0xc40a20}
                     />
                 </Suspense>
             </div>
@@ -41,10 +41,10 @@ export default function GarmentShowcase3DModal({ open, onClose, item }) {
                 <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                     {item.specs.map(([label, val]) => (
                         <div key={label} className="ltj-glass-well rounded-xl p-3">
-                            <div className="font-mono text-[10px] uppercase tracking-wider text-[#B4ADA2]">
+                            <div className="font-mono text-[10px] uppercase tracking-wider ltj-muted">
                                 {label}
                             </div>
-                            <div className="text-[#F5EFE6] font-medium mt-0.5 truncate">{val}</div>
+                            <div className="ltj-ink font-medium mt-0.5 truncate">{val}</div>
                         </div>
                     ))}
                 </div>
