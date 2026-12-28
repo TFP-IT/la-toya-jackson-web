@@ -103,7 +103,7 @@ export default function ExperienceRibbon() {
                                     <div className={`w-9 h-9 rounded-xl border flex items-center justify-center ${item.accent}`}>
                                         <Icon className="w-4 h-4" />
                                     </div>
-                                    <span className="font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#4A3B31]/62 border border-[#E7C888]/40 text-[#F4DCA7]">
+                                    <span className="font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#383115]/78 border border-[#E7C888]/45 text-[#F6E3A6]">
                                         {item.chip}
                                     </span>
                                 </div>

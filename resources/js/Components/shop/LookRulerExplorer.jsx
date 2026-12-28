@@ -166,12 +166,12 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                                     style={{ left: spot.x, top: spot.y }}
                                     className={`absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center transition-transform cursor-pointer ${
                                         isHot
-                                            ? 'bg-[#FAD75B] scale-125 shadow-[0_0_20px_rgba(250,215,91,0.95)] border-2 border-[#3A2E27]'
-                                            : 'bg-[#4A3B31]/82 border-2 border-[#F5E1A4] hover:scale-110'
+                                            ? 'bg-[#FAD75B] scale-125 shadow-[0_0_20px_rgba(250,215,91,0.95)] border-2 border-[#2A240E]'
+                                            : 'bg-[#383115]/84 border-2 border-[#F5E1A4] hover:scale-110'
                                     }`}
                                     aria-label={`Inspect ${spot.zone}`}
                                 >
-                                    <span className={`w-1.5 h-1.5 rounded-full ${isHot ? 'bg-[#3A2E27]' : 'bg-[#F5DF4D]'}`} />
+                                    <span className={`w-1.5 h-1.5 rounded-full ${isHot ? 'bg-[#2A240E]' : 'bg-[#F5DF4D]'}`} />
                                 </button>
                             );
                         })}
@@ -192,8 +192,8 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                                     onClick={() => chooseZone(item.key)}
                                     className={`relative text-left px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-between ${
                                         active
-                                            ? 'bg-[#4A3B31] text-white shadow-md scale-[1.03]'
-                                            : 'text-[#3A2E27]/85 hover:bg-[#4A3B31]/10'
+                                            ? 'bg-[#383115] text-[#FAF5E4] shadow-[0_4px_14px_rgba(56,49,21,0.32)] scale-[1.03]'
+                                            : 'text-[#2C2611]/85 hover:bg-[#383115]/10'
                                     }`}
                                 >
                                     <span>{item.label}</span>
@@ -208,10 +208,10 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                 <div className="lg:col-span-5 p-6 flex flex-col justify-between gap-4 bg-white/85 backdrop-blur-md">
                     <div>
                         <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] bg-[#4A3B31] text-white px-3 py-1 rounded-full">
+                            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] bg-[#383115] text-[#FAF5E4] px-3 py-1 rounded-full shadow-[0_0_12px_rgba(213,170,82,0.20)]">
                                 <Sparkles className="w-3 h-3 text-[#F5DF4D]" /> Head to Toe
                             </span>
-                            <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#4A3B31]/10 text-[#3A2E27] font-medium">
+                            <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#383115]/10 text-[#2C2611] font-medium">
                                 {activeConfig.label} · {trayProducts.length} {trayProducts.length === 1 ? 'piece' : 'pieces'}
                             </span>
                         </div>

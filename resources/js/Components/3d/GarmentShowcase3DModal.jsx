@@ -59,7 +59,7 @@ export default function GarmentShowcase3DModal({ open, onClose, item }) {
                     <Product360Viewer product={item.product} heightClass="h-[340px]" autoSpinDefault />
                 </div>
             ) : (
-                <div className="mt-5 rounded-2xl border border-[#E7C888]/35 bg-[#3B2F27]/88 p-3 shadow-[inset_0_2px_14px_rgba(42,30,22,0.35)]">
+                <div className="mt-5 rounded-2xl border border-[#E7C888]/42 bg-[#2A240E]/92 p-3 shadow-[inset_0_2px_18px_rgba(36,31,12,0.45),0_0_24px_rgba(213,170,82,0.16)]">
                     <Suspense
                         fallback={
                             <div className="h-52 flex items-center justify-center font-mono text-xs text-[#E7C888]/75">

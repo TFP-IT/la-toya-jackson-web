@@ -35,21 +35,6 @@ const STOREFRONT_TONES = {
     },
 };
 
-const GOLD_MOTES = [
-    { left: '6%', top: '78%', size: 3, dur: '11s', delay: '-2s' },
-    { left: '14%', top: '62%', size: 2.5, dur: '14s', delay: '-7s' },
-    { left: '22%', top: '86%', size: 3.5, dur: '12s', delay: '-4s' },
-    { left: '31%', top: '48%', size: 2.5, dur: '16s', delay: '-9s' },
-    { left: '40%', top: '82%', size: 3, dur: '12s', delay: '-1s' },
-    { left: '48%', top: '68%', size: 3.5, dur: '15s', delay: '-11s' },
-    { left: '56%', top: '90%', size: 2.5, dur: '11s', delay: '-5s' },
-    { left: '65%', top: '52%', size: 3, dur: '17s', delay: '-13s' },
-    { left: '74%', top: '78%', size: 2.5, dur: '13s', delay: '-3s' },
-    { left: '82%', top: '58%', size: 3.5, dur: '14s', delay: '-8s' },
-    { left: '90%', top: '84%', size: 2.5, dur: '12s', delay: '-6s' },
-    { left: '95%', top: '44%', size: 3, dur: '16s', delay: '-10s' },
-];
-
 function Canvas2DFallback({ mode = 'storefront' }) {
     const canvasRef = useRef(null);
 
@@ -193,7 +178,7 @@ export default function AmbientBackdrop({ mode = 'storefront' }) {
         <div
             className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-colors duration-700"
             style={{
-                backgroundColor: isBackstage ? '#2B2320' : storefrontPalette.bg,
+                backgroundColor: isBackstage ? '#2A240E' : storefrontPalette.bg,
             }}
             aria-hidden="true"
         >
@@ -215,7 +200,7 @@ export default function AmbientBackdrop({ mode = 'storefront' }) {
                 className="ltj-aurora-a absolute -top-28 -left-24 w-[1040px] h-[680px]"
                 style={{
                     background: isBackstage
-                        ? 'radial-gradient(54% 52% at 48% 42%, rgba(231, 200, 136, 0.28) 0%, rgba(184, 138, 66, 0.12) 46%, transparent 74%)'
+                        ? 'radial-gradient(54% 52% at 48% 42%, rgba(168, 142, 54, 0.30) 0%, rgba(231, 200, 136, 0.16) 46%, transparent 74%)'
                         : storefrontPalette.auroraA,
                 }}
             />
@@ -229,35 +214,6 @@ export default function AmbientBackdrop({ mode = 'storefront' }) {
                         : storefrontPalette.auroraB,
                 }}
             />
-
-            {/* Architectural Rotating Champagne Orbital Halos */}
-            <div
-                className={`ltj-orbit-cw hidden md:block absolute -top-16 right-[4%] w-[520px] h-[520px] rounded-full border ${
-                    isBackstage ? 'border-[#E7C888]/18' : 'border-[#A87E37]/24'
-                }`}
-                aria-hidden="true"
-            >
-                <span
-                    className="absolute top-1/2 -left-1.5 w-2.5 h-2.5 rounded-full bg-[#D5AA52]"
-                    style={{ boxShadow: '0 0 14px rgba(213, 170, 82, 0.85)' }}
-                />
-                <span
-                    className="absolute -bottom-1 left-1/2 w-2 h-2 rounded-full bg-[#C40A20]"
-                    style={{ boxShadow: '0 0 12px rgba(196, 10, 32, 0.65)' }}
-                />
-            </div>
-
-            <div
-                className={`ltj-orbit-ccw hidden md:block absolute -top-44 right-[-6%] w-[740px] h-[740px] rounded-full border border-dashed ${
-                    isBackstage ? 'border-[#E7C888]/12' : 'border-[#8E6727]/20'
-                }`}
-                aria-hidden="true"
-            >
-                <span
-                    className="absolute top-[14%] right-[14%] w-2 h-2 rounded-full bg-[#E7C888]"
-                    style={{ boxShadow: '0 0 12px rgba(231, 200, 136, 0.85)' }}
-                />
-            </div>
 
             {/* Sweeping Runway Diagonal Champagne Light Beam */}
             <div
@@ -288,25 +244,6 @@ export default function AmbientBackdrop({ mode = 'storefront' }) {
                         : 'radial-gradient(620px circle at var(--amb-x, 50%) var(--amb-y, 26%), rgba(255, 255, 255, 0.42) 0%, rgba(213, 170, 82, 0.10) 44%, transparent 72%)',
                 }}
             />
-
-            {/* Rising Luminous Gold Dust Motes */}
-            {GOLD_MOTES.map((mote, idx) => (
-                <span
-                    key={idx}
-                    className={`ltj-mote absolute rounded-full ${isBackstage ? 'bg-[#F7E3B5]' : 'bg-[#C99838]'}`}
-                    style={{
-                        left: mote.left,
-                        top: mote.top,
-                        width: `${mote.size}px`,
-                        height: `${mote.size}px`,
-                        '--mote-dur': mote.dur,
-                        animationDelay: mote.delay,
-                        boxShadow: isBackstage
-                            ? '0 0 10px rgba(244, 220, 167, 0.85)'
-                            : '0 0 10px rgba(201, 152, 56, 0.6)',
-                    }}
-                />
-            ))}
         </div>
     );
 }

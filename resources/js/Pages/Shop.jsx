@@ -432,7 +432,7 @@ export default function Shop({
                                                 className={`absolute top-3 right-3 z-20 w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer ${
                                                     isWishlisted
                                                         ? 'bg-rose-500/25 border-rose-400 text-rose-300'
-                                                        : 'bg-[#4A3B31]/62 border-white/25 text-[#FAF4EC] hover:text-rose-200'
+                                                        : 'bg-[#383115]/78 border-[#E7C888]/35 text-[#FAF5E4] hover:text-rose-200'
                                                 }`}
                                                 aria-label={`Wishlist ${product.name}`}
                                             >

@@ -155,8 +155,8 @@ export default function AppLayout({ children }) {
                 />
             </div>
 
-            {/* Slim Editorial Telemetry Strip (Warm Cocoa Header Band) */}
-            <div className="relative z-40 bg-[#4A3B31] border-b border-[#E7C888]/25 text-[#FAF4EC]">
+            {/* Slim Editorial Telemetry Strip (Deep Olive-Bronze Band) */}
+            <div className="relative z-40 bg-[#2E2811] border-b border-[#E7C888]/30 text-[#FAF5E4]">
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-7 flex items-center justify-center sm:justify-between text-[9px] font-mono uppercase tracking-[0.24em]">
                     <span className="hidden sm:inline text-[#B4ADA2]">New York · Milan</span>
                     <span className="inline-flex items-center gap-2 text-[#F5EFE6]">
@@ -368,7 +368,7 @@ export default function AppLayout({ children }) {
                 </div>
 
                 {mobileOpen && (
-                    <div className="lg:hidden border-t border-[#E7C888]/30 bg-[#3F322A]/96 px-4 py-5 space-y-3 ltj-modal-enter shadow-xl">
+                    <div className="lg:hidden border-t border-[#E7C888]/34 bg-[#383115]/96 px-4 py-5 space-y-3 ltj-modal-enter shadow-xl">
                         <div className="grid grid-cols-2 gap-2">
                             {navLinks.map((item) => {
                                 const active = isActiveLink(item.href);
@@ -445,7 +445,7 @@ export default function AppLayout({ children }) {
                 </div>
             </main>
 
-            <footer className="relative z-10 mt-16 border-t border-[#E7C888]/30 bg-[#3A2E27] text-[#FAF4EC]">
+            <footer className="relative z-10 mt-16 border-t border-[#E7C888]/35 bg-[#2A240E] text-[#FAF5E4]">
                 <div className="max-w-[1440px] mx-auto px-6 py-16 grid md:grid-cols-4 gap-10">
                     <div className="md:col-span-2 space-y-4">
                         <div className="font-serif text-lg tracking-[0.22em] text-[#F5EFE6]">

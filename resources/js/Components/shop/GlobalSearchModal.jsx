@@ -54,7 +54,7 @@ export default function GlobalSearchModal({ open, onClose }) {
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[105] bg-[#2E241E]/38 backdrop-blur-md flex items-start justify-center pt-20 px-4"
+            className="fixed inset-0 z-[105] bg-[#2A240E]/42 backdrop-blur-md flex items-start justify-center pt-20 px-4"
             onClick={(e) => {
                 if (e.target === e.currentTarget) {
                     onClose();

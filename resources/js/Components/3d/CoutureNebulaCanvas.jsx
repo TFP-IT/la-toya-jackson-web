@@ -51,39 +51,6 @@ const SILK_FRAGMENT_SHADER = `
     }
 `;
 
-const DUST_VERTEX_SHADER = `
-    attribute float aScale;
-    attribute vec3 aColor;
-    uniform float uTime;
-    uniform float uPixelRatio;
-    varying vec3 vColor;
-    varying float vAlpha;
-
-    void main() {
-        vColor = aColor;
-        vec3 pos = position;
-        pos.y += mod(uTime * 0.18 + aScale * 3.0, 14.0) - 7.0;
-        pos.x += sin(uTime * 0.3 + position.y * 0.5) * 0.35;
-
-        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-        gl_Position = projectionMatrix * mvPosition;
-        gl_PointSize = aScale * uPixelRatio * (46.0 / max(1.0, -mvPosition.z));
-        vAlpha = smoothstep(-10.0, 1.0, mvPosition.z) * 0.82;
-    }
-`;
-
-const DUST_FRAGMENT_SHADER = `
-    varying vec3 vColor;
-    varying float vAlpha;
-
-    void main() {
-        float dist = distance(gl_PointCoord, vec2(0.5));
-        float glow = smoothstep(0.5, 0.05, dist);
-        if (glow < 0.02) discard;
-        gl_FragColor = vec4(vColor, glow * vAlpha);
-    }
-`;
-
 export default function CoutureNebulaCanvas({ mode = 'storefront', onUnavailable }) {
     const canvasRef = useRef(null);
     const isLight = mode !== 'backstage';
@@ -159,45 +126,6 @@ export default function CoutureNebulaCanvas({ mode = 'storefront', onUnavailable
         wireMesh.position.set(0, 0.2, -3.0);
         scene.add(wireMesh);
 
-        const dustCount = width < 768 ? 160 : 320;
-        const positions = new Float32Array(dustCount * 3);
-        const scales = new Float32Array(dustCount);
-        const colors = new Float32Array(dustCount * 3);
-        const champagneColor = new THREE.Color(isLight ? 0xc89535 : 0xf3daa3);
-        const pearlColor = new THREE.Color(isLight ? 0xffffff : 0xf5efe6);
-        const crimsonColor = new THREE.Color(isLight ? 0xd93848 : 0x34d399);
-
-        for (let i = 0; i < dustCount; i += 1) {
-            positions[i * 3] = (Math.random() - 0.5) * 24;
-            positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
-            positions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1;
-            scales[i] = 0.7 + Math.random() * 1.9;
-
-            const swatch = i % 7 === 0 ? crimsonColor : i % 3 === 0 ? pearlColor : champagneColor;
-            colors[i * 3] = swatch.r;
-            colors[i * 3 + 1] = swatch.g;
-            colors[i * 3 + 2] = swatch.b;
-        }
-
-        const dustGeo = new THREE.BufferGeometry();
-        dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        dustGeo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
-        dustGeo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
-
-        const dustMat = new THREE.ShaderMaterial({
-            vertexShader: DUST_VERTEX_SHADER,
-            fragmentShader: DUST_FRAGMENT_SHADER,
-            uniforms: {
-                uTime: { value: 0 },
-                uPixelRatio: { value: dpr },
-            },
-            transparent: true,
-            depthWrite: false,
-            blending: isLight ? THREE.NormalBlending : THREE.AdditiveBlending,
-        });
-        const dustPoints = new THREE.Points(dustGeo, dustMat);
-        scene.add(dustPoints);
-
         const targetMouse = new THREE.Vector2(0, 0);
         const currentMouse = new THREE.Vector2(0, 0);
         const clock = new THREE.Clock();
@@ -217,7 +145,6 @@ export default function CoutureNebulaCanvas({ mode = 'storefront', onUnavailable
             camera.updateProjectionMatrix();
             renderer.setPixelRatio(nextDpr);
             renderer.setSize(w, h, false);
-            dustMat.uniforms.uPixelRatio.value = nextDpr;
         };
 
         const onContextLost = (event) => {
@@ -241,10 +168,8 @@ export default function CoutureNebulaCanvas({ mode = 'storefront', onUnavailable
                     silkMat.uniforms.uTime.value = elapsed;
                     silkMat.uniforms.uMouse.value.copy(currentMouse);
                     silkMat.uniforms.uScroll.value = window.scrollY || 0;
-                    dustMat.uniforms.uTime.value = elapsed;
 
                     wireMesh.rotation.z = Math.sin(elapsed * 0.14) * 0.06;
-                    dustPoints.rotation.y = currentMouse.x * 0.08 + elapsed * 0.015;
                     camera.position.x = currentMouse.x * 0.55;
                     camera.position.y = currentMouse.y * 0.35 - (window.scrollY || 0) * 0.0008;
                     camera.lookAt(0, 0, -1.5);
@@ -266,8 +191,6 @@ export default function CoutureNebulaCanvas({ mode = 'storefront', onUnavailable
             silkMat.dispose();
             wireGeo.dispose();
             wireMat.dispose();
-            dustGeo.dispose();
-            dustMat.dispose();
             renderer.dispose();
         };
     }, [isLight, onUnavailable]);

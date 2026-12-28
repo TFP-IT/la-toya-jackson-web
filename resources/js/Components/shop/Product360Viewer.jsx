@@ -119,7 +119,7 @@ export default function Product360Viewer({
                 />
 
                 {badge && (
-                    <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#4A3B31]/82 backdrop-blur-md text-[#F6E3A6] font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
+                    <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#383115]/84 border border-[#E7C888]/45 backdrop-blur-md text-[#F6E3A6] font-mono text-[10px] font-semibold uppercase tracking-[0.18em] shadow-[0_0_14px_rgba(213,170,82,0.22)]">
                         {badge}
                     </span>
                 )}
@@ -156,7 +156,7 @@ export default function Product360Viewer({
                         </button>
 
                         <div className="absolute bottom-4 inset-x-4 flex items-center justify-between gap-3">
-                            <span className="px-3 py-1 rounded-full bg-[#4A3B31]/72 backdrop-blur-md text-white/95 font-mono text-[10px] tracking-wider">
+                            <span className="px-3 py-1 rounded-full bg-[#383115]/76 border border-[#E7C888]/30 backdrop-blur-md text-[#FAF5E4] font-mono text-[10px] tracking-wider">
                                 Drag left / right to rotate 360°
                             </span>
                             <button
@@ -165,7 +165,7 @@ export default function Product360Viewer({
                                     e.stopPropagation();
                                     setAutoSpin((s) => !s);
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#4A3B31] hover:bg-[#3A2E27] text-[#F6E3A6] font-mono text-[10px] font-semibold uppercase tracking-wider shadow-sm transition cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#383115] hover:bg-[#4F451D] border border-[#E7C888]/45 text-[#F6E3A6] font-mono text-[10px] font-semibold uppercase tracking-wider shadow-[0_0_16px_rgba(213,170,82,0.24)] transition cursor-pointer"
                             >
                                 {autoSpin ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                                 {autoSpin ? 'Pause Spin' : 'Auto Spin'}

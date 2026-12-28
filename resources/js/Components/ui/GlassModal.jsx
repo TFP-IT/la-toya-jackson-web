@@ -34,7 +34,7 @@ export default function GlassModal({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E241E]/38 backdrop-blur-[6px] p-4 sm:p-6 ltj-scrim-enter"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A240E]/42 backdrop-blur-[6px] p-4 sm:p-6 ltj-scrim-enter"
             role="dialog"
             aria-modal="true"
             onClick={(e) => {
