@@ -1,8 +1,10 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
+import AnimatedCounter from '@/Components/ui/AnimatedCounter';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
+import MotionReveal from '@/Components/ui/MotionReveal';
 import { MessageSquare, Send, UserCheck, UserPlus, Vote } from 'lucide-react';
 
 export default function Community({ posts = [], polls = [], campaigns = [] }) {
@@ -66,126 +68,132 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                             <Vote className="w-5 h-5 text-[#8C6A3D]" /> Collection Advisory Polls
                         </h2>
                         <div className="grid md:grid-cols-2 gap-5">
-                            {polls.map((poll) => (
-                                <GlassCard key={poll.id} variant="prestige" className="p-6 space-y-4">
-                                    <div>
-                                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#72532B]">
-                                            {poll.topic}
-                                        </span>
-                                        <h3 className="font-serif text-lg text-[#161618] mt-1">{poll.question}</h3>
-                                    </div>
-                                    <div className="space-y-2.5">
-                                        {poll.options.map((opt, idx) => {
-                                            const count = Number(poll.counts?.[idx] || 0);
-                                            const pct =
-                                                poll.total_votes > 0
-                                                    ? Math.round((count / poll.total_votes) * 100)
-                                                    : 0;
-                                            const selected = poll.user_vote === idx;
-                                            return (
-                                                <button
-                                                    key={idx}
-                                                    type="button"
-                                                    onClick={() => votePoll(poll.id, idx)}
-                                                    className={`w-full text-left rounded-xl p-3.5 transition cursor-pointer ${
-                                                        selected
-                                                            ? 'ltj-glass-elevated ring-1 ring-[#161618]'
-                                                            : 'ltj-glass-well hover:border-[#8C6A3D]/40'
-                                                    }`}
-                                                >
-                                                    <div className="flex justify-between text-xs mb-2">
-                                                        <span className="text-[#161618] font-medium">{opt}</span>
-                                                        <span className="text-[#72532B] font-mono">
-                                                            {pct}% ({count})
-                                                        </span>
-                                                    </div>
-                                                    <div className="h-2 rounded-full bg-[#161618]/10 overflow-hidden">
-                                                        <div
-                                                            className="h-full bg-[#161618] transition-all duration-300"
-                                                            style={{ width: `${pct}%` }}
-                                                        />
-                                                    </div>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </GlassCard>
+                            {polls.map((poll, idx) => (
+                                <MotionReveal key={poll.id} delayMs={idx * 80}>
+                                    <GlassCard variant="prestige" className="p-6 space-y-4 h-full">
+                                        <div>
+                                            <span className="font-mono text-[10px] uppercase tracking-wider text-[#72532B]">
+                                                {poll.topic}
+                                            </span>
+                                            <h3 className="font-serif text-lg text-[#161618] mt-1">{poll.question}</h3>
+                                        </div>
+                                        <div className="space-y-2.5">
+                                            {poll.options.map((opt, optionIndex) => {
+                                                const count = Number(poll.counts?.[optionIndex] || 0);
+                                                const pct =
+                                                    poll.total_votes > 0
+                                                        ? Math.round((count / poll.total_votes) * 100)
+                                                        : 0;
+                                                const selected = poll.user_vote === optionIndex;
+                                                return (
+                                                    <button
+                                                        key={optionIndex}
+                                                        type="button"
+                                                        onClick={() => votePoll(poll.id, optionIndex)}
+                                                        className={`w-full text-left rounded-xl p-3.5 transition duration-200 cursor-pointer active:scale-[0.99] ${
+                                                            selected
+                                                                ? 'ltj-glass-elevated ring-1 ring-[#161618]'
+                                                                : 'ltj-glass-well hover:border-[#8C6A3D]/40'
+                                                        }`}
+                                                    >
+                                                        <div className="flex justify-between text-xs mb-2">
+                                                            <span className="text-[#161618] font-medium">{opt}</span>
+                                                            <span className="text-[#72532B] font-mono">
+                                                                <AnimatedCounter value={pct} suffix="%" /> ({count})
+                                                            </span>
+                                                        </div>
+                                                        <div className="h-2 rounded-full bg-[#161618]/10 overflow-hidden">
+                                                            <div
+                                                                className="h-full bg-[#161618] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                                                                style={{ width: `${pct}%` }}
+                                                            />
+                                                        </div>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </GlassCard>
+                                </MotionReveal>
                             ))}
                         </div>
                     </section>
                 )}
 
-                <GlassCard variant="elevated" className="p-6 md:p-7">
-                    <form onSubmit={submit} className="space-y-4">
-                        <div className="grid md:grid-cols-2 gap-4">
-                            <select
-                                value={campaign}
-                                onChange={(e) => setCampaign(e.target.value)}
-                                className="rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
-                            >
-                                {campaigns.map((c) => (
-                                    <option key={c} value={c}>
-                                        {c}
-                                    </option>
-                                ))}
-                            </select>
-                            <input
-                                type="text"
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                                placeholder="Post title..."
-                                className="rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                <MotionReveal>
+                    <GlassCard variant="elevated" className="p-6 md:p-7">
+                        <form onSubmit={submit} className="space-y-4">
+                            <div className="grid md:grid-cols-2 gap-4">
+                                <select
+                                    value={campaign}
+                                    onChange={(e) => setCampaign(e.target.value)}
+                                    className="rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                >
+                                    {campaigns.map((c) => (
+                                        <option key={c} value={c}>
+                                            {c}
+                                        </option>
+                                    ))}
+                                </select>
+                                <input
+                                    type="text"
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                    placeholder="Post title..."
+                                    className="rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                    required
+                                />
+                            </div>
+                            <textarea
+                                rows={3}
+                                value={body}
+                                onChange={(e) => setBody(e.target.value)}
+                                placeholder="Share a fit note, styling update, or collection feedback..."
+                                className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
                                 required
                             />
-                        </div>
-                        <textarea
-                            rows={3}
-                            value={body}
-                            onChange={(e) => setBody(e.target.value)}
-                            placeholder="Share a fit note, styling update, or collection feedback..."
-                            className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
-                            required
-                        />
-                        <GlassButton type="submit" variant="primary">
-                            <Send className="w-3.5 h-3.5" /> {auth?.user ? 'Publish Post' : 'Sign In to Post'}
-                        </GlassButton>
-                    </form>
-                </GlassCard>
+                            <GlassButton type="submit" variant="primary">
+                                <Send className="w-3.5 h-3.5" /> {auth?.user ? 'Publish Post' : 'Sign In to Post'}
+                            </GlassButton>
+                        </form>
+                    </GlassCard>
+                </MotionReveal>
 
                 <div className="space-y-4">
-                    {posts.map((post) => (
-                        <GlassCard key={post.id} interactive className="p-6">
-                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
-                                <span className="px-3 py-0.5 rounded-full bg-[#8C6A3D]/12 border border-[#8C6A3D]/25 text-[#72532B] font-medium">
-                                    {post.campaign}
-                                </span>
-                                <div className="flex items-center gap-3">
-                                    <span className="text-[#5E5B55]">
-                                        {post.user?.name} ({post.user?.membership_tier})
+                    {posts.map((post, idx) => (
+                        <MotionReveal key={post.id} delayMs={Math.min(idx * 55, 275)}>
+                            <GlassCard interactive className="p-6">
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
+                                    <span className="px-3 py-0.5 rounded-full bg-[#8C6A3D]/12 border border-[#8C6A3D]/25 text-[#72532B] font-medium">
+                                        {post.campaign}
                                     </span>
-                                    {post.user && auth?.user?.id !== post.user.id && (
-                                        <button
-                                            type="button"
-                                            onClick={() => toggleFollow(post.user.id)}
-                                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] uppercase tracking-wider cursor-pointer transition ${
-                                                post.is_following
-                                                    ? 'border-emerald-800/25 bg-emerald-950/[0.06] text-[#1E4D3B]'
-                                                    : 'border-[#161618]/15 bg-white/70 text-[#161618] hover:border-[#8C6A3D]'
-                                            }`}
-                                        >
-                                            {post.is_following ? (
-                                                <UserCheck className="w-3 h-3" />
-                                            ) : (
-                                                <UserPlus className="w-3 h-3" />
-                                            )}
-                                            {post.is_following ? 'Following' : 'Follow'}
-                                        </button>
-                                    )}
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-[#5E5B55]">
+                                            {post.user?.name} ({post.user?.membership_tier})
+                                        </span>
+                                        {post.user && auth?.user?.id !== post.user.id && (
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleFollow(post.user.id)}
+                                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] uppercase tracking-wider cursor-pointer transition active:scale-95 ${
+                                                    post.is_following
+                                                        ? 'border-emerald-800/25 bg-emerald-950/[0.06] text-[#1E4D3B]'
+                                                        : 'border-[#161618]/15 bg-white/70 text-[#161618] hover:border-[#8C6A3D]'
+                                                }`}
+                                            >
+                                                {post.is_following ? (
+                                                    <UserCheck className="w-3 h-3" />
+                                                ) : (
+                                                    <UserPlus className="w-3 h-3" />
+                                                )}
+                                                {post.is_following ? 'Following' : 'Follow'}
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <h2 className="font-serif text-xl text-[#161618]">{post.title}</h2>
-                            <p className="mt-2 text-sm text-[#5E5B55] leading-relaxed">{post.body}</p>
-                        </GlassCard>
+                                <h2 className="font-serif text-xl text-[#161618]">{post.title}</h2>
+                                <p className="mt-2 text-sm text-[#5E5B55] leading-relaxed">{post.body}</p>
+                            </GlassCard>
+                        </MotionReveal>
                     ))}
                     {posts.length === 0 && (
                         <GlassCard className="p-12 text-center text-[#5E5B55]">

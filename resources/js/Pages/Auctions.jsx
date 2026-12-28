@@ -1,8 +1,10 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
+import AnimatedCounter from '@/Components/ui/AnimatedCounter';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
+import MotionReveal from '@/Components/ui/MotionReveal';
 import ProductVisualStage from '@/Components/ui/ProductVisualStage';
 import { Clock, Gavel } from 'lucide-react';
 
@@ -36,80 +38,81 @@ export default function Auctions({ auctions = [] }) {
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-7">
-                    {auctions.map((auction) => {
+                    {auctions.map((auction, idx) => {
                         const current = Math.max(Number(auction.starting_bid), Number(auction.current_bid));
                         return (
-                            <GlassCard
-                                key={auction.id}
-                                variant="prestige"
-                                tilt
-                                interactive
-                                className="p-7 md:p-8 flex flex-col justify-between gap-6"
-                            >
-                                <div className="space-y-5">
-                                    <div className="flex items-center justify-between">
-                                        <span className="font-mono text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-[#161618] text-[#F6F4EF]">
-                                            {auction.status}
-                                        </span>
-                                        <span className="font-mono text-xs text-[#5E5B55] flex items-center gap-1.5">
-                                            <Clock className="w-3.5 h-3.5 text-[#8C6A3D]" />
-                                            Ends {auction.ends_at ? new Date(auction.ends_at).toLocaleDateString() : 'TBD'}
-                                        </span>
-                                    </div>
+                            <MotionReveal key={auction.id} delayMs={Math.min(idx * 80, 320)} className="h-full">
+                                <GlassCard
+                                    variant="prestige"
+                                    tilt
+                                    interactive
+                                    className="p-7 md:p-8 h-full flex flex-col justify-between gap-6"
+                                >
+                                    <div className="space-y-5">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-mono text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-[#161618] text-[#F6F4EF]">
+                                                {auction.status}
+                                            </span>
+                                            <span className="font-mono text-xs text-[#5E5B55] flex items-center gap-1.5">
+                                                <Clock className="w-3.5 h-3.5 text-[#8C6A3D]" />
+                                                Ends {auction.ends_at ? new Date(auction.ends_at).toLocaleDateString() : 'TBD'}
+                                            </span>
+                                        </div>
 
-                                    {auction.product && (
-                                        <ProductVisualStage
-                                            product={auction.product}
-                                            heightClass="h-44"
-                                            badge="Archive Lot"
-                                        />
-                                    )}
+                                        {auction.product && (
+                                            <ProductVisualStage
+                                                product={auction.product}
+                                                heightClass="h-44"
+                                                badge="Archive Lot"
+                                            />
+                                        )}
 
-                                    <div>
-                                        <h2 className="font-serif text-2xl md:text-3xl text-[#161618]">
-                                            {auction.title}
-                                        </h2>
-                                        <p className="font-mono text-xs text-[#5E5B55] mt-1">
-                                            {auction.product?.sku} · {auction.product?.name}
-                                        </p>
-                                    </div>
-
-                                    <div className="p-4 rounded-xl ltj-glass-well flex items-center justify-between">
                                         <div>
-                                            <div className="font-mono text-[10px] uppercase tracking-wider text-[#5E5B55]">
-                                                Current Bid
-                                            </div>
-                                            <div className="font-serif text-3xl text-[#161618] tabular-nums">
-                                                ${current.toLocaleString()}
-                                            </div>
+                                            <h2 className="font-serif text-2xl md:text-3xl text-[#161618]">
+                                                {auction.title}
+                                            </h2>
+                                            <p className="font-mono text-xs text-[#5E5B55] mt-1">
+                                                {auction.product?.sku} · {auction.product?.name}
+                                            </p>
                                         </div>
-                                        <div className="text-right">
-                                            <div className="font-mono text-[10px] uppercase tracking-wider text-[#5E5B55]">
-                                                Starting
-                                            </div>
-                                            <div className="font-mono text-sm text-[#161618]">
-                                                ${Number(auction.starting_bid).toLocaleString()}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
 
-                                {auction.status === 'active' && (
-                                    <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                                        <input
-                                            type="number"
-                                            min={current + 1}
-                                            placeholder={`$${current + 10}`}
-                                            value={bids[auction.id] || ''}
-                                            onChange={(e) => setBids((p) => ({ ...p, [auction.id]: e.target.value }))}
-                                            className="flex-1 rounded-xl ltj-input-glass px-4 py-2.5 text-sm font-mono"
-                                        />
-                                        <GlassButton type="button" variant="primary" onClick={() => placeBid(auction)}>
-                                            <Gavel className="w-4 h-4" /> Place Bid
-                                        </GlassButton>
+                                        <div className="p-4 rounded-xl ltj-glass-well flex items-center justify-between">
+                                            <div>
+                                                <div className="font-mono text-[10px] uppercase tracking-wider text-[#5E5B55]">
+                                                    Current Bid
+                                                </div>
+                                                <div className="font-serif text-3xl text-[#161618]">
+                                                    <AnimatedCounter value={current} prefix="$" />
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <div className="font-mono text-[10px] uppercase tracking-wider text-[#5E5B55]">
+                                                    Starting
+                                                </div>
+                                                <div className="font-mono text-sm text-[#161618]">
+                                                    ${Number(auction.starting_bid).toLocaleString()}
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                )}
-                            </GlassCard>
+
+                                    {auction.status === 'active' && (
+                                        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                                            <input
+                                                type="number"
+                                                min={current + 1}
+                                                placeholder={`$${current + 10}`}
+                                                value={bids[auction.id] || ''}
+                                                onChange={(e) => setBids((p) => ({ ...p, [auction.id]: e.target.value }))}
+                                                className="flex-1 rounded-xl ltj-input-glass px-4 py-2.5 text-sm font-mono"
+                                            />
+                                            <GlassButton type="button" variant="primary" onClick={() => placeBid(auction)}>
+                                                <Gavel className="w-4 h-4" /> Place Bid
+                                            </GlassButton>
+                                        </div>
+                                    )}
+                                </GlassCard>
+                            </MotionReveal>
                         );
                     })}
                 </div>

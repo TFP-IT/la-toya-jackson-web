@@ -1,6 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { Globe, HeartHandshake, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AmbientBackdrop from '@/Components/ui/AmbientBackdrop';
 
 export default function AppLayout({ children }) {
@@ -8,6 +8,11 @@ export default function AppLayout({ children }) {
     const { auth, flash, cartCount = 0, currency } = props;
     const user = auth?.user;
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+    const [bagPop, setBagPop] = useState(false);
+
+    const progressRef = useRef(null);
+    const prevCartRef = useRef(cartCount);
 
     const navLinks = [
         { label: 'Catalog', href: '/shop' },
@@ -21,6 +26,46 @@ export default function AppLayout({ children }) {
 
     const availableCurrencies = currency?.available || ['USD', 'EUR', 'GBP'];
     const currentCurrency = currency?.code || 'USD';
+    const cleanPath = (url || '').split('?')[0];
+
+    useEffect(() => {
+        if (cartCount > prevCartRef.current) {
+            setBagPop(true);
+            const timer = setTimeout(() => setBagPop(false), 450);
+            prevCartRef.current = cartCount;
+            return () => clearTimeout(timer);
+        }
+        prevCartRef.current = cartCount;
+        return undefined;
+    }, [cartCount]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') {
+            return undefined;
+        }
+
+        let rafId = 0;
+        const onScroll = () => {
+            if (rafId) return;
+            rafId = requestAnimationFrame(() => {
+                const y = window.scrollY || 0;
+                setScrolled(y > 24);
+
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+                if (progressRef.current) {
+                    progressRef.current.style.transform = `scaleX(${pct.toFixed(4)})`;
+                }
+                rafId = 0;
+            });
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            if (rafId) cancelAnimationFrame(rafId);
+        };
+    }, []);
 
     const switchCurrency = (nextCode) => {
         if (!nextCode || nextCode === currentCurrency) {
@@ -30,7 +75,6 @@ export default function AppLayout({ children }) {
     };
 
     const isActiveLink = (href) => {
-        const cleanPath = (url || '').split('?')[0];
         return cleanPath === href || cleanPath.startsWith(`${href}/`);
     };
 
@@ -38,15 +82,31 @@ export default function AppLayout({ children }) {
         <div className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#161618] selection:bg-[#8C6A3D]/20 selection:text-[#161618] relative">
             <AmbientBackdrop />
 
+            {/* Top Hairline Scroll Progress Bar */}
+            <div className="fixed top-0 left-0 right-0 z-[60] h-[2px] pointer-events-none" aria-hidden="true">
+                <div
+                    ref={progressRef}
+                    className="h-full w-full origin-left bg-[#8C6A3D]"
+                    style={{ transform: 'scaleX(0)' }}
+                />
+            </div>
+
             {/* Subtle Top Announcement Bar */}
             <div className="relative z-40 bg-[#161618] text-[10px] uppercase tracking-[0.26em] text-[#F6F4EF]/85 text-center py-2 px-4">
                 Season 01 · Every 45 Days &nbsp;·&nbsp; Buy One, Give One Worldwide
             </div>
 
             {/* Floating Porcelain Frosted-Glass Navigation */}
-            <header className="sticky top-2 sm:top-3 z-50 px-3 sm:px-6 mt-2 sm:mt-3">
-                <div className="max-w-[1440px] mx-auto ltj-glass-elevated rounded-2xl px-4 lg:px-5 xl:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2 xl:gap-4">
-                    {/* Brand Wordmark */}
+            <header
+                className={`sticky z-50 px-3 sm:px-6 transition-all duration-300 ${
+                    scrolled ? 'top-1.5 sm:top-2 mt-1.5 sm:mt-2' : 'top-2 sm:top-3 mt-2 sm:mt-3'
+                }`}
+            >
+                <div
+                    className={`max-w-[1440px] mx-auto ltj-glass-elevated rounded-2xl px-4 lg:px-5 xl:px-6 flex items-center justify-between gap-2 xl:gap-4 transition-all duration-300 ${
+                        scrolled ? 'h-14 sm:h-16 shadow-lg' : 'h-16 sm:h-[72px]'
+                    }`}
+                >
                     <div className="flex items-center gap-3 min-w-0">
                         <button
                             type="button"
@@ -67,7 +127,6 @@ export default function AppLayout({ children }) {
                         </Link>
                     </div>
 
-                    {/* Desktop Navigation */}
                     <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-full ltj-glass-well px-1.5 py-1">
                         {navLinks.map((item) => {
                             const active = isActiveLink(item.href);
@@ -87,7 +146,6 @@ export default function AppLayout({ children }) {
                         })}
                     </nav>
 
-                    {/* Right Utility Controls */}
                     <div className="flex items-center justify-end gap-2 xl:gap-3 flex-shrink-0">
                         <div className="hidden sm:flex items-center gap-1 rounded-full ltj-glass-well px-2.5 py-1 text-[10px] text-[#5E5B55]">
                             <Globe className="w-3 h-3 text-[#8C6A3D]" />
@@ -112,7 +170,11 @@ export default function AppLayout({ children }) {
                         >
                             <ShoppingBag className="w-4 h-4" />
                             {cartCount > 0 && (
-                                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#161618] text-[#F6F4EF] text-[9px] font-mono font-bold flex items-center justify-center">
+                                <span
+                                    className={`absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#161618] text-[#F6F4EF] text-[9px] font-mono font-bold flex items-center justify-center ${
+                                        bagPop ? 'ltj-badge-pop' : ''
+                                    }`}
+                                >
                                     {cartCount}
                                 </span>
                             )}
@@ -122,7 +184,7 @@ export default function AppLayout({ children }) {
                             <div className="flex items-center gap-2">
                                 <Link
                                     href="/dashboard"
-                                    className="hidden sm:inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-1.5 rounded-full ltj-glass-prestige text-[10px] font-mono uppercase tracking-[0.12em] text-[#72532B] hover:border-[#8C6A3D]/55 transition"
+                                    className="hidden sm:inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-1.5 rounded-full ltj-glass-prestige text-[10px] font-mono uppercase tracking-[0.12em] text-[#72532B] hover:border-[#8C6A3D]/55 active:scale-95 transition"
                                 >
                                     <User className="w-3 h-3" /> {Number(user.points_balance || 0).toLocaleString()} pts
                                 </Link>
@@ -139,7 +201,7 @@ export default function AppLayout({ children }) {
                         ) : (
                             <Link
                                 href="/login"
-                                className="px-4 py-1.5 rounded-full ltj-btn-primary text-[10px] font-medium uppercase tracking-[0.18em]"
+                                className="px-4 py-1.5 rounded-full ltj-btn-primary ltj-btn-sheen text-[10px] font-medium uppercase tracking-[0.18em]"
                             >
                                 Sign In
                             </Link>
@@ -147,9 +209,8 @@ export default function AppLayout({ children }) {
                     </div>
                 </div>
 
-                {/* Mobile Drawer */}
                 {mobileOpen && (
-                    <div className="lg:hidden mt-2 max-w-[1440px] mx-auto ltj-glass-elevated rounded-2xl p-5 space-y-2.5">
+                    <div className="lg:hidden mt-2 max-w-[1440px] mx-auto ltj-glass-elevated rounded-2xl p-5 space-y-2.5 ltj-modal-enter">
                         <div className="grid grid-cols-2 gap-2">
                             {navLinks.map((item) => {
                                 const active = isActiveLink(item.href);
@@ -195,7 +256,10 @@ export default function AppLayout({ children }) {
                                     ))}
                                 </select>
                             </div>
-                            <a href="/admin/dashboard" className="text-[11px] uppercase tracking-[0.16em] text-[#72532B] font-medium">
+                            <a
+                                href="/admin/dashboard"
+                                className="text-[11px] uppercase tracking-[0.16em] text-[#72532B] font-medium"
+                            >
                                 Admin Portal ↗
                             </a>
                         </div>
@@ -205,23 +269,24 @@ export default function AppLayout({ children }) {
 
             <main className="relative z-10 flex-1">
                 {flash?.success && (
-                    <div className="max-w-7xl mx-auto px-6 pt-5">
+                    <div className="max-w-7xl mx-auto px-6 pt-5 ltj-toast-slide">
                         <div className="ltj-glass-emerald rounded-xl px-4 py-3 text-xs tracking-wide text-[#1E4D3B] font-medium">
                             {flash.success}
                         </div>
                     </div>
                 )}
                 {flash?.error && (
-                    <div className="max-w-7xl mx-auto px-6 pt-5">
+                    <div className="max-w-7xl mx-auto px-6 pt-5 ltj-toast-slide">
                         <div className="rounded-xl border border-rose-800/25 bg-rose-50/90 backdrop-blur-md px-4 py-3 text-xs tracking-wide text-[#881337] font-medium">
                             {flash.error}
                         </div>
                     </div>
                 )}
-                {children}
+                <div key={cleanPath} className="ltj-page-enter">
+                    {children}
+                </div>
             </main>
 
-            {/* Clean Editorial Footer */}
             <footer className="relative z-10 mt-16 border-t border-[#161618]/10 bg-[#EFECE5]/80 backdrop-blur-md">
                 <div className="max-w-[1440px] mx-auto px-6 py-16 grid md:grid-cols-4 gap-10">
                     <div className="md:col-span-2 space-y-4">

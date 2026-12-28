@@ -14,6 +14,11 @@
 }
 
 @layer base {
+    :root {
+        --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
     html {
         color-scheme: light;
     }
@@ -140,6 +145,31 @@
         background: #FFFFFF;
     }
 
+    .ltj-btn-sheen {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .ltj-btn-sheen::after {
+        content: "";
+        position: absolute;
+        inset: -20% auto -20% -65%;
+        width: 48%;
+        background: linear-gradient(
+            105deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.24) 50%,
+            transparent 100%
+        );
+        transform: translateX(0) skewX(-18deg);
+        transition: transform 680ms var(--ease-spring);
+        pointer-events: none;
+    }
+
+    .ltj-btn-sheen:hover:not(:disabled)::after {
+        transform: translateX(420%) skewX(-18deg);
+    }
+
     .ltj-btn-primary {
         background: #161618;
         color: #F6F4EF;
@@ -147,15 +177,15 @@
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.18),
             0 10px 22px -10px rgba(22, 22, 24, 0.42);
-        transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, box-shadow 180ms ease;
+        transition: transform 240ms var(--ease-bounce), background-color 180ms ease, box-shadow 220ms ease;
     }
 
     .ltj-btn-primary:hover:not(:disabled) {
-        transform: translateY(-1px);
+        transform: translateY(-2px);
         background: #27272A;
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.22),
-            0 14px 26px -10px rgba(22, 22, 24, 0.48);
+            0 16px 30px -10px rgba(22, 22, 24, 0.5);
     }
 
     .ltj-btn-bronze {
@@ -165,11 +195,11 @@
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.25),
             0 10px 22px -10px rgba(140, 106, 61, 0.45);
-        transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+        transition: transform 240ms var(--ease-bounce), background-color 180ms ease;
     }
 
     .ltj-btn-bronze:hover:not(:disabled) {
-        transform: translateY(-1px);
+        transform: translateY(-2px);
         background: #72532B;
     }
 
@@ -180,11 +210,11 @@
         box-shadow:
             0 8px 20px -10px rgba(22, 22, 24, 0.18),
             0 1px 2px rgba(22, 22, 24, 0.06);
-        transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+        transition: transform 240ms var(--ease-bounce), background-color 180ms ease;
     }
 
     .ltj-btn-ivory:hover:not(:disabled) {
-        transform: translateY(-1px);
+        transform: translateY(-2px);
         background: #FAF8F5;
     }
 
@@ -197,12 +227,12 @@
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.9),
             0 6px 16px -10px rgba(22, 22, 24, 0.14);
-        transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease;
+        transition: transform 240ms var(--ease-bounce), border-color 180ms ease, background-color 180ms ease;
     }
 
     .ltj-btn-glass:hover:not(:disabled) {
-        transform: translateY(-1px);
-        background: rgba(255, 255, 255, 0.9);
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.94);
         border-color: rgba(140, 106, 61, 0.45);
     }
 
@@ -213,12 +243,28 @@
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.18),
             0 10px 22px -10px rgba(30, 77, 59, 0.4);
-        transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+        transition: transform 240ms var(--ease-bounce), background-color 180ms ease;
     }
 
     .ltj-btn-emerald:hover:not(:disabled) {
-        transform: translateY(-1px);
+        transform: translateY(-2px);
         background: #173B2D;
+    }
+
+    .ltj-card-specular {
+        background: radial-gradient(
+            420px circle at var(--mx, 50%) var(--my, 15%),
+            rgba(255, 255, 255, 0.48),
+            transparent 58%
+        );
+    }
+
+    .ltj-card-specular-dark {
+        background: radial-gradient(
+            420px circle at var(--mx, 50%) var(--my, 15%),
+            rgba(215, 190, 148, 0.14),
+            transparent 58%
+        );
     }
 
     .ltj-stage-3d {
@@ -228,9 +274,135 @@
     .ltj-preserve-3d {
         transform-style: preserve-3d;
     }
+
+    .ltj-page-enter {
+        animation: ltj-page-enter 340ms var(--ease-spring) both;
+    }
+
+    .ltj-modal-enter {
+        animation: ltj-modal-enter 320ms var(--ease-spring) both;
+    }
+
+    .ltj-scrim-enter {
+        animation: ltj-scrim-enter 220ms ease-out both;
+    }
+
+    .ltj-toast-slide {
+        animation: ltj-toast-slide 340ms var(--ease-spring) both;
+    }
+
+    .ltj-badge-pop {
+        animation: ltj-badge-pop 420ms var(--ease-bounce);
+    }
+
+    .ltj-tick-in {
+        animation: ltj-tick-in 260ms var(--ease-spring) both;
+    }
+
+    .ltj-pulse-ring {
+        animation: ltj-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .ltj-sketch-seam {
+        stroke-dasharray: 120;
+        stroke-dashoffset: 0;
+        transition: stroke 320ms ease, stroke-dashoffset 680ms var(--ease-spring);
+    }
+
+    .group:hover .ltj-sketch-seam {
+        stroke-dashoffset: -120;
+    }
+}
+
+@keyframes ltj-page-enter {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes ltj-modal-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes ltj-scrim-enter {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes ltj-toast-slide {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes ltj-badge-pop {
+    0% {
+        transform: scale(1);
+    }
+    45% {
+        transform: scale(1.36);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes ltj-tick-in {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes ltj-pulse-ring {
+    0% {
+        transform: scale(0.9);
+        opacity: 0.75;
+    }
+    75%, 100% {
+        transform: scale(2.1);
+        opacity: 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .ltj-page-enter,
+    .ltj-modal-enter,
+    .ltj-scrim-enter,
+    .ltj-toast-slide,
+    .ltj-badge-pop,
+    .ltj-tick-in,
+    .ltj-pulse-ring {
+        animation: none !important;
+    }
+
+    .ltj-btn-sheen::after {
+        display: none;
+    }
+
     .ltj-btn-primary:hover,
     .ltj-btn-bronze:hover,
     .ltj-btn-ivory:hover,

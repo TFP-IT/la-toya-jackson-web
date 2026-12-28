@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import GlassModal from '@/Components/ui/GlassModal';
+import MotionReveal from '@/Components/ui/MotionReveal';
 import ProductVisualStage from '@/Components/ui/ProductVisualStage';
 import { ArrowLeftRight, Check, Plus, Repeat, ShieldCheck, X } from 'lucide-react';
 
@@ -184,264 +185,270 @@ export default function Exchange({ listings = [], myListings = [], products = []
                 </div>
 
                 {(errors?.asking_price || errors?.offered_product_id) && (
-                    <div className="rounded-xl border border-rose-800/25 bg-rose-50 px-4 py-3 text-xs text-[#881337]">
+                    <div className="rounded-xl border border-rose-800/25 bg-rose-50 px-4 py-3 text-xs text-[#881337] ltj-toast-slide">
                         {errors.asking_price || errors.offered_product_id}
                     </div>
                 )}
 
                 {showForm && (
-                    <GlassCard variant="elevated" className="p-6 md:p-8">
-                        <form onSubmit={submit} className="grid md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-xs text-[#5E5B55] mb-1.5">Your Product</label>
-                                <select
-                                    value={form.product_id}
-                                    onChange={(e) => setForm((p) => ({ ...p, product_id: e.target.value }))}
-                                    className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
-                                    required
-                                >
-                                    {products.map((prod) => (
-                                        <option key={prod.id} value={prod.id}>
-                                            {prod.sku} — {prod.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="block text-xs text-[#5E5B55] mb-1.5">Listing Type</label>
-                                <select
-                                    value={form.listing_type}
-                                    onChange={(e) => setForm((p) => ({ ...p, listing_type: e.target.value }))}
-                                    className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
-                                >
-                                    <option value="resale">Resale (10% fee)</option>
-                                    <option value="swap">Product Swap</option>
-                                    <option value="trade_in">Trade-In (LTJ 365 Credit)</option>
-                                    <option value="repair">Repair Request</option>
-                                </select>
-                            </div>
-
-                            {form.listing_type === 'resale' ? (
+                    <div className="ltj-modal-enter">
+                        <GlassCard variant="elevated" className="p-6 md:p-8">
+                            <form onSubmit={submit} className="grid md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-xs text-[#5E5B55] mb-1.5">Asking Price (USD)</label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        min="1"
-                                        value={form.asking_price}
-                                        onChange={(e) => setForm((p) => ({ ...p, asking_price: e.target.value }))}
+                                    <label className="block text-xs text-[#5E5B55] mb-1.5">Your Product</label>
+                                    <select
+                                        value={form.product_id}
+                                        onChange={(e) => setForm((p) => ({ ...p, product_id: e.target.value }))}
                                         className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
                                         required
-                                    />
-                                </div>
-                            ) : (
-                                <div>
-                                    <label className="block text-xs text-[#5E5B55] mb-1.5">
-                                        Desired Replacement Product (Optional)
-                                    </label>
-                                    <select
-                                        value={form.target_product_id}
-                                        onChange={(e) => setForm((p) => ({ ...p, target_product_id: e.target.value }))}
-                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
                                     >
-                                        <option value="">Open / Store Credit Only</option>
-                                        {products
-                                            .filter((prod) => String(prod.id) !== String(form.product_id))
-                                            .map((prod) => (
-                                                <option key={prod.id} value={prod.id}>
-                                                    {prod.sku} — {prod.name} (${Number(prod.base_price).toFixed(2)})
-                                                </option>
-                                            ))}
+                                        {products.map((prod) => (
+                                            <option key={prod.id} value={prod.id}>
+                                                {prod.sku} — {prod.name}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
-                            )}
-
-                            <div>
-                                <label className="block text-xs text-[#5E5B55] mb-1.5">Condition Grade</label>
-                                <select
-                                    value={form.condition_grade}
-                                    onChange={(e) => setForm((p) => ({ ...p, condition_grade: e.target.value }))}
-                                    className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
-                                >
-                                    <option value="mint">Mint</option>
-                                    <option value="excellent">Excellent</option>
-                                    <option value="good">Good</option>
-                                    <option value="needs_repair">Needs Repair</option>
-                                </select>
-                            </div>
-
-                            {form.listing_type === 'trade_in' && selectedProduct && (
-                                <div className="md:col-span-2 ltj-glass-emerald rounded-xl p-3.5 text-xs text-[#1E4D3B] flex items-center justify-between">
-                                    <span>
-                                        Trade-In Valuation ({selectedProduct.exchange_credit_pct}% ceiling adjusted for condition)
-                                    </span>
-                                    <span className="font-mono text-sm font-semibold">
-                                        ${estimatedCredit} LTJ 365 Credit
-                                    </span>
+                                <div>
+                                    <label className="block text-xs text-[#5E5B55] mb-1.5">Listing Type</label>
+                                    <select
+                                        value={form.listing_type}
+                                        onChange={(e) => setForm((p) => ({ ...p, listing_type: e.target.value }))}
+                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                    >
+                                        <option value="resale">Resale (10% fee)</option>
+                                        <option value="swap">Product Swap</option>
+                                        <option value="trade_in">Trade-In (LTJ 365 Credit)</option>
+                                        <option value="repair">Repair Request</option>
+                                    </select>
                                 </div>
-                            )}
 
-                            <div className="md:col-span-2">
-                                <textarea
-                                    rows={2}
-                                    value={form.description}
-                                    onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
-                                    placeholder="Describe garment condition, accessories, or Passport status..."
-                                    className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
-                                />
-                            </div>
-                            <div className="md:col-span-2 flex justify-end">
-                                <GlassButton type="submit" variant="primary">
-                                    Publish Listing
-                                </GlassButton>
-                            </div>
-                        </form>
-                    </GlassCard>
+                                {form.listing_type === 'resale' ? (
+                                    <div>
+                                        <label className="block text-xs text-[#5E5B55] mb-1.5">Asking Price (USD)</label>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            min="1"
+                                            value={form.asking_price}
+                                            onChange={(e) => setForm((p) => ({ ...p, asking_price: e.target.value }))}
+                                            className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                            required
+                                        />
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <label className="block text-xs text-[#5E5B55] mb-1.5">
+                                            Desired Replacement Product (Optional)
+                                        </label>
+                                        <select
+                                            value={form.target_product_id}
+                                            onChange={(e) => setForm((p) => ({ ...p, target_product_id: e.target.value }))}
+                                            className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                        >
+                                            <option value="">Open / Store Credit Only</option>
+                                            {products
+                                                .filter((prod) => String(prod.id) !== String(form.product_id))
+                                                .map((prod) => (
+                                                    <option key={prod.id} value={prod.id}>
+                                                        {prod.sku} — {prod.name} (${Number(prod.base_price).toFixed(2)})
+                                                    </option>
+                                                ))}
+                                        </select>
+                                    </div>
+                                )}
+
+                                <div>
+                                    <label className="block text-xs text-[#5E5B55] mb-1.5">Condition Grade</label>
+                                    <select
+                                        value={form.condition_grade}
+                                        onChange={(e) => setForm((p) => ({ ...p, condition_grade: e.target.value }))}
+                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                    >
+                                        <option value="mint">Mint</option>
+                                        <option value="excellent">Excellent</option>
+                                        <option value="good">Good</option>
+                                        <option value="needs_repair">Needs Repair</option>
+                                    </select>
+                                </div>
+
+                                {form.listing_type === 'trade_in' && selectedProduct && (
+                                    <div className="md:col-span-2 ltj-glass-emerald rounded-xl p-3.5 text-xs text-[#1E4D3B] flex items-center justify-between">
+                                        <span>
+                                            Trade-In Valuation ({selectedProduct.exchange_credit_pct}% ceiling adjusted for condition)
+                                        </span>
+                                        <span className="font-mono text-sm font-semibold">
+                                            ${estimatedCredit} LTJ 365 Credit
+                                        </span>
+                                    </div>
+                                )}
+
+                                <div className="md:col-span-2">
+                                    <textarea
+                                        rows={2}
+                                        value={form.description}
+                                        onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+                                        placeholder="Describe garment condition, accessories, or Passport status..."
+                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                    />
+                                </div>
+                                <div className="md:col-span-2 flex justify-end">
+                                    <GlassButton type="submit" variant="primary">
+                                        Publish Listing
+                                    </GlassButton>
+                                </div>
+                            </form>
+                        </GlassCard>
+                    </div>
                 )}
 
                 {auth?.user && myListings.length > 0 && (
-                    <GlassCard variant="prestige" className="p-6 md:p-7 space-y-4">
-                        <h2 className="font-serif text-2xl text-[#161618]">My Exchange Activity</h2>
-                        <div className="space-y-3">
-                            {myListings.map((item) => {
-                                const canRespondSwap =
-                                    item.listing_type === 'swap' &&
-                                    item.status === 'pending_review' &&
-                                    item.seller_id === auth.user.id &&
-                                    item.counterparty_id;
+                    <MotionReveal>
+                        <GlassCard variant="prestige" className="p-6 md:p-7 space-y-4">
+                            <h2 className="font-serif text-2xl text-[#161618]">My Exchange Activity</h2>
+                            <div className="space-y-3">
+                                {myListings.map((item) => {
+                                    const canRespondSwap =
+                                        item.listing_type === 'swap' &&
+                                        item.status === 'pending_review' &&
+                                        item.seller_id === auth.user.id &&
+                                        item.counterparty_id;
 
-                                return (
-                                    <div
-                                        key={item.id}
-                                        className="rounded-xl ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
-                                    >
-                                        <div>
-                                            <div className="flex items-center gap-2 flex-wrap">
-                                                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-950/[0.06] border border-emerald-800/20 text-[#1E4D3B]">
-                                                    {item.listing_type.replaceAll('_', ' ')}
-                                                </span>
-                                                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full ltj-glass-well text-[#161618]">
-                                                    {item.status.replaceAll('_', ' ')}
-                                                </span>
-                                                {item.settlement_order?.order_number && (
-                                                    <span className="font-mono text-[11px] text-[#72532B]">
-                                                        Order {item.settlement_order.order_number}
+                                    return (
+                                        <div
+                                            key={item.id}
+                                            className="rounded-xl ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                                        >
+                                            <div>
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-950/[0.06] border border-emerald-800/20 text-[#1E4D3B]">
+                                                        {item.listing_type.replaceAll('_', ' ')}
                                                     </span>
-                                                )}
+                                                    <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full ltj-glass-well text-[#161618]">
+                                                        {item.status.replaceAll('_', ' ')}
+                                                    </span>
+                                                    {item.settlement_order?.order_number && (
+                                                        <span className="font-mono text-[11px] text-[#72532B]">
+                                                            Order {item.settlement_order.order_number}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="text-sm font-medium text-[#161618] mt-1.5">
+                                                    {item.product?.name}
+                                                    {item.target_product && ` → ${item.target_product.name}`}
+                                                    {item.offered_product && ` ⇄ ${item.offered_product.name}`}
+                                                </div>
+                                                <div className="text-xs text-[#5E5B55] mt-0.5">
+                                                    {Number(item.credit_amount) > 0 &&
+                                                        `Credit: $${Number(item.credit_amount).toFixed(2)} LTJ 365 Credit · `}
+                                                    {Number(item.price_difference) !== 0 &&
+                                                        `Diff: ${Number(item.price_difference) > 0 ? '+' : ''}$${Number(
+                                                            item.price_difference
+                                                        ).toFixed(2)} · `}
+                                                    {item.counterparty
+                                                        ? `Counterparty: ${item.counterparty.name}`
+                                                        : `Condition: ${item.condition_grade}`}
+                                                </div>
                                             </div>
-                                            <div className="text-sm font-medium text-[#161618] mt-1.5">
-                                                {item.product?.name}
-                                                {item.target_product && ` → ${item.target_product.name}`}
-                                                {item.offered_product && ` ⇄ ${item.offered_product.name}`}
-                                            </div>
-                                            <div className="text-xs text-[#5E5B55] mt-0.5">
-                                                {Number(item.credit_amount) > 0 &&
-                                                    `Credit: $${Number(item.credit_amount).toFixed(2)} LTJ 365 Credit · `}
-                                                {Number(item.price_difference) !== 0 &&
-                                                    `Diff: ${Number(item.price_difference) > 0 ? '+' : ''}$${Number(
-                                                        item.price_difference
-                                                    ).toFixed(2)} · `}
-                                                {item.counterparty
-                                                    ? `Counterparty: ${item.counterparty.name}`
-                                                    : `Condition: ${item.condition_grade}`}
-                                            </div>
-                                        </div>
 
-                                        {canRespondSwap && (
-                                            <div className="flex items-center gap-2">
-                                                <GlassButton
-                                                    type="button"
-                                                    variant="emerald"
-                                                    size="sm"
-                                                    onClick={() => respondToSwap(item.id, 'accept')}
-                                                >
-                                                    <Check className="w-3.5 h-3.5" /> Accept Swap
-                                                </GlassButton>
-                                                <GlassButton
-                                                    type="button"
-                                                    variant="danger"
-                                                    size="sm"
-                                                    onClick={() => respondToSwap(item.id, 'reject')}
-                                                >
-                                                    Decline
-                                                </GlassButton>
-                                            </div>
-                                        )}
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </GlassCard>
+                                            {canRespondSwap && (
+                                                <div className="flex items-center gap-2">
+                                                    <GlassButton
+                                                        type="button"
+                                                        variant="emerald"
+                                                        size="sm"
+                                                        onClick={() => respondToSwap(item.id, 'accept')}
+                                                    >
+                                                        <Check className="w-3.5 h-3.5" /> Accept Swap
+                                                    </GlassButton>
+                                                    <GlassButton
+                                                        type="button"
+                                                        variant="danger"
+                                                        size="sm"
+                                                        onClick={() => respondToSwap(item.id, 'reject')}
+                                                    >
+                                                        Decline
+                                                    </GlassButton>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </GlassCard>
+                    </MotionReveal>
                 )}
 
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {listings.map((item) => (
-                        <GlassCard key={item.id} tilt interactive className="p-6 flex flex-col justify-between">
-                            <div className="space-y-4">
-                                <ProductVisualStage
-                                    product={item.product}
-                                    heightClass="h-36"
-                                    badge={item.listing_type.replaceAll('_', ' ')}
-                                />
+                    {listings.map((item, idx) => (
+                        <MotionReveal key={item.id} delayMs={Math.min(idx * 55, 330)} className="h-full">
+                            <GlassCard tilt interactive className="p-6 h-full flex flex-col justify-between">
+                                <div className="space-y-4">
+                                    <ProductVisualStage
+                                        product={item.product}
+                                        heightClass="h-36"
+                                        badge={item.listing_type.replaceAll('_', ' ')}
+                                    />
 
-                                <div>
-                                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#5E5B55] mb-1.5">
-                                        <span>{item.status.replaceAll('_', ' ')}</span>
-                                        <span>{item.condition_grade}</span>
+                                    <div>
+                                        <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#5E5B55] mb-1.5">
+                                            <span>{item.status.replaceAll('_', ' ')}</span>
+                                            <span>{item.condition_grade}</span>
+                                        </div>
+                                        <h2 className="font-serif text-xl text-[#161618]">{item.product?.name}</h2>
+                                        <p className="text-xs text-[#72532B] mt-0.5">Seller: {item.seller?.name}</p>
+                                        {item.target_product && (
+                                            <p className="mt-2 text-xs text-slate-700 font-medium">
+                                                Seeking: {item.target_product.sku} — {item.target_product.name}
+                                            </p>
+                                        )}
+                                        <p className="mt-2.5 text-sm text-[#5E5B55] leading-relaxed">{item.description}</p>
                                     </div>
-                                    <h2 className="font-serif text-xl text-[#161618]">{item.product?.name}</h2>
-                                    <p className="text-xs text-[#72532B] mt-0.5">Seller: {item.seller?.name}</p>
-                                    {item.target_product && (
-                                        <p className="mt-2 text-xs text-slate-700 font-medium">
-                                            Seeking: {item.target_product.sku} — {item.target_product.name}
-                                        </p>
-                                    )}
-                                    <p className="mt-2.5 text-sm text-[#5E5B55] leading-relaxed">{item.description}</p>
                                 </div>
-                            </div>
 
-                            <div className="mt-6 pt-4 border-t border-[#161618]/10 flex items-center justify-between gap-3">
-                                <div>
-                                    <span className="font-serif text-xl font-semibold text-[#161618]">
-                                        {item.listing_type === 'resale' && item.asking_price
-                                            ? `$${Number(item.asking_price).toFixed(2)}`
-                                            : Number(item.credit_amount) > 0
-                                              ? `$${Number(item.credit_amount).toFixed(2)} Credit`
-                                              : item.listing_type === 'swap'
-                                                ? 'Product Swap'
-                                                : item.listing_type.replaceAll('_', ' ')}
-                                    </span>
-                                    {item.listing_type === 'resale' && item.asking_price && (
-                                        <span className="block font-mono text-[10px] text-[#5E5B55]">
-                                            10% fee: ${(Number(item.asking_price) * 0.1).toFixed(2)}
+                                <div className="mt-6 pt-4 border-t border-[#161618]/10 flex items-center justify-between gap-3">
+                                    <div>
+                                        <span className="font-serif text-xl font-semibold text-[#161618]">
+                                            {item.listing_type === 'resale' && item.asking_price
+                                                ? `$${Number(item.asking_price).toFixed(2)}`
+                                                : Number(item.credit_amount) > 0
+                                                  ? `$${Number(item.credit_amount).toFixed(2)} Credit`
+                                                  : item.listing_type === 'swap'
+                                                    ? 'Product Swap'
+                                                    : item.listing_type.replaceAll('_', ' ')}
+                                        </span>
+                                        {item.listing_type === 'resale' && item.asking_price && (
+                                            <span className="block font-mono text-[10px] text-[#5E5B55]">
+                                                10% fee: ${(Number(item.asking_price) * 0.1).toFixed(2)}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {item.status === 'active' &&
+                                    item.listing_type === 'resale' &&
+                                    auth?.user?.id !== item.seller_id ? (
+                                        <GlassButton type="button" variant="primary" size="sm" onClick={() => buyEscrow(item.id)}>
+                                            <ShieldCheck className="w-3.5 h-3.5" /> Buy Escrow
+                                        </GlassButton>
+                                    ) : item.status === 'active' &&
+                                      item.listing_type === 'swap' &&
+                                      auth?.user?.id !== item.seller_id ? (
+                                        <GlassButton
+                                            type="button"
+                                            variant="emerald"
+                                            size="sm"
+                                            onClick={() => openSwapProposal(item)}
+                                        >
+                                            <ArrowLeftRight className="w-3.5 h-3.5" /> Propose Swap
+                                        </GlassButton>
+                                    ) : (
+                                        <span className="inline-flex items-center gap-1 text-xs text-[#1E4D3B] font-mono">
+                                            <ShieldCheck className="w-4 h-4" /> Protected
                                         </span>
                                     )}
                                 </div>
-
-                                {item.status === 'active' &&
-                                item.listing_type === 'resale' &&
-                                auth?.user?.id !== item.seller_id ? (
-                                    <GlassButton type="button" variant="primary" size="sm" onClick={() => buyEscrow(item.id)}>
-                                        <ShieldCheck className="w-3.5 h-3.5" /> Buy Escrow
-                                    </GlassButton>
-                                ) : item.status === 'active' &&
-                                  item.listing_type === 'swap' &&
-                                  auth?.user?.id !== item.seller_id ? (
-                                    <GlassButton
-                                        type="button"
-                                        variant="emerald"
-                                        size="sm"
-                                        onClick={() => openSwapProposal(item)}
-                                    >
-                                        <ArrowLeftRight className="w-3.5 h-3.5" /> Propose Swap
-                                    </GlassButton>
-                                ) : (
-                                    <span className="inline-flex items-center gap-1 text-xs text-[#1E4D3B] font-mono">
-                                        <ShieldCheck className="w-4 h-4" /> Protected
-                                    </span>
-                                )}
-                            </div>
-                        </GlassCard>
+                            </GlassCard>
+                        </MotionReveal>
                     ))}
                 </div>
             </div>

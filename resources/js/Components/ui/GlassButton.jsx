@@ -1,12 +1,12 @@
 import { Link } from '@inertiajs/react';
 
 const VARIANTS = {
-    primary: 'ltj-btn-primary',
-    gold: 'ltj-btn-primary',
-    bronze: 'ltj-btn-bronze',
-    ivory: 'ltj-btn-ivory',
+    primary: 'ltj-btn-primary ltj-btn-sheen',
+    gold: 'ltj-btn-primary ltj-btn-sheen',
+    bronze: 'ltj-btn-bronze ltj-btn-sheen',
+    ivory: 'ltj-btn-ivory ltj-btn-sheen',
     glass: 'ltj-btn-glass',
-    emerald: 'ltj-btn-emerald',
+    emerald: 'ltj-btn-emerald ltj-btn-sheen',
     danger: 'border border-rose-800/25 bg-rose-950/[0.06] text-[#881337] hover:bg-rose-950/10',
 };
 
@@ -28,7 +28,7 @@ export default function GlassButton({
     const variantCls = VARIANTS[variant] || VARIANTS.primary;
     const sizeCls = SIZES[size] || SIZES.md;
     const radiusCls = rounded === 'xl' ? 'rounded-xl' : 'rounded-full';
-    const baseCls = `inline-flex items-center justify-center gap-2 font-medium uppercase tracking-[0.14em] ${radiusCls} ${sizeCls} ${variantCls} disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${className}`;
+    const baseCls = `group/btn inline-flex items-center justify-center gap-2 font-medium uppercase tracking-[0.14em] ${radiusCls} ${sizeCls} ${variantCls} active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${className}`;
 
     if (href) {
         return (

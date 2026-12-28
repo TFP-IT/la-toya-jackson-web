@@ -13,6 +13,7 @@ export default function GlassCard({
     children,
     variant = 'default',
     tilt = false,
+    tiltStrength = 'normal',
     interactive = false,
     className = '',
     as: Component = 'div',
@@ -20,12 +21,18 @@ export default function GlassCard({
 }) {
     const cardRef = useRef(null);
     const [transformStyle, setTransformStyle] = useState(undefined);
+    const [hovered, setHovered] = useState(false);
+
+    const maxTilt = tiltStrength === 'high' ? 8.5 : 4.2;
 
     const handleMouseMove = (e) => {
-        if (!tilt || typeof window === 'undefined') {
+        if (typeof window === 'undefined') {
             return;
         }
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(hover: none)').matches) {
+        if (
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            window.matchMedia('(hover: none)').matches
+        ) {
             return;
         }
 
@@ -38,15 +45,27 @@ export default function GlassCard({
         const x = (e.clientX - rect.left) / rect.width;
         const y = (e.clientY - rect.top) / rect.height;
 
-        const rotateY = (x - 0.5) * 4.2;
-        const rotateX = (0.5 - y) * 4.2;
+        el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+        el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+
+        if (!tilt) {
+            return;
+        }
+
+        const rotateY = (x - 0.5) * maxTilt;
+        const rotateX = (0.5 - y) * maxTilt;
 
         setTransformStyle({
-            transform: `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-2px)`,
+            transform: `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`,
         });
     };
 
+    const handleMouseEnter = () => {
+        setHovered(true);
+    };
+
     const handleMouseLeave = () => {
+        setHovered(false);
         if (!tilt) {
             return;
         }
@@ -57,18 +76,21 @@ export default function GlassCard({
 
     const surfaceClass = VARIANT_CLASSES[variant] || VARIANT_CLASSES.default;
     const interactiveClass = interactive
-        ? 'transition duration-300 hover:-translate-y-1 hover:border-[#8C6A3D]/40'
+        ? 'transition duration-300 hover:-translate-y-1 hover:border-[#8C6A3D]/45'
         : 'transition-colors duration-300';
+    const sheenCls = variant === 'dark' ? 'ltj-card-specular-dark' : 'ltj-card-specular';
 
     return (
         <Component
             ref={cardRef}
+            onMouseEnter={handleMouseEnter}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             style={
                 tilt
                     ? {
-                          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease',
+                          transition:
+                              'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease',
                           ...transformStyle,
                       }
                     : undefined
@@ -76,6 +98,12 @@ export default function GlassCard({
             className={`relative overflow-hidden rounded-2xl ${surfaceClass} ${interactiveClass} ${className}`}
             {...props}
         >
+            <div
+                className={`pointer-events-none absolute inset-0 ${sheenCls} transition-opacity duration-300 ${
+                    hovered ? 'opacity-100' : 'opacity-0'
+                }`}
+                aria-hidden="true"
+            />
             <div className="relative z-10 h-full">{children}</div>
         </Component>
     );

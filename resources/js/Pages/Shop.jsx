@@ -4,8 +4,9 @@ import AppLayout from '@/Layouts/AppLayout';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import GlassModal from '@/Components/ui/GlassModal';
+import MotionReveal from '@/Components/ui/MotionReveal';
 import ProductVisualStage from '@/Components/ui/ProductVisualStage';
-import { CheckCircle2, Palette, RefreshCw, Repeat, ShieldCheck, ShoppingBag, Tag } from 'lucide-react';
+import { Check, CheckCircle2, Palette, RefreshCw, Repeat, ShieldCheck, ShoppingBag, Tag } from 'lucide-react';
 
 const CONDITION_MULTIPLIERS = {
     mint: 1.0,
@@ -19,6 +20,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
     const rate = currency?.rate || 1;
     const symbol = currency?.symbol || '$';
 
+    const [justAddedId, setJustAddedId] = useState(null);
     const [bargainProduct, setBargainProduct] = useState(null);
     const [loadingOptions, setLoadingOptions] = useState(false);
     const [modalData, setModalData] = useState(null);
@@ -42,6 +44,22 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
         { key: 'fast', label: 'FAST (Every 45)', href: '/shop?tier=fast' },
         { key: 'prestige', label: 'PRESTIGE Legacy', href: '/shop?tier=prestige' },
     ];
+
+    const addToCart = (productId) => {
+        router.post(
+            '/cart',
+            { product_id: productId, quantity: 1 },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setJustAddedId(productId);
+                    setTimeout(() => {
+                        setJustAddedId((current) => (current === productId ? null : current));
+                    }, 1200);
+                },
+            }
+        );
+    };
 
     const loadBargainModal = async (product) => {
         if (!auth?.user) {
@@ -192,7 +210,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 <button
                     type="button"
                     onClick={() => loadBargainModal(product)}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1E4D3B] bg-emerald-950/[0.06] border border-emerald-800/20 hover:bg-emerald-950/10 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1E4D3B] bg-emerald-950/[0.06] border border-emerald-800/20 hover:bg-emerald-950/10 active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer"
                 >
                     <Tag className="w-3.5 h-3.5" />
                     Make an Offer
@@ -225,7 +243,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
             <button
                 type="button"
                 onClick={() => loadBargainModal(product)}
-                className={`inline-flex items-center gap-1.5 text-[11px] font-medium border px-3 py-1.5 rounded-lg transition cursor-pointer ${meta.cls}`}
+                className={`inline-flex items-center gap-1.5 text-[11px] font-medium border active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer ${meta.cls}`}
             >
                 <Tag className="w-3.5 h-3.5" />
                 {meta.label}
@@ -283,90 +301,101 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 </div>
 
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
-                    {products.map((product) => (
-                        <GlassCard
-                            key={product.id}
-                            variant={product.tier === 'prestige' ? 'prestige' : 'default'}
-                            tilt
-                            interactive
-                            className="p-6 flex flex-col justify-between"
-                        >
-                            <div className="space-y-4">
-                                <ProductVisualStage
-                                    product={product}
-                                    heightClass="h-44"
-                                    badge={product.tier === 'prestige' ? 'PRESTIGE' : 'FAST'}
-                                />
+                    {products.map((product, idx) => {
+                        const isAdded = justAddedId === product.id;
+                        return (
+                            <MotionReveal key={product.id} delayMs={Math.min(idx * 55, 330)} className="h-full">
+                                <GlassCard
+                                    variant={product.tier === 'prestige' ? 'prestige' : 'default'}
+                                    tilt
+                                    interactive
+                                    className="p-6 h-full flex flex-col justify-between"
+                                >
+                                    <div className="space-y-4">
+                                        <ProductVisualStage
+                                            product={product}
+                                            heightClass="h-44"
+                                            badge={product.tier === 'prestige' ? 'PRESTIGE' : 'FAST'}
+                                        />
 
-                                <div>
-                                    <h2 className="font-serif text-xl text-[#161618]">{product.name}</h2>
-                                    <p className="mt-0.5 font-mono text-xs text-[#72532B]">
-                                        {product.collection?.name || 'LTJ Collection'}
-                                    </p>
-                                    <p className="mt-2.5 text-sm text-[#5E5B55] leading-relaxed">{product.description}</p>
-                                </div>
+                                        <div>
+                                            <h2 className="font-serif text-xl text-[#161618]">{product.name}</h2>
+                                            <p className="mt-0.5 font-mono text-xs text-[#72532B]">
+                                                {product.collection?.name || 'LTJ Collection'}
+                                            </p>
+                                            <p className="mt-2.5 text-sm text-[#5E5B55] leading-relaxed">
+                                                {product.description}
+                                            </p>
+                                        </div>
 
-                                <div className="flex flex-wrap items-center gap-2 pt-1">
-                                    {renderBargainTrigger(product)}
-                                    {product.is_exchangeable && (
-                                        <button
-                                            type="button"
-                                            onClick={() => openExchangeModal(product)}
-                                            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#72532B] bg-[#8C6A3D]/10 border border-[#8C6A3D]/25 hover:bg-[#8C6A3D]/15 px-3 py-1.5 rounded-lg transition cursor-pointer"
-                                        >
-                                            <Repeat className="w-3.5 h-3.5" />
-                                            Exchange / Trade-In
-                                        </button>
-                                    )}
-                                    {product.active_exchange_count > 0 && (
-                                        <Link
-                                            href={`/exchange?product_id=${product.id}`}
-                                            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 bg-slate-900/[0.06] border border-slate-700/20 hover:bg-slate-900/10 px-2.5 py-1.5 rounded-lg transition"
-                                        >
-                                            {product.active_exchange_count} on Exchange
-                                        </Link>
-                                    )}
-                                </div>
-                            </div>
+                                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                                            {renderBargainTrigger(product)}
+                                            {product.is_exchangeable && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openExchangeModal(product)}
+                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#72532B] bg-[#8C6A3D]/10 border border-[#8C6A3D]/25 hover:bg-[#8C6A3D]/15 active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                >
+                                                    <Repeat className="w-3.5 h-3.5" />
+                                                    Exchange / Trade-In
+                                                </button>
+                                            )}
+                                            {product.active_exchange_count > 0 && (
+                                                <Link
+                                                    href={`/exchange?product_id=${product.id}`}
+                                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 bg-slate-900/[0.06] border border-slate-700/20 hover:bg-slate-900/10 px-2.5 py-1.5 rounded-lg transition"
+                                                >
+                                                    {product.active_exchange_count} on Exchange
+                                                </Link>
+                                            )}
+                                        </div>
+                                    </div>
 
-                            <div className="mt-6 pt-5 border-t border-[#161618]/10 flex items-center justify-between gap-2">
-                                <div>
-                                    <span className="font-serif text-2xl text-[#161618]">
-                                        {symbol}
-                                        {(Number(product.base_price) * rate).toLocaleString(undefined, {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2,
-                                        })}
-                                    </span>
-                                    <span className="block font-mono text-[11px] text-[#5E5B55]">
-                                        {product.stock_qty} available
-                                    </span>
-                                </div>
+                                    <div className="mt-6 pt-5 border-t border-[#161618]/10 flex items-center justify-between gap-2">
+                                        <div>
+                                            <span className="font-serif text-2xl text-[#161618]">
+                                                {symbol}
+                                                {(Number(product.base_price) * rate).toLocaleString(undefined, {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                })}
+                                            </span>
+                                            <span className="block font-mono text-[11px] text-[#5E5B55]">
+                                                {product.stock_qty} available
+                                            </span>
+                                        </div>
 
-                                <div className="flex items-center gap-2">
-                                    <GlassButton
-                                        type="button"
-                                        variant="primary"
-                                        size="sm"
-                                        onClick={() =>
-                                            router.post('/cart', { product_id: product.id, quantity: 1 }, { preserveScroll: true })
-                                        }
-                                    >
-                                        <ShoppingBag className="w-3.5 h-3.5" /> Add
-                                    </GlassButton>
-                                    {product.is_customizable && (
-                                        <GlassButton href="/studio" variant="glass" size="sm">
-                                            <Palette className="w-3.5 h-3.5 text-[#8C6A3D]" /> Tailor
-                                        </GlassButton>
-                                    )}
-                                </div>
-                            </div>
-                        </GlassCard>
-                    ))}
+                                        <div className="flex items-center gap-2">
+                                            <GlassButton
+                                                type="button"
+                                                variant={isAdded ? 'emerald' : 'primary'}
+                                                size="sm"
+                                                onClick={() => addToCart(product.id)}
+                                            >
+                                                {isAdded ? (
+                                                    <>
+                                                        <Check className="w-3.5 h-3.5 ltj-tick-in" /> Added
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <ShoppingBag className="w-3.5 h-3.5" /> Add
+                                                    </>
+                                                )}
+                                            </GlassButton>
+                                            {product.is_customizable && (
+                                                <GlassButton href="/studio" variant="glass" size="sm">
+                                                    <Palette className="w-3.5 h-3.5 text-[#8C6A3D]" /> Tailor
+                                                </GlassButton>
+                                            )}
+                                        </div>
+                                    </div>
+                                </GlassCard>
+                            </MotionReveal>
+                        );
+                    })}
                 </div>
             </div>
 
-            {/* Product Exchange / Trade-In Modal */}
             <GlassModal
                 open={Boolean(exchangeProduct)}
                 onClose={() => setExchangeProduct(null)}
@@ -493,7 +522,6 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 )}
             </GlassModal>
 
-            {/* Price Negotiation Modal */}
             <GlassModal
                 open={Boolean(bargainProduct)}
                 onClose={() => setBargainProduct(null)}
@@ -537,10 +565,10 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                             key={opt.price}
                                             type="button"
                                             onClick={() => setSelectedPrice(opt.price)}
-                                            className={`rounded-xl p-4 text-center transition cursor-pointer ${
+                                            className={`rounded-xl p-4 text-center transition duration-200 cursor-pointer active:scale-95 ${
                                                 active
-                                                    ? 'ltj-glass-prestige ring-1 ring-[#8C6A3D] text-[#161618]'
-                                                    : 'ltj-glass-well text-[#161618] hover:border-[#8C6A3D]/45'
+                                                    ? 'ltj-glass-prestige ring-2 ring-[#8C6A3D] scale-[1.03] text-[#161618]'
+                                                    : 'ltj-glass-well text-[#161618] hover:border-[#8C6A3D]/45 hover:-translate-y-0.5'
                                             }`}
                                         >
                                             <div className="font-serif text-lg font-semibold text-[#161618]">

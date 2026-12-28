@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export default function GlassModal({
@@ -25,15 +26,15 @@ export default function GlassModal({
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [open, onClose]);
 
-    if (!open) {
+    if (!open || typeof document === 'undefined') {
         return null;
     }
 
     const badgeColor = badgeTone === 'emerald' ? 'text-[#1E4D3B]' : 'text-[#8C6A3D]';
 
-    return (
+    return createPortal(
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#161618]/45 backdrop-blur-md p-4 sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#161618]/45 backdrop-blur-md p-4 sm:p-6 ltj-scrim-enter"
             role="dialog"
             aria-modal="true"
             onClick={(e) => {
@@ -42,11 +43,13 @@ export default function GlassModal({
                 }
             }}
         >
-            <div className={`w-full ${maxWidth} ltj-glass-elevated rounded-2xl p-6 sm:p-7 relative max-h-[90vh] overflow-y-auto text-[#161618]`}>
+            <div
+                className={`w-full ${maxWidth} ltj-glass-elevated rounded-2xl p-6 sm:p-7 relative max-h-[90vh] overflow-y-auto text-[#161618] ltj-modal-enter`}
+            >
                 <button
                     type="button"
                     onClick={onClose}
-                    className="absolute top-4 right-4 z-20 p-1.5 rounded-lg text-[#5E5B55] hover:text-[#161618] hover:bg-black/5 transition cursor-pointer"
+                    className="absolute top-4 right-4 z-20 p-1.5 rounded-lg text-[#5E5B55] hover:text-[#161618] hover:bg-black/5 active:scale-95 transition cursor-pointer"
                     aria-label="Close modal"
                 >
                     <X className="w-4 h-4" />
@@ -54,7 +57,9 @@ export default function GlassModal({
 
                 <div className="relative z-10">
                     {badge && (
-                        <div className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] ${badgeColor} mb-2`}>
+                        <div
+                            className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] ${badgeColor} mb-2`}
+                        >
                             {BadgeIcon && <BadgeIcon className="w-3.5 h-3.5" />}
                             {badge}
                         </div>
@@ -65,6 +70,7 @@ export default function GlassModal({
                     {children}
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
