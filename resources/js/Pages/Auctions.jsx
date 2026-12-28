@@ -1,7 +1,12 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
-import { Gavel, Clock, Crown } from 'lucide-react';
+import AnimatedCounter from '@/Components/ui/AnimatedCounter';
+import GlassButton from '@/Components/ui/GlassButton';
+import GlassCard from '@/Components/ui/GlassCard';
+import MotionReveal from '@/Components/ui/MotionReveal';
+import ProductVisualStage from '@/Components/ui/ProductVisualStage';
+import { Clock, Gavel } from 'lucide-react';
 
 export default function Auctions({ auctions = [] }) {
     const { auth } = usePage().props;
@@ -19,68 +24,95 @@ export default function Auctions({ auctions = [] }) {
 
     return (
         <AppLayout>
-            <Head title="Live Auctions" />
+            <Head title="Archive Auctions" />
 
             <div className="max-w-7xl mx-auto px-6 py-16">
                 <div className="mb-12">
-                    <span className="text-xs uppercase tracking-[0.22em] text-[#C8A96E] flex items-center gap-2">
-                        <Crown className="w-3.5 h-3.5" /> Commercial Engine
+                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
+                        Private Archive
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl text-[#F6F2EB]">LTJ Archive Auctions</h1>
-                    <p className="mt-2 text-sm text-white/60">
-                        Bid on serialized PRESTIGE couture pieces and one-of-one runway archives.
+                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">Archive Auctions</h1>
+                    <p className="mt-2 text-sm text-[#B4ADA2] max-w-xl">
+                        Place bids on numbered couture pieces and one-of-one archival runway garments.
                     </p>
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-6">
-                    {auctions.map((auction) => {
+                <div className="grid md:grid-cols-2 gap-7">
+                    {auctions.map((auction, idx) => {
                         const current = Math.max(Number(auction.starting_bid), Number(auction.current_bid));
                         return (
-                            <div key={auction.id} className="rounded-2xl border border-[#C8A96E]/35 bg-gradient-to-br from-[#1A1610] to-[#0B0A08] p-8">
-                                <div className="flex items-center justify-between mb-4">
-                                    <span className="text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-full bg-[#C8A96E]/20 text-[#C8A96E]">
-                                        {auction.status}
-                                    </span>
-                                    <span className="text-xs text-white/55 flex items-center gap-1.5">
-                                        <Clock className="w-3.5 h-3.5 text-[#C8A96E]" />
-                                        Ends {auction.ends_at ? new Date(auction.ends_at).toLocaleDateString() : 'TBD'}
-                                    </span>
-                                </div>
+                            <MotionReveal key={auction.id} delayMs={Math.min(idx * 80, 320)} className="h-full">
+                                <GlassCard
+                                    variant="prestige"
+                                    tilt
+                                    interactive
+                                    className="p-7 md:p-8 h-full flex flex-col justify-between gap-6"
+                                >
+                                    <div className="space-y-5">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-mono text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-[#E7C888] text-[#111114] font-semibold">
+                                                {auction.status}
+                                            </span>
+                                            <span className="font-mono text-xs text-[#B4ADA2] flex items-center gap-1.5">
+                                                <Clock className="w-3.5 h-3.5 text-[#E7C888]" />
+                                                Ends {auction.ends_at ? new Date(auction.ends_at).toLocaleDateString() : 'TBD'}
+                                            </span>
+                                        </div>
 
-                                <h2 className="font-serif text-2xl text-[#F6F2EB]">{auction.title}</h2>
-                                <p className="text-xs text-white/50 mt-1">{auction.product?.sku} · {auction.product?.name}</p>
+                                        {auction.product && (
+                                            <ProductVisualStage
+                                                product={auction.product}
+                                                heightClass="h-44"
+                                                badge="Archive Lot"
+                                            />
+                                        )}
 
-                                <div className="my-6 p-4 rounded-xl bg-[#0A0A0B] border border-white/10 flex items-center justify-between">
-                                    <div>
-                                        <div className="text-[10px] uppercase tracking-wider text-white/45">Current Bid</div>
-                                        <div className="text-3xl font-serif text-[#C8A96E]">${current.toLocaleString()}</div>
-                                    </div>
-                                    <div className="text-right">
-                                        <div className="text-[10px] uppercase tracking-wider text-white/45">Starting</div>
-                                        <div className="text-sm text-white/75">${Number(auction.starting_bid).toLocaleString()}</div>
-                                    </div>
-                                </div>
+                                        <div>
+                                            <h2 className="font-serif text-2xl md:text-3xl text-[#F5EFE6]">
+                                                {auction.title}
+                                            </h2>
+                                            <p className="font-mono text-xs text-[#B4ADA2] mt-1">
+                                                {auction.product?.sku} · {auction.product?.name}
+                                            </p>
+                                        </div>
 
-                                {auction.status === 'active' && (
-                                    <div className="flex gap-3">
-                                        <input
-                                            type="number"
-                                            min={current + 1}
-                                            placeholder={`$${current + 10}`}
-                                            value={bids[auction.id] || ''}
-                                            onChange={(e) => setBids((p) => ({ ...p, [auction.id]: e.target.value }))}
-                                            className="flex-1 rounded-xl bg-[#0A0A0B] border border-white/15 px-4 py-2.5 text-sm text-white focus:border-[#C8A96E] focus:outline-none"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => placeBid(auction)}
-                                            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#C8A96E] text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.16em] hover:bg-[#D8BB84] transition cursor-pointer"
-                                        >
-                                            <Gavel className="w-4 h-4" /> Place Bid
-                                        </button>
+                                        <div className="p-4 rounded-xl ltj-glass-well flex items-center justify-between">
+                                            <div>
+                                                <div className="font-mono text-[10px] uppercase tracking-wider text-[#B4ADA2]">
+                                                    Current Bid
+                                                </div>
+                                                <div className="font-serif text-3xl text-[#E7C888]">
+                                                    <AnimatedCounter value={current} prefix="$" />
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <div className="font-mono text-[10px] uppercase tracking-wider text-[#B4ADA2]">
+                                                    Starting
+                                                </div>
+                                                <div className="font-mono text-sm text-[#F5EFE6]">
+                                                    ${Number(auction.starting_bid).toLocaleString()}
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                )}
-                            </div>
+
+                                    {auction.status === 'active' && (
+                                        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                                            <input
+                                                type="number"
+                                                min={current + 1}
+                                                placeholder={`$${current + 10}`}
+                                                value={bids[auction.id] || ''}
+                                                onChange={(e) => setBids((p) => ({ ...p, [auction.id]: e.target.value }))}
+                                                className="flex-1 rounded-xl ltj-input-glass px-4 py-2.5 text-sm font-mono"
+                                            />
+                                            <GlassButton type="button" variant="primary" onClick={() => placeBid(auction)}>
+                                                <Gavel className="w-4 h-4" /> Place Bid
+                                            </GlassButton>
+                                        </div>
+                                    )}
+                                </GlassCard>
+                            </MotionReveal>
                         );
                     })}
                 </div>

@@ -1,7 +1,12 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
-import { CheckCircle2, Crown, Layers, Palette, RefreshCw, Repeat, ShieldCheck, ShoppingBag, Sparkles, Tag, X } from 'lucide-react';
+import GlassButton from '@/Components/ui/GlassButton';
+import GlassCard from '@/Components/ui/GlassCard';
+import GlassModal from '@/Components/ui/GlassModal';
+import MotionReveal from '@/Components/ui/MotionReveal';
+import ProductVisualStage from '@/Components/ui/ProductVisualStage';
+import { Check, CheckCircle2, Palette, RefreshCw, Repeat, ShieldCheck, ShoppingBag, Tag } from 'lucide-react';
 
 const CONDITION_MULTIPLIERS = {
     mint: 1.0,
@@ -15,6 +20,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
     const rate = currency?.rate || 1;
     const symbol = currency?.symbol || '$';
 
+    const [justAddedId, setJustAddedId] = useState(null);
     const [bargainProduct, setBargainProduct] = useState(null);
     const [loadingOptions, setLoadingOptions] = useState(false);
     const [modalData, setModalData] = useState(null);
@@ -39,6 +45,22 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
         { key: 'prestige', label: 'PRESTIGE Legacy', href: '/shop?tier=prestige' },
     ];
 
+    const addToCart = (productId) => {
+        router.post(
+            '/cart',
+            { product_id: productId, quantity: 1 },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setJustAddedId(productId);
+                    setTimeout(() => {
+                        setJustAddedId((current) => (current === productId ? null : current));
+                    }, 1200);
+                },
+            }
+        );
+    };
+
     const loadBargainModal = async (product) => {
         if (!auth?.user) {
             router.visit('/login');
@@ -59,7 +81,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
             });
             const json = await response.json();
             if (!response.ok) {
-                setModalError(json.message || 'Unable to load bargain options.');
+                setModalError(json.message || 'Unable to load price options.');
             } else {
                 setModalData(json);
                 if (json.options?.length > 0) {
@@ -70,7 +92,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 }
             }
         } catch {
-            setModalError('Network error loading bargain options.');
+            setModalError('Network error loading price options.');
         } finally {
             setLoadingOptions(false);
         }
@@ -188,30 +210,30 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 <button
                     type="button"
                     onClick={() => loadBargainModal(product)}
-                    className="inline-flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-md transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-200 bg-emerald-500/15 border border-emerald-400/30 hover:bg-emerald-500/25 active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer"
                 >
                     <Tag className="w-3.5 h-3.5" />
-                    Bargain with Seller (Up to 10% off)
+                    Make an Offer
                 </button>
             );
         }
 
         const badgeMap = {
             pending: {
-                cls: 'text-amber-200 bg-amber-500/15 hover:bg-amber-500/25',
+                cls: 'text-amber-200 bg-amber-500/15 border-amber-400/30 hover:bg-amber-500/25',
                 label: `Offer Pending ($${Number(offer.offered_price).toFixed(2)})`,
             },
             countered: {
-                cls: 'text-sky-200 bg-sky-500/15 hover:bg-sky-500/25',
-                label: `Seller Countered ($${Number(offer.counter_price).toFixed(2)})`,
+                cls: 'text-sky-200 bg-sky-500/15 border-sky-400/30 hover:bg-sky-500/25',
+                label: `Countered ($${Number(offer.counter_price).toFixed(2)})`,
             },
             rejected: {
-                cls: 'text-rose-200 bg-rose-500/15 hover:bg-rose-500/25',
-                label: 'Offer Rejected — Set New Price',
+                cls: 'text-rose-200 bg-rose-500/15 border-rose-400/30 hover:bg-rose-500/25',
+                label: 'Offer Declined — Counter Again',
             },
             accepted: {
-                cls: 'text-emerald-200 bg-emerald-500/20 hover:bg-emerald-500/30',
-                label: `Accepted ($${Number(offer.effective_price).toFixed(2)}) — View`,
+                cls: 'text-emerald-200 bg-emerald-500/20 border-emerald-400/35 hover:bg-emerald-500/30',
+                label: `Accepted ($${Number(offer.effective_price).toFixed(2)})`,
             },
         };
 
@@ -221,7 +243,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
             <button
                 type="button"
                 onClick={() => loadBargainModal(product)}
-                className={`inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-md transition cursor-pointer ${meta.cls}`}
+                className={`inline-flex items-center gap-1.5 text-[11px] font-medium border active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer ${meta.cls}`}
             >
                 <Tag className="w-3.5 h-3.5" />
                 {meta.label}
@@ -235,10 +257,10 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
 
     const computedTradeInCredit = exchangeProduct
         ? (
-            Number(exchangeProduct.base_price) *
-            ((Number(exchangeProduct.exchange_credit_pct ?? 70)) / 100) *
-            (CONDITION_MULTIPLIERS[exchangeForm.condition_grade] ?? 0.7)
-        ).toFixed(2)
+              Number(exchangeProduct.base_price) *
+              (Number(exchangeProduct.exchange_credit_pct ?? 70) / 100) *
+              (CONDITION_MULTIPLIERS[exchangeForm.condition_grade] ?? 0.7)
+          ).toFixed(2)
         : '0.00';
 
     const swapTargets = exchangeProduct
@@ -252,22 +274,24 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
             <div className="max-w-7xl mx-auto px-6 py-16">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
                     <div>
-                        <span className="text-xs uppercase tracking-[0.22em] text-[#C8A96E]">Commerce Module</span>
-                        <h1 className="mt-2 font-serif text-4xl text-[#F6F2EB]">Global Catalog</h1>
-                        <p className="mt-2 text-sm text-white/60">
-                            Browse rapid-drop FAST silhouettes and serialized PRESTIGE couture editions.
+                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
+                            Ready-to-Wear & Couture
+                        </span>
+                        <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">Seasonal Catalog</h1>
+                        <p className="mt-2 text-sm text-[#B4ADA2] max-w-xl">
+                            Shop limited-run FAST silhouettes and numbered Prestige garments, negotiate eligible pieces, or initiate circular trade-ins.
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full ltj-glass-well p-1.5">
                         {filters.map((filter) => (
                             <Link
                                 key={filter.key}
                                 href={filter.href}
-                                className={`px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] border transition ${
+                                className={`px-4 py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition ${
                                     activeTier === filter.key
-                                        ? 'bg-[#C8A96E] text-[#0A0A0B] border-[#C8A96E] font-semibold'
-                                        : 'border-white/15 text-white/70 hover:border-[#C8A96E]/60 hover:text-[#C8A96E]'
+                                        ? 'ltj-btn-primary font-semibold'
+                                        : 'text-[#B4ADA2] hover:text-[#F5EFE6]'
                                 }`}
                             >
                                 {filter.label}
@@ -276,124 +300,130 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                     </div>
                 </div>
 
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {products.map((product) => (
-                        <div
-                            key={product.id}
-                            className={`rounded-2xl border p-6 flex flex-col justify-between transition ${
-                                product.tier === 'prestige'
-                                    ? 'border-[#C8A96E]/40 bg-gradient-to-br from-[#1A1610] to-[#0D0D0E]'
-                                    : 'border-white/10 bg-white/[0.02] hover:border-white/25'
-                            }`}
-                        >
-                            <div>
-                                <div className="flex items-center justify-between gap-2 mb-5">
-                                    <span className="text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-full bg-white/10 text-white/80">
-                                        {product.sku}
-                                    </span>
-                                    <span
-                                        className={`inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 rounded-full ${
-                                            product.tier === 'prestige'
-                                                ? 'bg-[#C8A96E]/20 text-[#C8A96E]'
-                                                : 'bg-sky-500/15 text-sky-300'
-                                        }`}
-                                    >
-                                        {product.tier === 'prestige' ? <Crown className="w-3 h-3" /> : <Layers className="w-3 h-3" />}
-                                        {product.tier}
-                                    </span>
-                                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                    {products.map((product, idx) => {
+                        const isAdded = justAddedId === product.id;
+                        return (
+                            <MotionReveal key={product.id} delayMs={Math.min(idx * 55, 330)} className="h-full">
+                                <GlassCard
+                                    variant={product.tier === 'prestige' ? 'prestige' : 'default'}
+                                    tilt
+                                    interactive
+                                    className="p-6 h-full flex flex-col justify-between"
+                                >
+                                    <div className="space-y-4">
+                                        <ProductVisualStage
+                                            product={product}
+                                            heightClass="h-44"
+                                            badge={product.tier === 'prestige' ? 'PRESTIGE' : 'FAST'}
+                                        />
 
-                                <h2 className="font-serif text-xl text-[#F6F2EB]">{product.name}</h2>
-                                <p className="mt-1 text-xs text-[#C8A96E]/80">{product.collection?.name}</p>
-                                <p className="mt-3 text-sm text-white/60 leading-relaxed">{product.description}</p>
+                                        <div>
+                                            <h2 className="font-serif text-xl text-[#F5EFE6]">{product.name}</h2>
+                                            <p className="mt-0.5 font-mono text-xs text-[#E7C888]">
+                                                {product.collection?.name || 'LTJ Collection'}
+                                            </p>
+                                            <p className="mt-2.5 text-sm text-[#B4ADA2] leading-relaxed">
+                                                {product.description}
+                                            </p>
+                                        </div>
 
-                                <div className="mt-4 flex flex-wrap items-center gap-2">
-                                    {renderBargainTrigger(product)}
-                                    {product.is_exchangeable && (
-                                        <button
-                                            type="button"
-                                            onClick={() => openExchangeModal(product)}
-                                            className="inline-flex items-center gap-1.5 text-[11px] text-[#C8A96E] bg-[#C8A96E]/10 hover:bg-[#C8A96E]/20 px-3 py-1.5 rounded-md transition cursor-pointer"
-                                        >
-                                            <Repeat className="w-3.5 h-3.5" />
-                                            Exchange / Trade-In
-                                        </button>
-                                    )}
-                                    {product.active_exchange_count > 0 && (
-                                        <Link
-                                            href={`/exchange?product_id=${product.id}`}
-                                            className="inline-flex items-center gap-1 text-[11px] text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 px-2.5 py-1.5 rounded-md transition"
-                                        >
-                                            {product.active_exchange_count} on Exchange
-                                        </Link>
-                                    )}
-                                </div>
-                            </div>
+                                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                                            {renderBargainTrigger(product)}
+                                            {product.is_exchangeable && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openExchangeModal(product)}
+                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#E7C888] bg-[#E7C888]/10 border border-[#E7C888]/30 hover:bg-[#E7C888]/20 active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                >
+                                                    <Repeat className="w-3.5 h-3.5" />
+                                                    Exchange / Trade-In
+                                                </button>
+                                            )}
+                                            {product.active_exchange_count > 0 && (
+                                                <Link
+                                                    href={`/exchange?product_id=${product.id}`}
+                                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-200 bg-sky-500/15 border border-sky-400/25 hover:bg-sky-500/25 px-2.5 py-1.5 rounded-lg transition"
+                                                >
+                                                    {product.active_exchange_count} on Exchange
+                                                </Link>
+                                            )}
+                                        </div>
+                                    </div>
 
-                            <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between gap-2">
-                                <div>
-                                    <span className="text-xl font-semibold text-[#F6F2EB]">
-                                        {symbol}{(Number(product.base_price) * rate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                    </span>
-                                    <span className="block text-[11px] text-white/45">{product.stock_qty} in stock</span>
-                                </div>
+                                    <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between gap-2">
+                                        <div>
+                                            <span className="font-serif text-2xl text-[#E7C888]">
+                                                {symbol}
+                                                {(Number(product.base_price) * rate).toLocaleString(undefined, {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                })}
+                                            </span>
+                                            <span className="block font-mono text-[11px] text-[#B4ADA2]">
+                                                {product.stock_qty} available
+                                            </span>
+                                        </div>
 
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => router.post('/cart', { product_id: product.id, quantity: 1 }, { preserveScroll: true })}
-                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#C8A96E] text-[#0A0A0B] text-xs font-semibold hover:bg-[#D8BB84] transition cursor-pointer"
-                                    >
-                                        <ShoppingBag className="w-3.5 h-3.5" /> Add
-                                    </button>
-                                    {product.is_customizable && (
-                                        <Link
-                                            href="/studio"
-                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#C8A96E]/15 border border-[#C8A96E]/40 text-[#C8A96E] text-xs font-medium hover:bg-[#C8A96E]/25 transition"
-                                        >
-                                            <Palette className="w-3.5 h-3.5" /> Customize
-                                        </Link>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    ))}
+                                        <div className="flex items-center gap-2">
+                                            <GlassButton
+                                                type="button"
+                                                variant={isAdded ? 'emerald' : 'primary'}
+                                                size="sm"
+                                                onClick={() => addToCart(product.id)}
+                                            >
+                                                {isAdded ? (
+                                                    <>
+                                                        <Check className="w-3.5 h-3.5 ltj-tick-in" /> Added
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <ShoppingBag className="w-3.5 h-3.5" /> Add
+                                                    </>
+                                                )}
+                                            </GlassButton>
+                                            {product.is_customizable && (
+                                                <GlassButton href="/studio" variant="glass" size="sm">
+                                                    <Palette className="w-3.5 h-3.5 text-[#E7C888]" /> Tailor
+                                                </GlassButton>
+                                            )}
+                                        </div>
+                                    </div>
+                                </GlassCard>
+                            </MotionReveal>
+                        );
+                    })}
                 </div>
             </div>
 
-            {/* Product Exchange / Trade-In Modal */}
-            {exchangeProduct && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-6">
-                    <div className="w-full max-w-lg rounded-2xl border border-[#C8A96E]/40 bg-[#0D0D10] p-7 relative">
-                        <button
-                            type="button"
-                            onClick={() => setExchangeProduct(null)}
-                            className="absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
-
-                        <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-emerald-300 mb-2">
-                            <Repeat className="w-3.5 h-3.5" /> LTJ Circular Product Exchange
-                        </div>
-                        <h3 className="font-serif text-2xl text-[#F6F2EB]">{exchangeProduct.name}</h3>
-                        <p className="text-xs text-white/50 mt-1">
-                            {exchangeProduct.sku} · List ${Number(exchangeProduct.base_price).toFixed(2)} USD · Trade-in ceiling {exchangeProduct.exchange_credit_pct}%
-                        </p>
-
+            <GlassModal
+                open={Boolean(exchangeProduct)}
+                onClose={() => setExchangeProduct(null)}
+                badge="Circular Exchange"
+                badgeIcon={Repeat}
+                badgeTone="emerald"
+                title={exchangeProduct?.name}
+                subtitle={
+                    exchangeProduct
+                        ? `${exchangeProduct.sku} · List $${Number(exchangeProduct.base_price).toFixed(2)} USD · Trade-in up to ${exchangeProduct.exchange_credit_pct}%`
+                        : ''
+                }
+            >
+                {exchangeProduct && (
+                    <>
                         {(errors?.asking_price || errors?.target_product_id || errors?.product_id) && (
-                            <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+                            <div className="mt-4 rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
                                 {errors.asking_price || errors.target_product_id || errors.product_id}
                             </div>
                         )}
 
                         <form onSubmit={submitExchange} className="mt-5 space-y-4">
                             <div>
-                                <label className="block text-xs text-white/60 mb-1">Exchange Option</label>
+                                <label className="block text-xs text-[#B4ADA2] mb-1.5">Exchange Option</label>
                                 <select
                                     value={exchangeForm.listing_type}
                                     onChange={(e) => setExchangeForm((prev) => ({ ...prev, listing_type: e.target.value }))}
-                                    className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                    className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
                                 >
                                     <option value="trade_in">Trade-In for LTJ 365 Credit / Upgrade</option>
                                     <option value="swap">List for Peer-to-Peer Product Swap</option>
@@ -403,11 +433,13 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs text-white/60 mb-1">Item Condition</label>
+                                    <label className="block text-xs text-[#B4ADA2] mb-1.5">Item Condition</label>
                                     <select
                                         value={exchangeForm.condition_grade}
-                                        onChange={(e) => setExchangeForm((prev) => ({ ...prev, condition_grade: e.target.value }))}
-                                        className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                        onChange={(e) =>
+                                            setExchangeForm((prev) => ({ ...prev, condition_grade: e.target.value }))
+                                        }
+                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
                                     >
                                         <option value="mint">Mint (100%)</option>
                                         <option value="excellent">Excellent (85%)</option>
@@ -418,24 +450,28 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
 
                                 {exchangeForm.listing_type === 'resale' ? (
                                     <div>
-                                        <label className="block text-xs text-white/60 mb-1">Asking Price (USD)</label>
+                                        <label className="block text-xs text-[#B4ADA2] mb-1.5">Asking Price (USD)</label>
                                         <input
                                             type="number"
                                             step="0.01"
                                             min="1"
                                             value={exchangeForm.asking_price}
-                                            onChange={(e) => setExchangeForm((prev) => ({ ...prev, asking_price: e.target.value }))}
-                                            className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                            onChange={(e) =>
+                                                setExchangeForm((prev) => ({ ...prev, asking_price: e.target.value }))
+                                            }
+                                            className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
                                             required
                                         />
                                     </div>
                                 ) : (
                                     <div>
-                                        <label className="block text-xs text-white/60 mb-1">Desired Replacement (Optional)</label>
+                                        <label className="block text-xs text-[#B4ADA2] mb-1.5">Desired Replacement</label>
                                         <select
                                             value={exchangeForm.target_product_id}
-                                            onChange={(e) => setExchangeForm((prev) => ({ ...prev, target_product_id: e.target.value }))}
-                                            className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                            onChange={(e) =>
+                                                setExchangeForm((prev) => ({ ...prev, target_product_id: e.target.value }))
+                                            }
+                                            className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
                                         >
                                             <option value="">Any / Store Credit</option>
                                             {swapTargets.map((item) => (
@@ -449,211 +485,215 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                             </div>
 
                             {exchangeForm.listing_type === 'trade_in' && (
-                                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-200 flex items-center justify-between">
+                                <div className="ltj-glass-emerald rounded-xl p-3.5 text-xs text-emerald-200 flex items-center justify-between">
                                     <span>Estimated Trade-In Valuation</span>
-                                    <span className="text-sm font-semibold">${computedTradeInCredit} LTJ 365 Credit</span>
+                                    <span className="font-mono text-sm font-semibold">
+                                        ${computedTradeInCredit} LTJ 365 Credit
+                                    </span>
                                 </div>
                             )}
 
                             <div>
-                                <label className="block text-xs text-white/60 mb-1">Notes / Fit Details</label>
+                                <label className="block text-xs text-[#B4ADA2] mb-1.5">Notes / Fit Details</label>
                                 <textarea
                                     rows={2}
                                     value={exchangeForm.description}
-                                    onChange={(e) => setExchangeForm((prev) => ({ ...prev, description: e.target.value }))}
+                                    onChange={(e) =>
+                                        setExchangeForm((prev) => ({ ...prev, description: e.target.value }))
+                                    }
                                     placeholder="Describe garment condition, size, or passport details..."
-                                    className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-3 py-2.5 text-sm text-white"
+                                    className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
                                 />
                             </div>
 
                             <div className="flex items-center justify-between gap-3 pt-1">
                                 <Link
                                     href={`/exchange?product_id=${exchangeProduct.id}`}
-                                    className="text-xs text-[#C8A96E] hover:underline"
+                                    className="text-xs font-medium text-[#E7C888] hover:underline"
                                 >
-                                    View Existing Exchange Listings →
+                                    View Existing Listings →
                                 </Link>
-                                <button
-                                    type="submit"
-                                    className="px-6 py-2.5 rounded-full bg-[#C8A96E] text-[#0A0A0B] text-xs font-semibold uppercase tracking-wider cursor-pointer"
-                                >
-                                    Submit to Exchange
-                                </button>
+                                <GlassButton type="submit" variant="primary" size="md">
+                                    Submit Request
+                                </GlassButton>
                             </div>
                         </form>
+                    </>
+                )}
+            </GlassModal>
+
+            <GlassModal
+                open={Boolean(bargainProduct)}
+                onClose={() => setBargainProduct(null)}
+                badge="Offer a Price"
+                badgeIcon={ShieldCheck}
+                badgeTone="bronze"
+                title={bargainProduct?.name}
+                subtitle={
+                    bargainProduct
+                        ? `List Price: $${Number(bargainProduct.base_price).toFixed(2)} USD${
+                              modalData
+                                  ? ` · Max 10% Discount Floor: $${Number(modalData.floor_price).toFixed(2)} USD`
+                                  : ''
+                          }`
+                        : ''
+                }
+            >
+                {(modalError || errors?.offered_price) && (
+                    <div className="mt-4 rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
+                        {modalError || errors.offered_price}
                     </div>
-                </div>
-            )}
+                )}
 
-            {/* Bargain Engine Modal */}
-            {bargainProduct && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-6">
-                    <div className="w-full max-w-lg rounded-2xl border border-[#C8A96E]/40 bg-[#0D0D10] p-7 relative">
-                        <button
-                            type="button"
-                            onClick={() => setBargainProduct(null)}
-                            className="absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
+                {loadingOptions && (
+                    <div className="py-10 text-center text-sm text-[#B4ADA2]">
+                        Preparing available offer options...
+                    </div>
+                )}
 
-                        <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-[#C8A96E] mb-2">
-                            <ShieldCheck className="w-3.5 h-3.5" /> LTJ Bargain Engine
+                {!loadingOptions && modalData && !activeOffer && (
+                    <form onSubmit={submitInitialOffer} className="mt-6 space-y-5">
+                        <div>
+                            <div className="text-xs uppercase tracking-wider text-[#B4ADA2] mb-3 font-medium">
+                                Select 1 of 3 Suggested Offer Prices (Up to 10% Off)
+                            </div>
+                            <div className="grid grid-cols-3 gap-3">
+                                {(modalData.options || []).map((opt) => {
+                                    const active = Number(selectedPrice) === Number(opt.price);
+                                    return (
+                                        <button
+                                            key={opt.price}
+                                            type="button"
+                                            onClick={() => setSelectedPrice(opt.price)}
+                                            className={`rounded-xl p-4 text-center transition duration-200 cursor-pointer active:scale-95 ${
+                                                active
+                                                    ? 'ltj-glass-prestige ring-2 ring-[#E7C888] scale-[1.03] text-[#F5EFE6]'
+                                                    : 'ltj-glass-well text-[#F5EFE6] hover:border-[#E7C888]/45 hover:-translate-y-0.5'
+                                            }`}
+                                        >
+                                            <div className="font-serif text-lg font-semibold text-[#F5EFE6]">
+                                                ${Number(opt.price).toFixed(2)}
+                                            </div>
+                                            <div className="font-mono text-[11px] text-emerald-300 mt-1">
+                                                {opt.discount_pct}% off
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
-                        <h3 className="font-serif text-2xl text-[#F6F2EB]">{bargainProduct.name}</h3>
-                        <p className="text-xs text-white/50 mt-1">
-                            List Price: ${Number(bargainProduct.base_price).toFixed(2)} USD
-                            {modalData && ` · Max 10% Discount Floor: $${Number(modalData.floor_price).toFixed(2)} USD`}
+
+                        <GlassButton
+                            type="submit"
+                            variant="primary"
+                            size="lg"
+                            disabled={submitting || selectedPrice === null}
+                            className="w-full"
+                        >
+                            {submitting ? 'Sending Offer...' : `Send $${Number(selectedPrice || 0).toFixed(2)} Offer`}
+                        </GlassButton>
+                    </form>
+                )}
+
+                {!loadingOptions && activeOffer?.status === 'pending' && (
+                    <div className="mt-6 rounded-xl border border-amber-400/30 bg-amber-950/40 p-5 space-y-2">
+                        <div className="font-mono text-xs uppercase tracking-wider text-amber-200">
+                            Pending Seller Review
+                        </div>
+                        <div className="text-2xl font-serif text-[#F5EFE6]">
+                            ${Number(activeOffer.offered_price).toFixed(2)} USD
+                        </div>
+                        <p className="text-xs text-[#B4ADA2]">
+                            Attempt #{activeOffer.attempts}. If declined, you can propose a new price from here or your account dashboard.
                         </p>
-
-                        {(modalError || errors?.offered_price) && (
-                            <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
-                                {modalError || errors.offered_price}
-                            </div>
-                        )}
-
-                        {loadingOptions && (
-                            <div className="py-10 text-center text-sm text-white/60">
-                                Generating your 3 bargain prices...
-                            </div>
-                        )}
-
-                        {/* Initial 3 Random Price Picker */}
-                        {!loadingOptions && modalData && !activeOffer && (
-                            <form onSubmit={submitInitialOffer} className="mt-6 space-y-5">
-                                <div>
-                                    <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-white/65 mb-3">
-                                        <Sparkles className="w-3.5 h-3.5 text-[#C8A96E]" />
-                                        Pick 1 of 3 Random Offer Prices (Max 10% Off)
-                                    </div>
-                                    <div className="grid grid-cols-3 gap-3">
-                                        {(modalData.options || []).map((opt) => {
-                                            const active = Number(selectedPrice) === Number(opt.price);
-                                            return (
-                                                <button
-                                                    key={opt.price}
-                                                    type="button"
-                                                    onClick={() => setSelectedPrice(opt.price)}
-                                                    className={`rounded-xl border p-4 text-center transition cursor-pointer ${
-                                                        active
-                                                            ? 'border-[#C8A96E] bg-[#C8A96E]/15 text-[#F6F2EB]'
-                                                            : 'border-white/15 bg-[#0A0A0B] text-white/80 hover:border-[#C8A96E]/50'
-                                                    }`}
-                                                >
-                                                    <div className="text-lg font-semibold text-[#C8A96E]">
-                                                        ${Number(opt.price).toFixed(2)}
-                                                    </div>
-                                                    <div className="text-[11px] text-emerald-300 mt-1">
-                                                        {opt.discount_pct}% off
-                                                    </div>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={submitting || selectedPrice === null}
-                                    className="w-full py-3 rounded-full bg-[#C8A96E] text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-[#D8BB84] transition disabled:opacity-60 cursor-pointer"
-                                >
-                                    {submitting ? 'Sending Offer...' : `Send $${Number(selectedPrice || 0).toFixed(2)} Offer to Seller`}
-                                </button>
-                            </form>
-                        )}
-
-                        {/* Pending Offer State */}
-                        {!loadingOptions && activeOffer?.status === 'pending' && (
-                            <div className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-5 space-y-2">
-                                <div className="text-xs uppercase tracking-wider text-amber-200">Pending Seller Review</div>
-                                <div className="text-2xl font-serif text-[#F6F2EB]">
-                                    ${Number(activeOffer.offered_price).toFixed(2)} USD
-                                </div>
-                                <p className="text-xs text-white/60">
-                                    Attempt #{activeOffer.attempts}. If the seller rejects, you can set a new price right here or from your Dashboard.
-                                </p>
-                            </div>
-                        )}
-
-                        {/* Accepted Offer State */}
-                        {!loadingOptions && activeOffer?.status === 'accepted' && (
-                            <div className="mt-6 space-y-4">
-                                <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-5 space-y-1.5">
-                                    <div className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-emerald-300">
-                                        <CheckCircle2 className="w-4 h-4" /> Offer Accepted by Seller
-                                    </div>
-                                    <div className="text-2xl font-serif text-[#F6F2EB]">
-                                        ${Number(activeOffer.effective_price).toFixed(2)} USD
-                                    </div>
-                                </div>
-                                <button
-                                    type="button"
-                                    disabled={submitting}
-                                    onClick={() => addBargainToBag(activeOffer.id)}
-                                    className="w-full py-3 rounded-full bg-emerald-400 text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-emerald-300 transition cursor-pointer"
-                                >
-                                    {submitting ? 'Adding...' : `Add to Bag at $${Number(activeOffer.effective_price).toFixed(2)}`}
-                                </button>
-                            </div>
-                        )}
-
-                        {/* Rejected or Countered Offer State -> Customer sets new price */}
-                        {!loadingOptions && activeOffer && ['rejected', 'countered'].includes(activeOffer.status) && (
-                            <div className="mt-6 space-y-5">
-                                <div className={`rounded-xl border p-4 space-y-1 ${
-                                    activeOffer.status === 'rejected'
-                                        ? 'border-rose-500/30 bg-rose-500/10'
-                                        : 'border-sky-500/30 bg-sky-500/10'
-                                }`}>
-                                    <div className="text-xs uppercase tracking-wider text-white/80">
-                                        {activeOffer.status === 'rejected'
-                                            ? `Previous Offer Rejected ($${Number(activeOffer.offered_price).toFixed(2)})`
-                                            : `Seller Counter-Offer: $${Number(activeOffer.counter_price).toFixed(2)} USD`}
-                                    </div>
-                                    {activeOffer.rejection_reason && (
-                                        <p className="text-xs text-rose-200">Seller note: {activeOffer.rejection_reason}</p>
-                                    )}
-                                </div>
-
-                                {activeOffer.status === 'countered' && activeOffer.counter_price && (
-                                    <button
-                                        type="button"
-                                        disabled={submitting}
-                                        onClick={() => acceptCounterOffer(activeOffer.id)}
-                                        className="w-full py-3 rounded-full bg-emerald-400 text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-emerald-300 transition cursor-pointer"
-                                    >
-                                        Accept Seller Counter (${Number(activeOffer.counter_price).toFixed(2)})
-                                    </button>
-                                )}
-
-                                <form onSubmit={submitReoffer} className="space-y-3 pt-2 border-t border-white/10">
-                                    <label className="block text-xs uppercase tracking-wider text-white/65">
-                                        Set a New Offer Price (${Number(minAllowed).toFixed(2)} – ${Number(maxAllowed).toFixed(2)} USD)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        min={minAllowed}
-                                        max={maxAllowed}
-                                        value={customPrice}
-                                        onChange={(e) => setCustomPrice(e.target.value)}
-                                        className="w-full rounded-xl bg-[#0A0A0B] border border-white/15 px-4 py-3 text-lg font-semibold text-[#C8A96E] focus:border-[#C8A96E] focus:outline-none"
-                                        required
-                                    />
-                                    <button
-                                        type="submit"
-                                        disabled={submitting}
-                                        className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#C8A96E] text-[#0A0A0B] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-[#D8BB84] transition disabled:opacity-60 cursor-pointer"
-                                    >
-                                        <RefreshCw className="w-3.5 h-3.5" />
-                                        {submitting ? 'Submitting...' : 'Submit New Price to Seller'}
-                                    </button>
-                                </form>
-                            </div>
-                        )}
                     </div>
-                </div>
-            )}
+                )}
+
+                {!loadingOptions && activeOffer?.status === 'accepted' && (
+                    <div className="mt-6 space-y-4">
+                        <div className="ltj-glass-emerald rounded-xl p-5 space-y-1.5">
+                            <div className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-emerald-300">
+                                <CheckCircle2 className="w-4 h-4" /> Offer Accepted
+                            </div>
+                            <div className="text-2xl font-serif text-[#F5EFE6]">
+                                ${Number(activeOffer.effective_price).toFixed(2)} USD
+                            </div>
+                        </div>
+                        <GlassButton
+                            type="button"
+                            variant="emerald"
+                            size="lg"
+                            disabled={submitting}
+                            onClick={() => addBargainToBag(activeOffer.id)}
+                            className="w-full"
+                        >
+                            {submitting
+                                ? 'Adding...'
+                                : `Add to Bag at $${Number(activeOffer.effective_price).toFixed(2)}`}
+                        </GlassButton>
+                    </div>
+                )}
+
+                {!loadingOptions && activeOffer && ['rejected', 'countered'].includes(activeOffer.status) && (
+                    <div className="mt-6 space-y-5">
+                        <div
+                            className={`rounded-xl border p-4 space-y-1 ${
+                                activeOffer.status === 'rejected'
+                                    ? 'border-rose-400/30 bg-rose-950/50'
+                                    : 'border-sky-400/30 bg-sky-950/40'
+                            }`}
+                        >
+                            <div className="font-mono text-xs uppercase tracking-wider text-[#F5EFE6]">
+                                {activeOffer.status === 'rejected'
+                                    ? `Previous Offer Declined ($${Number(activeOffer.offered_price).toFixed(2)})`
+                                    : `Seller Counter-Offer: $${Number(activeOffer.counter_price).toFixed(2)} USD`}
+                            </div>
+                            {activeOffer.rejection_reason && (
+                                <p className="text-xs text-rose-200">Seller note: {activeOffer.rejection_reason}</p>
+                            )}
+                        </div>
+
+                        {activeOffer.status === 'countered' && activeOffer.counter_price && (
+                            <GlassButton
+                                type="button"
+                                variant="emerald"
+                                size="lg"
+                                disabled={submitting}
+                                onClick={() => acceptCounterOffer(activeOffer.id)}
+                                className="w-full"
+                            >
+                                Accept Counter (${Number(activeOffer.counter_price).toFixed(2)})
+                            </GlassButton>
+                        )}
+
+                        <form onSubmit={submitReoffer} className="space-y-3 pt-2 border-t border-white/10">
+                            <label className="block font-mono text-xs uppercase tracking-wider text-[#B4ADA2]">
+                                Set a New Offer Price (${Number(minAllowed).toFixed(2)} – ${Number(maxAllowed).toFixed(2)} USD)
+                            </label>
+                            <input
+                                type="number"
+                                step="0.01"
+                                min={minAllowed}
+                                max={maxAllowed}
+                                value={customPrice}
+                                onChange={(e) => setCustomPrice(e.target.value)}
+                                className="w-full rounded-xl ltj-input-glass px-4 py-3 text-lg font-mono font-semibold text-[#F5EFE6]"
+                                required
+                            />
+                            <GlassButton
+                                type="submit"
+                                variant="primary"
+                                size="lg"
+                                disabled={submitting}
+                                className="w-full"
+                            >
+                                <RefreshCw className="w-3.5 h-3.5" />
+                                {submitting ? 'Submitting...' : 'Submit New Price'}
+                            </GlassButton>
+                        </form>
+                    </div>
+                )}
+            </GlassModal>
         </AppLayout>
     );
 }
