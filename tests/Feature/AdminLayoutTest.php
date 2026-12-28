@@ -19,7 +19,7 @@ class AdminLayoutTest extends TestCase
     public static function adminPages(): array
     {
         return collect([
-            'dashboard', 'products', 'categories', 'brands', 'sizes', 'bargains', 'exchanges', 'supply', 'intelligence',
+            'dashboard', 'products', 'categories', 'brands', 'sizes', 'colors', 'products/create', 'bargains', 'exchanges', 'supply', 'intelligence',
             'pipeline', 'royalties', 'experience-legacy', 'designs', 'humanity', 'roles', 'users', 'audit-logs',
         ])->mapWithKeys(fn (string $page): array => [$page => ['/admin/'.$page]])->all();
     }

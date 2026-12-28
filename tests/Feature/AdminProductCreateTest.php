@@ -1,0 +1,145 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Modules\Commerce\Models\Brand;
+use App\Modules\Commerce\Models\Category;
+use App\Modules\Commerce\Models\Color;
+use App\Modules\Commerce\Models\Product;
+use App\Modules\Commerce\Models\Size;
+use Database\Seeders\RbacSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class AdminProductCreateTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        $this->seed(RbacSeeder::class);
+        $admin = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+        $admin->syncRoles([Role::findByName('super_admin')]);
+
+        return $admin;
+    }
+
+    public function test_create_page_lists_dynamic_catalog_data(): void
+    {
+        Brand::create(['name' => 'Atelier', 'slug' => 'atelier', 'status' => 'active']);
+        Brand::create(['name' => 'HiddenBrand', 'slug' => 'hidden', 'status' => 'inactive']);
+        Size::create(['name' => 'XL', 'sort_order' => 1, 'status' => 'active']);
+        Color::create(['name' => 'Midnight', 'hex_code' => '#111111', 'status' => 'active']);
+
+        $this->actingAs($this->admin())->get('/admin/products/create')
+            ->assertOk()
+            ->assertSee('Atelier')->assertDontSee('HiddenBrand')
+            ->assertSee('XL')->assertSee('Midnight');
+    }
+
+    public function test_product_is_created_with_variants_media_discount_and_tags(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+        $category = Category::create(['name' => 'Shirts', 'slug' => 'shirts', 'status' => 'active']);
+        $brand = Brand::create(['name' => 'Atelier', 'slug' => 'atelier', 'status' => 'active']);
+        $m = Size::create(['name' => 'M', 'status' => 'active']);
+        $l = Size::create(['name' => 'L', 'status' => 'active']);
+        $black = Color::create(['name' => 'Black', 'hex_code' => '#000000', 'status' => 'active']);
+
+        $this->actingAs($admin)->post('/admin/products', [
+            'sku' => 'LTJ-T-1',
+            'name' => 'Linen Shirt',
+            'tier' => 'prestige',
+            'category_id' => $category->id,
+            'brand_id' => $brand->id,
+            'base_price' => 100,
+            'discount' => 20,
+            'discount_type' => 'percent',
+            'tags' => 'linen, summer, linen',
+            'stock_qty' => 999,
+            'thumbnail' => UploadedFile::fake()->image('t.jpg'),
+            'gallery' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.png')],
+            'variants' => [
+                ['size_id' => $m->id, 'color_id' => $black->id, 'sku' => '', 'price_adjustment' => 0, 'stock_qty' => 5],
+                ['size_id' => $l->id, 'color_id' => $black->id, 'sku' => 'LTJ-T-1-LB', 'price_adjustment' => 10, 'stock_qty' => 7],
+            ],
+            'shipping_type' => 'flat_rate',
+            'flat_shipping_cost' => 4.5,
+            'publish' => 'publish',
+        ])->assertRedirect('/admin/products')->assertSessionHasNoErrors();
+
+        $product = Product::with('variants')->where('sku', 'LTJ-T-1')->firstOrFail();
+
+        $this->assertSame('active', $product->status);
+        $this->assertSame(12, $product->stock_qty);
+        $this->assertSame(['linen', 'summer'], $product->tags);
+        $this->assertSame(80.0, $product->final_price);
+        $this->assertCount(2, $product->variants);
+        $this->assertSame('LTJ-T-1-M-BLACK', $product->variants->first()->sku);
+        $this->assertCount(2, $product->gallery);
+        Storage::disk('public')->assertExists($product->thumbnail_path);
+        $this->assertEquals(4.5, (float) $product->flat_shipping_cost);
+    }
+
+    public function test_unpublish_saves_draft_hidden_from_shop(): void
+    {
+        $this->actingAs($this->admin())->post('/admin/products', [
+            'sku' => 'LTJ-D-1', 'name' => 'Draft Tee', 'tier' => 'fast', 'base_price' => 10, 'stock_qty' => 3, 'publish' => 'unpublish',
+        ])->assertRedirect('/admin/products');
+
+        $this->assertSame('draft', Product::where('sku', 'LTJ-D-1')->value('status'));
+    }
+
+    public function test_invalid_discount_and_duplicate_variants_are_rejected(): void
+    {
+        $admin = $this->admin();
+        $m = Size::create(['name' => 'M', 'status' => 'active']);
+
+        $this->actingAs($admin)->post('/admin/products', [
+            'sku' => 'LTJ-X-1', 'name' => 'X', 'tier' => 'fast', 'base_price' => 10, 'discount' => 150, 'discount_type' => 'percent', 'stock_qty' => 1,
+        ])->assertSessionHasErrors('discount');
+
+        $this->actingAs($admin)->post('/admin/products', [
+            'sku' => 'LTJ-X-2', 'name' => 'X', 'tier' => 'fast', 'base_price' => 10,
+            'variants' => [
+                ['size_id' => $m->id, 'stock_qty' => 1],
+                ['size_id' => $m->id, 'stock_qty' => 2],
+            ],
+        ])->assertSessionHasErrors('variants.1.size_id');
+
+        $this->assertDatabaseMissing('products', ['sku' => 'LTJ-X-2']);
+    }
+
+    public function test_colors_page_and_permissions(): void
+    {
+        $this->actingAs($this->admin())->post('/admin/colors', ['name' => 'Red', 'hex_code' => '#ff0000', 'status' => 'active'])
+            ->assertRedirect('/admin/colors');
+        $this->assertDatabaseHas('colors', ['name' => 'Red']);
+        $this->get('/admin/colors')->assertOk()->assertSee('Red');
+    }
+
+    public function test_size_and_color_can_be_edited(): void
+    {
+        $admin = $this->admin();
+        $size = Size::create(['name' => 'M', 'status' => 'active']);
+        $other = Size::create(['name' => 'L', 'status' => 'active']);
+        $color = Color::create(['name' => 'Red', 'hex_code' => '#ff0000', 'status' => 'active']);
+
+        $this->actingAs($admin)->put("/admin/sizes/{$size->id}", ['name' => 'XL', 'sort_order' => 5, 'status' => 'inactive'])
+            ->assertRedirect('/admin/sizes');
+        $this->assertDatabaseHas('sizes', ['id' => $size->id, 'name' => 'XL', 'sort_order' => 5, 'status' => 'inactive']);
+
+        $this->put("/admin/sizes/{$size->id}", ['name' => 'L', 'status' => 'active'])->assertSessionHasErrors('name');
+        $this->put("/admin/sizes/{$other->id}", ['name' => 'L', 'status' => 'active'])->assertSessionDoesntHaveErrors();
+
+        $this->put("/admin/colors/{$color->id}", ['name' => 'Crimson', 'hex_code' => '#dc143c', 'status' => 'active'])
+            ->assertRedirect('/admin/colors');
+        $this->assertDatabaseHas('colors', ['id' => $color->id, 'name' => 'Crimson', 'hex_code' => '#dc143c']);
+        $this->put("/admin/colors/{$color->id}", ['name' => 'Crimson', 'hex_code' => 'red', 'status' => 'active'])->assertSessionHasErrors('hex_code');
+    }
+}

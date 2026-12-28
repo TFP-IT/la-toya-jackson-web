@@ -6,13 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Modules\Commerce\Models\Size;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SizeController extends Controller
 {
     public function index(): View
     {
-        $sizes = Size::orderBy('sort_order')->orderBy('name')->get();
+        $sizes = Size::withCount('variants')->orderBy('sort_order')->orderBy('name')->get();
 
         return view('admin.sizes.index', compact('sizes'));
     }
@@ -29,6 +30,20 @@ class SizeController extends Controller
         Size::create($data);
 
         return redirect()->route('admin.sizes.index')->with('success', 'Size created.');
+    }
+
+    public function update(Request $request, Size $size): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:50', Rule::unique('sizes', 'name')->ignore($size->id)],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'status' => ['required', 'in:active,inactive'],
+        ]);
+        $data['sort_order'] = $data['sort_order'] ?? 0;
+
+        $size->update($data);
+
+        return redirect()->route('admin.sizes.index')->with('success', 'Size updated.');
     }
 
     public function updateStatus(Request $request, Size $size): RedirectResponse

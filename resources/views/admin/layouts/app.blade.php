@@ -11,8 +11,9 @@
         if (localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark');
         }
-        if (window.innerWidth >= 1280 && localStorage.getItem('sidebarExpanded') !== 'false') {
+        if (window.innerWidth >= 1280) {
             document.documentElement.classList.add('sidebar-expanded', 'sidebar-pinned');
+            localStorage.setItem('sidebarExpanded', 'true');
         }
     </script>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
@@ -29,10 +30,10 @@
 
         @include('admin.layouts.partials.sidebar')
 
-        <div class="ml-0 min-w-0 flex-1 transition-all duration-300 ease-in-out xl:ml-[90px] [.sidebar-pinned_&]:xl:ml-[290px]">
+        <div class="ml-0 flex min-h-screen min-w-0 flex-1 flex-col transition-all duration-300 ease-in-out xl:ml-[90px] [.sidebar-pinned_&]:xl:ml-[290px]">
             @include('admin.layouts.partials.header')
 
-            <main class="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
+            <main class="mx-auto w-full max-w-(--breakpoint-2xl) flex-1 p-4 md:p-6">
                 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
                     <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">@yield('header', 'Command Center')</h2>
                     <nav>
@@ -51,7 +52,7 @@
                 @yield('content')
             </main>
 
-            <footer class="px-6 pb-6 text-sm text-gray-500 dark:text-gray-400">
+            <footer class="mt-auto border-t border-gray-200 px-6 py-4 text-center text-sm text-gray-500 dark:border-gray-800 dark:text-gray-400">
                 &copy; {{ date('Y') }} LTJ Command Center &mdash; Fashion Democracy
             </footer>
         </div>

@@ -33,7 +33,31 @@ class Product extends Model
         'customizable_zones_config',
         'stock_qty',
         'status',
+        'unit',
+        'min_qty',
+        'barcode',
+        'tags',
+        'thumbnail_path',
+        'gallery',
+        'video_url',
+        'discount',
+        'discount_type',
+        'discount_starts_at',
+        'discount_ends_at',
+        'low_stock_qty',
+        'stock_visibility',
+        'is_featured',
+        'is_refundable',
+        'cash_on_delivery',
+        'shipping_type',
+        'flat_shipping_cost',
+        'est_shipping_days',
+        'warranty_note',
+        'meta_title',
+        'meta_description',
     ];
+
+    protected $appends = ['final_price', 'thumbnail_url', 'gallery_urls'];
 
     protected function casts(): array
     {
@@ -47,7 +71,63 @@ class Product extends Model
             'brand_locked_config' => 'array',
             'customizable_zones_config' => 'array',
             'stock_qty' => 'integer',
+            'tags' => 'array',
+            'gallery' => 'array',
+            'discount' => 'decimal:2',
+            'discount_starts_at' => 'datetime',
+            'discount_ends_at' => 'datetime',
+            'is_featured' => 'boolean',
+            'is_refundable' => 'boolean',
+            'cash_on_delivery' => 'boolean',
+            'flat_shipping_cost' => 'decimal:2',
         ];
+    }
+
+    public function hasActiveDiscount(): bool
+    {
+        if ((float) $this->discount <= 0) {
+            return false;
+        }
+
+        return ($this->discount_starts_at === null || $this->discount_starts_at->isPast())
+            && ($this->discount_ends_at === null || $this->discount_ends_at->isFuture());
+    }
+
+    public function getFinalPriceAttribute(): float
+    {
+        $base = (float) $this->base_price;
+
+        if (! $this->hasActiveDiscount()) {
+            return $base;
+        }
+
+        $off = $this->discount_type === 'flat'
+            ? (float) $this->discount
+            : $base * min(100.0, (float) $this->discount) / 100;
+
+        return round(max(0.0, $base - $off), 2);
+    }
+
+    public function getThumbnailUrlAttribute(): ?string
+    {
+        if ($this->thumbnail_path) {
+            return asset('storage/'.$this->thumbnail_path);
+        }
+
+        return $this->image_url;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getGalleryUrlsAttribute(): array
+    {
+        return collect($this->gallery ?? [])->map(fn (string $path): string => asset('storage/'.$path))->all();
+    }
+
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
     }
 
     public function collection(): BelongsTo

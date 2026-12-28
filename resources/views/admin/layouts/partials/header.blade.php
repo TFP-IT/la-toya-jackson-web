@@ -2,11 +2,6 @@
     x-data="{ menuOpen: false }">
     <div class="flex grow flex-col items-center justify-between xl:flex-row xl:px-6">
         <div class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 xl:justify-normal xl:border-b-0 xl:px-0 xl:py-4 dark:border-gray-800">
-            <x-ui.button variant="outline" size="icon" class="hidden text-gray-500 xl:inline-flex lg:size-11 dark:text-gray-400"
-                aria-label="Toggle sidebar" @click.stop="$store.sidebar.toggleExpanded()">
-                <x-svg.menu-two class="size-auto!" />
-            </x-ui.button>
-
             <x-ui.button variant="outline" size="icon" class="text-gray-500 xl:hidden lg:size-11 dark:text-gray-400"
                 aria-label="Toggle sidebar" @click.stop="$store.sidebar.toggleMobileOpen()">
                 <x-svg.x x-show="$store.sidebar.isMobileOpen" x-cloak class="size-6" />
@@ -20,10 +15,6 @@
             <x-ui.button variant="ghost" size="icon" aria-label="Toggle application menu" class="text-gray-700 xl:hidden dark:text-gray-400" @click="menuOpen = !menuOpen">
                 <x-svg.horizontal-dots />
             </x-ui.button>
-
-            <span class="hidden items-center gap-2 rounded-full bg-success-50 px-3 py-1 text-xs font-medium text-success-600 xl:inline-flex dark:bg-success-500/15 dark:text-success-500">
-                <span class="size-2 animate-pulse rounded-full bg-success-500"></span> System Live
-            </span>
         </div>
 
         <div :class="menuOpen ? 'flex' : 'hidden'" class="w-full items-center justify-between gap-4 px-5 py-4 shadow-theme-md xl:flex xl:justify-end xl:px-0 xl:shadow-none">

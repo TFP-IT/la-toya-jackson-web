@@ -7,16 +7,20 @@
             ],
         ],
         [
+            'title' => 'Products',
+            'items' => [
+                ['name' => 'All Products', 'icon' => 'box', 'route' => 'admin.products.index', 'active' => 'admin.products.*', 'can' => 'products.view'],
+                ['name' => 'Categories', 'icon' => 'list', 'route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'can' => 'categories.view'],
+                ['name' => 'Brands', 'icon' => 'target', 'route' => 'admin.brands.index', 'active' => 'admin.brands.*', 'can' => 'brands.view'],
+                ['name' => 'Sizes', 'icon' => 'aspect-square', 'route' => 'admin.sizes.index', 'active' => 'admin.sizes.*', 'can' => 'sizes.view'],
+                ['name' => 'Colors', 'icon' => 'pencil', 'route' => 'admin.colors.index', 'active' => 'admin.colors.*', 'can' => 'colors.view'],
+            ],
+        ],
+        [
             'title' => 'Commerce',
             'items' => [
-                ['name' => 'Products', 'icon' => 'box', 'route' => 'admin.products.index', 'active' => 'admin.products.*', 'children' => [
-                    ['name' => 'All Products', 'route' => 'admin.products.index', 'active' => 'admin.products.*', 'can' => 'products.view'],
-                    ['name' => 'Categories', 'route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'can' => 'categories.view'],
-                    ['name' => 'Brands', 'route' => 'admin.brands.index', 'active' => 'admin.brands.*', 'can' => 'brands.view'],
-                    ['name' => 'Sizes', 'route' => 'admin.sizes.index', 'active' => 'admin.sizes.*', 'can' => 'sizes.view'],
-                ]],
                 ['name' => 'Bargain Queue', 'icon' => 'chat', 'route' => 'admin.bargains.index', 'active' => 'admin.bargains.*', 'can' => 'bargains.view'],
-                ['name' => 'Exchange Queue', 'icon' => 'list', 'route' => 'admin.exchanges.index', 'active' => 'admin.exchanges.*', 'can' => 'exchanges.view'],
+                ['name' => 'Exchange Queue', 'icon' => 'flag', 'route' => 'admin.exchanges.index', 'active' => 'admin.exchanges.*', 'can' => 'exchanges.view'],
             ],
         ],
         [
@@ -53,10 +57,12 @@
     @mouseenter="$store.sidebar.setHovered(true)"
     @mouseleave="$store.sidebar.setHovered(false)">
 
-    <div class="flex items-center justify-center gap-3 py-8 [.sidebar-expanded_&]:justify-start">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
-            <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-sm font-bold tracking-wide text-white">LTJ</span>
-            <span class="hidden [.sidebar-expanded_&]:inline text-lg font-semibold tracking-wide text-gray-800 dark:text-white/90">Command Center</span>
+    <div class="flex items-center justify-center py-6">
+        <a href="{{ route('admin.dashboard') }}" class="flex w-full items-center justify-center">
+            <img src="{{ asset('admin-assets/img/logo.png') }}"
+                 alt="La Toya Jackson"
+                 style="filter: brightness(0) invert(1) drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.35)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));"
+                 class="h-14 w-14 object-contain [.sidebar-expanded_&]:h-32 [.sidebar-expanded_&]:w-auto transition-all duration-300">
         </a>
     </div>
 
@@ -137,16 +143,5 @@
                 @endforeach
             </div>
         </nav>
-
-        <div class="mt-auto mb-4 hidden [.sidebar-expanded_&]:block">
-            <div class="rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/3">
-                <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">Storefront</h3>
-                <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">See how customers experience LTJ.</p>
-                <a href="/" target="_blank" rel="noopener"
-                    class="flex items-center justify-center rounded-lg bg-brand-500 p-3 text-sm font-medium text-white transition hover:bg-brand-600">
-                    Open Storefront
-                </a>
-            </div>
-        </div>
     </div>
 </aside>

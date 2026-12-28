@@ -45,7 +45,7 @@ class CartController extends Controller
         if ($existing) {
             $existing->update([
                 'quantity' => min(20, $existing->quantity + $qty),
-                'unit_price' => $product->base_price,
+                'unit_price' => $product->final_price,
             ]);
         } else {
             CartItem::create([
@@ -53,7 +53,7 @@ class CartController extends Controller
                 'session_id' => $request->user() ? null : $request->session()->getId(),
                 'product_id' => $product->id,
                 'quantity' => $qty,
-                'unit_price' => $product->base_price,
+                'unit_price' => $product->final_price,
                 'customization_snapshot' => $data['customization_snapshot'] ?? null,
             ]);
         }
