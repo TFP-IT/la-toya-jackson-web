@@ -29,12 +29,12 @@ export default function Creators({ designs = [] }) {
             <div className="max-w-7xl mx-auto px-6 py-16">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
                     <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#72532B]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
                             Community Curation
                         </span>
-                        <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#161618]">Creator Gallery</h1>
-                        <p className="mt-2 text-sm text-[#5E5B55] max-w-2xl leading-relaxed">
-                            Vote on upcoming 45-day community designs. Selected concepts earn <strong className="text-[#161618]">2,500 LTJ Points</strong>; production runs earn <strong className="text-[#161618]">10,000 LTJ Points</strong> plus royalty eligibility.
+                        <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">Creator Gallery</h1>
+                        <p className="mt-2 text-sm text-[#B4ADA2] max-w-2xl leading-relaxed">
+                            Vote on upcoming 45-day community designs. Selected concepts earn <strong className="text-[#F5EFE6]">2,500 LTJ Points</strong>; production runs earn <strong className="text-[#F5EFE6]">10,000 LTJ Points</strong> plus royalty eligibility.
                         </p>
                     </div>
                     <GlassButton href="/studio" variant="primary">
@@ -48,15 +48,15 @@ export default function Creators({ designs = [] }) {
                             <GlassCard tilt interactive className="p-6 h-full flex flex-col justify-between">
                                 <div>
                                     <div className="flex items-center justify-between text-xs mb-3">
-                                        <span className="font-mono text-[#72532B]">{design.design_code}</span>
-                                        <span className="uppercase tracking-wider text-[10px] px-2.5 py-0.5 rounded-full ltj-glass-well text-[#5E5B55]">
+                                        <span className="font-mono text-[#E7C888]">{design.design_code}</span>
+                                        <span className="uppercase tracking-wider text-[10px] px-2.5 py-0.5 rounded-full ltj-glass-well text-[#B4ADA2]">
                                             {design.status.replaceAll('_', ' ')}
                                         </span>
                                     </div>
-                                    <h2 className="font-serif text-xl text-[#161618]">
+                                    <h2 className="font-serif text-xl text-[#F5EFE6]">
                                         {design.title || design.base_product?.name}
                                     </h2>
-                                    <p className="text-xs text-[#5E5B55] mt-1">
+                                    <p className="text-xs text-[#B4ADA2] mt-1">
                                         by {design.user?.name} ({design.user?.membership_tier}) · {design.base_product?.sku}
                                     </p>
 
@@ -65,7 +65,7 @@ export default function Creators({ designs = [] }) {
                                             {Object.entries(design.customization_payload).map(([k, v]) => (
                                                 <span
                                                     key={k}
-                                                    className="font-mono text-[10px] px-2.5 py-1 rounded-lg ltj-glass-well text-[#161618]"
+                                                    className="font-mono text-[10px] px-2.5 py-1 rounded-lg ltj-glass-well text-[#F5EFE6]"
                                                 >
                                                     {k.replaceAll('_', ' ')}: {String(v)}
                                                 </span>
@@ -74,9 +74,9 @@ export default function Creators({ designs = [] }) {
                                     )}
                                 </div>
 
-                                <div className="mt-6 pt-4 border-t border-[#161618]/10 flex items-center justify-between">
-                                    <span className="font-mono text-sm font-semibold text-[#161618] flex items-center gap-1.5">
-                                        <Award className="w-4 h-4 text-[#8C6A3D]" />{' '}
+                                <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+                                    <span className="font-mono text-sm font-semibold text-[#F5EFE6] flex items-center gap-1.5">
+                                        <Award className="w-4 h-4 text-[#E7C888]" />{' '}
                                         <AnimatedCounter value={design.votes_count} /> votes
                                     </span>
                                     <GlassButton

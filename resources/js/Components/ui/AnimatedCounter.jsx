@@ -5,7 +5,7 @@ export default function AnimatedCounter({
     decimals = 0,
     prefix = '',
     suffix = '',
-    durationMs = 680,
+    durationMs = 640,
 }) {
     const target = Number(value) || 0;
     const [displayValue, setDisplayValue] = useState(target);

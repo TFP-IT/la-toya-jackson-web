@@ -7,7 +7,7 @@ const VARIANTS = {
     ivory: 'ltj-btn-ivory ltj-btn-sheen',
     glass: 'ltj-btn-glass',
     emerald: 'ltj-btn-emerald ltj-btn-sheen',
-    danger: 'border border-rose-800/25 bg-rose-950/[0.06] text-[#881337] hover:bg-rose-950/10',
+    danger: 'border border-rose-400/30 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25',
 };
 
 const SIZES = {

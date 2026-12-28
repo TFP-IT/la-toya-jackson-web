@@ -1,6 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Globe, HeartHandshake, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Globe, HeartHandshake, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import AmbientBackdrop from '@/Components/ui/AmbientBackdrop';
 
 export default function AppLayout({ children }) {
@@ -12,6 +12,8 @@ export default function AppLayout({ children }) {
     const [bagPop, setBagPop] = useState(false);
 
     const progressRef = useRef(null);
+    const sliderRef = useRef(null);
+    const linkRefs = useRef({});
     const prevCartRef = useRef(cartCount);
 
     const navLinks = [
@@ -27,6 +29,44 @@ export default function AppLayout({ children }) {
     const availableCurrencies = currency?.available || ['USD', 'EUR', 'GBP'];
     const currentCurrency = currency?.code || 'USD';
     const cleanPath = (url || '').split('?')[0];
+
+    const isActiveLink = useCallback(
+        (href) => cleanPath === href || cleanPath.startsWith(`${href}/`),
+        [cleanPath]
+    );
+
+    const positionSlider = useCallback((targetHref) => {
+        const slider = sliderRef.current;
+        if (!slider) {
+            return;
+        }
+        const linkEl = targetHref ? linkRefs.current[targetHref] : null;
+        if (!linkEl) {
+            slider.style.opacity = '0';
+            return;
+        }
+        slider.style.width = `${linkEl.offsetWidth}px`;
+        slider.style.transform = `translateX(${linkEl.offsetLeft}px)`;
+        slider.style.opacity = '1';
+    }, []);
+
+    const syncSliderToActive = useCallback(() => {
+        const activeItem = navLinks.find((item) => isActiveLink(item.href));
+        positionSlider(activeItem ? activeItem.href : null);
+    }, [isActiveLink, positionSlider]);
+
+    useEffect(() => {
+        syncSliderToActive();
+    }, [syncSliderToActive]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') {
+            return undefined;
+        }
+        const onResize = () => syncSliderToActive();
+        window.addEventListener('resize', onResize, { passive: true });
+        return () => window.removeEventListener('resize', onResize);
+    }, [syncSliderToActive]);
 
     useEffect(() => {
         if (cartCount > prevCartRef.current) {
@@ -74,40 +114,49 @@ export default function AppLayout({ children }) {
         router.post('/currency', { currency: nextCode }, { preserveScroll: true });
     };
 
-    const isActiveLink = (href) => {
-        return cleanPath === href || cleanPath.startsWith(`${href}/`);
-    };
-
     return (
-        <div className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#161618] selection:bg-[#8C6A3D]/20 selection:text-[#161618] relative">
+        <div className="min-h-screen flex flex-col bg-[#070709] text-[#F5EFE6] selection:bg-[#D6B472]/30 selection:text-[#F5EFE6] relative">
             <AmbientBackdrop />
 
             {/* Top Hairline Scroll Progress Bar */}
             <div className="fixed top-0 left-0 right-0 z-[60] h-[2px] pointer-events-none" aria-hidden="true">
                 <div
                     ref={progressRef}
-                    className="h-full w-full origin-left bg-[#8C6A3D]"
+                    className="h-full w-full origin-left bg-gradient-to-r from-[#A87E37] via-[#F4DCA7] to-[#E7C888]"
                     style={{ transform: 'scaleX(0)' }}
                 />
             </div>
 
-            {/* Subtle Top Announcement Bar */}
-            <div className="relative z-40 bg-[#161618] text-[10px] uppercase tracking-[0.26em] text-[#F6F4EF]/85 text-center py-2 px-4">
-                Season 01 · Every 45 Days &nbsp;·&nbsp; Buy One, Give One Worldwide
+            {/* Slim Editorial Telemetry Strip */}
+            <div className="relative z-40 bg-[#050507]/95 border-b border-[#E7C888]/15 text-[#F5EFE6]/85">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-7 flex items-center justify-center sm:justify-between text-[9px] font-mono uppercase tracking-[0.24em]">
+                    <span className="hidden sm:inline text-[#B4ADA2]">New York · Milan</span>
+                    <span className="inline-flex items-center gap-2 text-[#F5EFE6]">
+                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 ltj-pulse-ring" />
+                        Season 01 · Every 45 Days
+                    </span>
+                    <Link
+                        href="/humanity-wall"
+                        className="hidden md:inline-flex items-center gap-1 text-[#E7C888] hover:text-white transition-colors"
+                    >
+                        Buy One, Give One <ArrowUpRight className="w-2.5 h-2.5" />
+                    </Link>
+                </div>
             </div>
 
-            {/* Floating Porcelain Frosted-Glass Navigation */}
+            {/* Architectural Edge-to-Edge Frosted Smoked-Glass Header */}
             <header
-                className={`sticky z-50 px-3 sm:px-6 transition-all duration-300 ${
-                    scrolled ? 'top-1.5 sm:top-2 mt-1.5 sm:mt-2' : 'top-2 sm:top-3 mt-2 sm:mt-3'
+                className={`sticky top-0 z-50 w-full transition-colors duration-300 ${
+                    scrolled ? 'ltj-nav-ribbon ltj-nav-ribbon-scrolled' : 'ltj-nav-ribbon'
                 }`}
             >
                 <div
-                    className={`max-w-[1440px] mx-auto ltj-glass-elevated rounded-2xl px-4 lg:px-5 xl:px-6 flex items-center justify-between gap-2 xl:gap-4 transition-all duration-300 ${
-                        scrolled ? 'h-14 sm:h-16 shadow-lg' : 'h-16 sm:h-[72px]'
+                    className={`max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 xl:gap-6 transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        scrolled ? 'h-14' : 'h-16 sm:h-[68px]'
                     }`}
                 >
-                    <div className="flex items-center gap-3 min-w-0">
+                    {/* Left Brand Lockup */}
+                    <div className="flex items-center gap-2.5 min-w-0">
                         <button
                             type="button"
                             onClick={() => setMobileOpen(!mobileOpen)}
@@ -117,27 +166,51 @@ export default function AppLayout({ children }) {
                             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
                         </button>
 
-                        <Link href="/" className="flex flex-col group flex-shrink-0">
-                            <span className="font-serif text-lg lg:text-base xl:text-xl tracking-[0.18em] lg:tracking-[0.14em] xl:tracking-[0.22em] text-[#161618] group-hover:text-[#72532B] transition whitespace-nowrap">
-                                LA TOYA <span className="text-[#8C6A3D]">FAST</span>
+                        <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
+                            <span
+                                className="ltj-monogram-crest hidden sm:flex items-center justify-center font-serif text-sm font-semibold"
+                                aria-hidden="true"
+                            >
+                                L
                             </span>
-                            <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.26em] xl:tracking-[0.3em] text-[#5E5B55] -mt-0.5">
-                                New York · Milan
+                            <span className="flex flex-col">
+                                <span className="font-serif text-base sm:text-lg xl:text-xl tracking-[0.18em] xl:tracking-[0.22em] text-[#F5EFE6] group-hover:text-[#F4DCA7] transition-colors whitespace-nowrap">
+                                    LA TOYA <span className="text-[#E7C888]">FAST</span>
+                                </span>
+                                <span className="text-[8px] uppercase tracking-[0.28em] text-[#B4ADA2] -mt-0.5 hidden sm:block">
+                                    Atelier · Couture Archive
+                                </span>
                             </span>
                         </Link>
                     </div>
 
-                    <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-full ltj-glass-well px-1.5 py-1">
+                    {/* Center Open Navigation Track with Gliding Gold Indicator */}
+                    <nav
+                        className="hidden lg:flex relative items-center gap-0.5 xl:gap-1 py-1"
+                        onMouseLeave={syncSliderToActive}
+                        aria-label="Main Navigation"
+                    >
+                        <span
+                            ref={sliderRef}
+                            className="ltj-nav-slider"
+                            style={{ width: 0, opacity: 0, transform: 'translateX(0px)' }}
+                            aria-hidden="true"
+                        />
                         {navLinks.map((item) => {
                             const active = isActiveLink(item.href);
                             return (
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-[10px] font-medium uppercase tracking-[0.11em] xl:tracking-[0.16em] transition duration-200 whitespace-nowrap ${
+                                    ref={(node) => {
+                                        linkRefs.current[item.href] = node;
+                                    }}
+                                    onMouseEnter={() => positionSlider(item.href)}
+                                    onFocus={() => positionSlider(item.href)}
+                                    className={`relative z-10 px-3 xl:px-3.5 py-1.5 rounded-full text-[10px] font-medium uppercase tracking-[0.13em] xl:tracking-[0.17em] whitespace-nowrap transition-colors duration-200 ${
                                         active
-                                            ? 'bg-[#161618] text-[#F6F4EF] shadow-sm'
-                                            : 'text-[#5E5B55] hover:text-[#161618] hover:bg-white/60'
+                                            ? 'text-[#F5EFE6] font-semibold'
+                                            : 'text-[#B4ADA2] hover:text-[#F5EFE6]'
                                     }`}
                                 >
                                     {item.label}
@@ -146,32 +219,54 @@ export default function AppLayout({ children }) {
                         })}
                     </nav>
 
-                    <div className="flex items-center justify-end gap-2 xl:gap-3 flex-shrink-0">
-                        <div className="hidden sm:flex items-center gap-1 rounded-full ltj-glass-well px-2.5 py-1 text-[10px] text-[#5E5B55]">
-                            <Globe className="w-3 h-3 text-[#8C6A3D]" />
-                            <select
-                                aria-label="Currency"
-                                value={currentCurrency}
-                                onChange={(e) => switchCurrency(e.target.value)}
-                                className="bg-transparent text-[10px] font-mono uppercase tracking-wider text-[#161618] focus:outline-none cursor-pointer"
+                    {/* Right Unified Glass Utility Capsule & Account Action */}
+                    <div className="flex items-center justify-end gap-2.5 flex-shrink-0">
+                        <div className="ltj-utility-capsule hidden sm:inline-flex items-center rounded-full pl-3 pr-1.5 py-1 gap-2">
+                            <div className="flex items-center gap-1.5 text-[10px] text-[#B4ADA2]">
+                                <Globe className="w-3 h-3 text-[#E7C888]" />
+                                <select
+                                    aria-label="Currency"
+                                    value={currentCurrency}
+                                    onChange={(e) => switchCurrency(e.target.value)}
+                                    className="bg-transparent text-[10px] font-mono uppercase tracking-wider text-[#F5EFE6] focus:outline-none cursor-pointer"
+                                >
+                                    {availableCurrencies.map((code) => (
+                                        <option key={code} value={code}>
+                                            {code}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <span className="w-px h-4 bg-white/15" aria-hidden="true" />
+
+                            <Link
+                                href="/cart"
+                                className="relative inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[#F5EFE6] hover:bg-white/10 transition-colors"
+                                title="Shopping Bag"
                             >
-                                {availableCurrencies.map((code) => (
-                                    <option key={code} value={code}>
-                                        {code}
-                                    </option>
-                                ))}
-                            </select>
+                                <ShoppingBag className="w-3.5 h-3.5" />
+                                {cartCount > 0 && (
+                                    <span
+                                        className={`min-w-4 h-4 px-1 rounded-full bg-[#E7C888] text-[#111114] text-[9px] font-mono font-bold flex items-center justify-center ${
+                                            bagPop ? 'ltj-badge-pop' : ''
+                                        }`}
+                                    >
+                                        {cartCount}
+                                    </span>
+                                )}
+                            </Link>
                         </div>
 
                         <Link
                             href="/cart"
-                            className="relative p-2 rounded-full ltj-btn-glass"
+                            className="sm:hidden relative p-2 rounded-full ltj-btn-glass"
                             title="Shopping Bag"
                         >
                             <ShoppingBag className="w-4 h-4" />
                             {cartCount > 0 && (
                                 <span
-                                    className={`absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#161618] text-[#F6F4EF] text-[9px] font-mono font-bold flex items-center justify-center ${
+                                    className={`absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#E7C888] text-[#111114] text-[9px] font-mono font-bold flex items-center justify-center ${
                                         bagPop ? 'ltj-badge-pop' : ''
                                     }`}
                                 >
@@ -184,7 +279,7 @@ export default function AppLayout({ children }) {
                             <div className="flex items-center gap-2">
                                 <Link
                                     href="/dashboard"
-                                    className="hidden sm:inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-1.5 rounded-full ltj-glass-prestige text-[10px] font-mono uppercase tracking-[0.12em] text-[#72532B] hover:border-[#8C6A3D]/55 active:scale-95 transition"
+                                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ltj-glass-prestige text-[10px] font-mono uppercase tracking-[0.12em] text-[#E7C888] hover:border-[#E7C888]/65 active:scale-95 transition"
                                 >
                                     <User className="w-3 h-3" /> {Number(user.points_balance || 0).toLocaleString()} pts
                                 </Link>
@@ -192,7 +287,7 @@ export default function AppLayout({ children }) {
                                     href="/logout"
                                     method="post"
                                     as="button"
-                                    className="p-2 rounded-full ltj-btn-glass text-[#5E5B55] hover:text-[#161618] cursor-pointer"
+                                    className="p-2 rounded-full ltj-btn-glass text-[#B4ADA2] hover:text-white cursor-pointer"
                                     title="Sign out"
                                 >
                                     <LogOut className="w-4 h-4" />
@@ -201,16 +296,17 @@ export default function AppLayout({ children }) {
                         ) : (
                             <Link
                                 href="/login"
-                                className="px-4 py-1.5 rounded-full ltj-btn-primary ltj-btn-sheen text-[10px] font-medium uppercase tracking-[0.18em]"
+                                className="group/btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full ltj-btn-primary ltj-btn-sheen text-[10px] font-semibold uppercase tracking-[0.18em]"
                             >
                                 Sign In
+                                <ArrowUpRight className="w-3 h-3 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                             </Link>
                         )}
                     </div>
                 </div>
 
                 {mobileOpen && (
-                    <div className="lg:hidden mt-2 max-w-[1440px] mx-auto ltj-glass-elevated rounded-2xl p-5 space-y-2.5 ltj-modal-enter">
+                    <div className="lg:hidden border-t border-[#E7C888]/20 bg-[#0D0D12]/95 px-4 py-5 space-y-3 ltj-modal-enter shadow-2xl">
                         <div className="grid grid-cols-2 gap-2">
                             {navLinks.map((item) => {
                                 const active = isActiveLink(item.href);
@@ -221,8 +317,8 @@ export default function AppLayout({ children }) {
                                         onClick={() => setMobileOpen(false)}
                                         className={`px-3.5 py-2.5 rounded-xl text-xs uppercase tracking-[0.16em] transition ${
                                             active
-                                                ? 'bg-[#161618] text-[#F6F4EF]'
-                                                : 'ltj-glass-well text-[#161618]'
+                                                ? 'bg-[#E7C888] text-[#111114] font-semibold'
+                                                : 'ltj-glass-well text-[#F5EFE6]'
                                         }`}
                                     >
                                         {item.label}
@@ -233,16 +329,16 @@ export default function AppLayout({ children }) {
                                 <Link
                                     href="/dashboard"
                                     onClick={() => setMobileOpen(false)}
-                                    className="px-3.5 py-2.5 rounded-xl text-xs uppercase tracking-[0.16em] ltj-glass-prestige text-[#72532B]"
+                                    className="px-3.5 py-2.5 rounded-xl text-xs uppercase tracking-[0.16em] ltj-glass-prestige text-[#E7C888]"
                                 >
                                     Account
                                 </Link>
                             )}
                         </div>
 
-                        <div className="pt-3 border-t border-[#161618]/10 flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2 text-xs text-[#5E5B55]">
-                                <Globe className="w-3.5 h-3.5 text-[#8C6A3D]" />
+                        <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2 text-xs text-[#B4ADA2]">
+                                <Globe className="w-3.5 h-3.5 text-[#E7C888]" />
                                 <select
                                     aria-label="Mobile Currency"
                                     value={currentCurrency}
@@ -258,7 +354,7 @@ export default function AppLayout({ children }) {
                             </div>
                             <a
                                 href="/admin/dashboard"
-                                className="text-[11px] uppercase tracking-[0.16em] text-[#72532B] font-medium"
+                                className="text-[11px] uppercase tracking-[0.16em] text-[#E7C888] hover:text-white font-medium transition-colors"
                             >
                                 Admin Portal ↗
                             </a>
@@ -270,14 +366,14 @@ export default function AppLayout({ children }) {
             <main className="relative z-10 flex-1">
                 {flash?.success && (
                     <div className="max-w-7xl mx-auto px-6 pt-5 ltj-toast-slide">
-                        <div className="ltj-glass-emerald rounded-xl px-4 py-3 text-xs tracking-wide text-[#1E4D3B] font-medium">
+                        <div className="ltj-glass-emerald rounded-xl px-4 py-3 text-xs tracking-wide text-emerald-200 font-medium">
                             {flash.success}
                         </div>
                     </div>
                 )}
                 {flash?.error && (
                     <div className="max-w-7xl mx-auto px-6 pt-5 ltj-toast-slide">
-                        <div className="rounded-xl border border-rose-800/25 bg-rose-50/90 backdrop-blur-md px-4 py-3 text-xs tracking-wide text-[#881337] font-medium">
+                        <div className="rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-3 text-xs tracking-wide text-rose-200 font-medium">
                             {flash.error}
                         </div>
                     </div>
@@ -287,37 +383,37 @@ export default function AppLayout({ children }) {
                 </div>
             </main>
 
-            <footer className="relative z-10 mt-16 border-t border-[#161618]/10 bg-[#EFECE5]/80 backdrop-blur-md">
+            <footer className="relative z-10 mt-16 border-t border-[#E7C888]/15 bg-[#060608]/95">
                 <div className="max-w-[1440px] mx-auto px-6 py-16 grid md:grid-cols-4 gap-10">
                     <div className="md:col-span-2 space-y-4">
-                        <div className="font-serif text-lg tracking-[0.22em] text-[#161618]">
-                            LA TOYA <span className="text-[#8C6A3D]">FAST</span>
+                        <div className="font-serif text-lg tracking-[0.22em] text-[#F5EFE6]">
+                            LA TOYA <span className="text-[#E7C888]">FAST</span>
                         </div>
-                        <p className="text-xs text-[#5E5B55] leading-relaxed max-w-md">
+                        <p className="text-xs text-[#B4ADA2] leading-relaxed max-w-md">
                             Contemporary ready-to-wear, collaborative atelier customization, NFC-authenticated couture archives, circular resale, and order-matched humanitarian giving.
                         </p>
                     </div>
-                    <div className="space-y-2.5 text-[11px] uppercase tracking-[0.16em] text-[#5E5B55]">
-                        <div className="text-[#161618] mb-3 font-semibold">Collections</div>
-                        <Link href="/shop" className="block hover:text-[#161618] transition">Catalog</Link>
-                        <Link href="/studio" className="block hover:text-[#161618] transition">Atelier Studio</Link>
-                        <Link href="/creators" className="block hover:text-[#161618] transition">Creator Gallery</Link>
-                        <Link href="/exchange" className="block hover:text-[#161618] transition">LTJ Exchange</Link>
+                    <div className="space-y-2.5 text-[11px] uppercase tracking-[0.16em] text-[#B4ADA2]">
+                        <div className="text-[#E7C888] mb-3 font-semibold">Collections</div>
+                        <Link href="/shop" className="block hover:text-[#F5EFE6] transition">Catalog</Link>
+                        <Link href="/studio" className="block hover:text-[#F5EFE6] transition">Atelier Studio</Link>
+                        <Link href="/creators" className="block hover:text-[#F5EFE6] transition">Creator Gallery</Link>
+                        <Link href="/exchange" className="block hover:text-[#F5EFE6] transition">LTJ Exchange</Link>
                     </div>
-                    <div className="space-y-2.5 text-[11px] uppercase tracking-[0.16em] text-[#5E5B55]">
-                        <div className="text-[#161618] mb-3 font-semibold">House & Impact</div>
-                        <Link href="/humanity-wall" className="flex items-center gap-1.5 hover:text-[#1E4D3B] transition">
+                    <div className="space-y-2.5 text-[11px] uppercase tracking-[0.16em] text-[#B4ADA2]">
+                        <div className="text-[#E7C888] mb-3 font-semibold">House & Impact</div>
+                        <Link href="/humanity-wall" className="flex items-center gap-1.5 hover:text-emerald-300 transition">
                             <HeartHandshake className="w-3.5 h-3.5" /> Humanity Ledger
                         </Link>
-                        <Link href="/auctions" className="block hover:text-[#161618] transition">Archive Auctions</Link>
-                        <Link href="/community" className="block hover:text-[#161618] transition">Community Polls</Link>
-                        <Link href="/profile" className="block hover:text-[#161618] transition">Sizing Profile</Link>
-                        <a href="/admin/dashboard" className="block text-[#72532B] hover:text-[#161618] transition pt-1">
+                        <Link href="/auctions" className="block hover:text-[#F5EFE6] transition">Archive Auctions</Link>
+                        <Link href="/community" className="block hover:text-[#F5EFE6] transition">Community Polls</Link>
+                        <Link href="/profile" className="block hover:text-[#F5EFE6] transition">Sizing Profile</Link>
+                        <a href="/admin/dashboard" className="block text-[#E7C888] hover:text-white transition pt-1">
                             Admin Portal ↗
                         </a>
                     </div>
                 </div>
-                <div className="border-t border-[#161618]/10 py-5 px-6 text-center text-[10px] font-mono uppercase tracking-[0.22em] text-[#5E5B55]">
+                <div className="border-t border-white/10 py-5 px-6 text-center text-[10px] font-mono uppercase tracking-[0.22em] text-[#B4ADA2]/75">
                     © {new Date().getFullYear()} La Toya Jackson (FAST)
                 </div>
             </footer>

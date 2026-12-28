@@ -28,11 +28,11 @@ export default function Auctions({ auctions = [] }) {
 
             <div className="max-w-7xl mx-auto px-6 py-16">
                 <div className="mb-12">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#72532B]">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
                         Private Archive
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#161618]">Archive Auctions</h1>
-                    <p className="mt-2 text-sm text-[#5E5B55] max-w-xl">
+                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">Archive Auctions</h1>
+                    <p className="mt-2 text-sm text-[#B4ADA2] max-w-xl">
                         Place bids on numbered couture pieces and one-of-one archival runway garments.
                     </p>
                 </div>
@@ -50,11 +50,11 @@ export default function Auctions({ auctions = [] }) {
                                 >
                                     <div className="space-y-5">
                                         <div className="flex items-center justify-between">
-                                            <span className="font-mono text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-[#161618] text-[#F6F4EF]">
+                                            <span className="font-mono text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-[#E7C888] text-[#111114] font-semibold">
                                                 {auction.status}
                                             </span>
-                                            <span className="font-mono text-xs text-[#5E5B55] flex items-center gap-1.5">
-                                                <Clock className="w-3.5 h-3.5 text-[#8C6A3D]" />
+                                            <span className="font-mono text-xs text-[#B4ADA2] flex items-center gap-1.5">
+                                                <Clock className="w-3.5 h-3.5 text-[#E7C888]" />
                                                 Ends {auction.ends_at ? new Date(auction.ends_at).toLocaleDateString() : 'TBD'}
                                             </span>
                                         </div>
@@ -68,28 +68,28 @@ export default function Auctions({ auctions = [] }) {
                                         )}
 
                                         <div>
-                                            <h2 className="font-serif text-2xl md:text-3xl text-[#161618]">
+                                            <h2 className="font-serif text-2xl md:text-3xl text-[#F5EFE6]">
                                                 {auction.title}
                                             </h2>
-                                            <p className="font-mono text-xs text-[#5E5B55] mt-1">
+                                            <p className="font-mono text-xs text-[#B4ADA2] mt-1">
                                                 {auction.product?.sku} · {auction.product?.name}
                                             </p>
                                         </div>
 
                                         <div className="p-4 rounded-xl ltj-glass-well flex items-center justify-between">
                                             <div>
-                                                <div className="font-mono text-[10px] uppercase tracking-wider text-[#5E5B55]">
+                                                <div className="font-mono text-[10px] uppercase tracking-wider text-[#B4ADA2]">
                                                     Current Bid
                                                 </div>
-                                                <div className="font-serif text-3xl text-[#161618]">
+                                                <div className="font-serif text-3xl text-[#E7C888]">
                                                     <AnimatedCounter value={current} prefix="$" />
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <div className="font-mono text-[10px] uppercase tracking-wider text-[#5E5B55]">
+                                                <div className="font-mono text-[10px] uppercase tracking-wider text-[#B4ADA2]">
                                                     Starting
                                                 </div>
-                                                <div className="font-mono text-sm text-[#161618]">
+                                                <div className="font-mono text-sm text-[#F5EFE6]">
                                                     ${Number(auction.starting_bid).toLocaleString()}
                                                 </div>
                                             </div>

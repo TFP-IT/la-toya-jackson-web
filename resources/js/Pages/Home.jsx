@@ -1,5 +1,4 @@
 import { Head, Link } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import AnimatedCounter from '@/Components/ui/AnimatedCounter';
 import GlassButton from '@/Components/ui/GlassButton';
@@ -9,29 +8,7 @@ import MotionReveal from '@/Components/ui/MotionReveal';
 import ProductVisualStage from '@/Components/ui/ProductVisualStage';
 import { ArrowUpRight, HeartHandshake, Palette, ShieldCheck } from 'lucide-react';
 
-function useCountdown(targetDate) {
-    const target = useMemo(
-        () => (targetDate ? new Date(targetDate).getTime() : Date.now() + 18 * 86400000),
-        [targetDate]
-    );
-    const [now, setNow] = useState(Date.now());
-
-    useEffect(() => {
-        const id = setInterval(() => setNow(Date.now()), 1000);
-        return () => clearInterval(id);
-    }, []);
-
-    const diff = Math.max(0, target - now);
-    return {
-        days: Math.floor(diff / 86400000),
-        hours: Math.floor((diff % 86400000) / 3600000),
-        minutes: Math.floor((diff % 3600000) / 60000),
-        seconds: Math.floor((diff % 60000) / 1000),
-    };
-}
-
 export default function Home({ every45Drop, featuredFast = [], featuredPrestige = [], metrics = {} }) {
-    const countdown = useCountdown(every45Drop?.launch_date);
     const impactCount = metrics.humanityImpacts || 0;
 
     return (
@@ -39,20 +16,22 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
             <Head title="Collection & Atelier" />
 
             {/* Editorial Split Hero */}
-            <section className="relative overflow-hidden border-b border-[#161618]/10">
+            <section className="relative overflow-hidden border-b border-white/10">
                 <div className="max-w-[1440px] mx-auto px-6 py-16 md:py-24 lg:py-28">
                     <div className="grid lg:grid-cols-12 items-center gap-12 lg:gap-10">
                         <MotionReveal className="lg:col-span-7 text-center lg:text-left">
-                            <span className="inline-block font-mono text-[10px] uppercase tracking-[0.26em] text-[#72532B] mb-5">
+                            <span className="inline-block font-mono text-[10px] uppercase tracking-[0.26em] text-[#E7C888] mb-5">
                                 La Toya Jackson · Maison FAST
                             </span>
 
-                            <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl font-normal tracking-tight leading-[1.02] text-[#161618]">
+                            <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl font-normal tracking-tight leading-[1.02] text-[#F5EFE6]">
                                 Co-Created Tailoring.{' '}
-                                <span className="italic text-[#8C6A3D] block sm:inline">Built to Endure.</span>
+                                <span className="italic ltj-text-shimmer block sm:inline pr-1">
+                                    Built to Endure.
+                                </span>
                             </h1>
 
-                            <p className="mt-6 text-sm md:text-base text-[#5E5B55] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                            <p className="mt-6 text-sm md:text-base text-[#B4ADA2] max-w-xl mx-auto lg:mx-0 leading-relaxed">
                                 Ready-to-wear capsules released every 45 days, customizable atelier garments, NFC-verified couture editions, and direct order-matched giving.
                             </p>
 
@@ -62,33 +41,33 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
                                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                                 </GlassButton>
                                 <GlassButton href="/studio" variant="glass" size="lg" rounded="xl">
-                                    <Palette className="w-3.5 h-3.5 text-[#8C6A3D]" /> Open Atelier
+                                    <Palette className="w-3.5 h-3.5 text-[#E7C888]" /> Open Atelier
                                 </GlassButton>
                             </div>
 
                             {/* Live House Summary */}
                             <div className="mt-12 grid grid-cols-3 gap-3.5 max-w-lg mx-auto lg:mx-0">
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5">
-                                    <div className="font-mono text-lg sm:text-xl text-[#161618]">
+                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#E7C888]/35">
+                                    <div className="font-mono text-lg sm:text-xl text-[#F5EFE6]">
                                         <AnimatedCounter value={metrics.communityDesigns || 0} />
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#5E5B55] mt-0.5">
+                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#B4ADA2] mt-0.5">
                                         Community Designs
                                     </div>
                                 </div>
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5">
-                                    <div className="font-mono text-lg sm:text-xl text-[#161618]">
+                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#E7C888]/35">
+                                    <div className="font-mono text-lg sm:text-xl text-[#E7C888]">
                                         <AnimatedCounter value={metrics.activeAuctions || 0} />
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#5E5B55] mt-0.5">
+                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#B4ADA2] mt-0.5">
                                         Archive Lots
                                     </div>
                                 </div>
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5">
-                                    <div className="font-mono text-lg sm:text-xl text-[#1E4D3B]">
+                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-emerald-400/35">
+                                    <div className="font-mono text-lg sm:text-xl text-emerald-300">
                                         <AnimatedCounter value={impactCount} />
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#5E5B55] mt-0.5">
+                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#B4ADA2] mt-0.5">
                                         Verified Impacts
                                     </div>
                                 </div>
@@ -98,26 +77,25 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
                         <MotionReveal delayMs={120} className="lg:col-span-5">
                             <HeroPrism3D
                                 every45Drop={every45Drop}
-                                countdown={countdown}
                                 humanityCount={impactCount}
                             />
                         </MotionReveal>
                     </div>
                 </div>
 
-                <div className="border-t border-[#161618]/10 bg-white/45 backdrop-blur-sm">
+                <div className="border-t border-white/10 bg-black/40">
                     <div className="max-w-[1440px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
                         <div className="flex items-center gap-3">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#72532B]">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#E7C888]">
                                 Current Release
                             </span>
-                            <span className="text-[#161618] font-medium">
+                            <span className="text-[#F5EFE6] font-medium">
                                 {every45Drop?.name || 'Every 45 - Drop 01'}
                             </span>
                         </div>
                         <Link
                             href="/creators"
-                            className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#161618] hover:text-[#8C6A3D] inline-flex items-center gap-1.5 transition group"
+                            className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#E7C888] hover:text-white inline-flex items-center gap-1.5 transition group"
                         >
                             Vote on Upcoming Pieces{' '}
                             <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -126,7 +104,7 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
                 </div>
             </section>
 
-            {/* Editorial House Structure (3 Clean Pillars) */}
+            {/* Editorial House Structure (3 Pillars) */}
             <section className="max-w-[1440px] mx-auto px-6 pt-20 pb-4">
                 <div className="grid md:grid-cols-3 gap-5">
                     {[
@@ -136,9 +114,9 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
                     ].map(([num, title, desc], idx) => (
                         <MotionReveal key={title} delayMs={idx * 90}>
                             <GlassCard tilt interactive className="p-7 h-full">
-                                <div className="font-mono text-[10px] tracking-[0.22em] text-[#8C6A3D] mb-2">{num}</div>
-                                <h2 className="font-serif text-xl text-[#161618]">{title}</h2>
-                                <p className="text-xs text-[#5E5B55] mt-2 leading-relaxed">{desc}</p>
+                                <div className="font-mono text-[10px] tracking-[0.22em] text-[#E7C888] mb-2">{num}</div>
+                                <h2 className="font-serif text-xl text-[#F5EFE6]">{title}</h2>
+                                <p className="text-xs text-[#B4ADA2] mt-2 leading-relaxed">{desc}</p>
                             </GlassCard>
                         </MotionReveal>
                     ))}
@@ -147,12 +125,12 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
 
             {/* LTJ FAST Collection */}
             <section className="max-w-[1440px] mx-auto px-6 py-20">
-                <MotionReveal className="flex flex-wrap items-end justify-between gap-4 mb-10 border-b border-[#161618]/10 pb-6">
+                <MotionReveal className="flex flex-wrap items-end justify-between gap-4 mb-10 border-b border-white/10 pb-6">
                     <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#72532B]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#E7C888]">
                             90% Allocation · Ready-to-Wear
                         </span>
-                        <h2 className="mt-2 font-serif text-3xl md:text-5xl text-[#161618]">LTJ FAST Collection</h2>
+                        <h2 className="mt-2 font-serif text-3xl md:text-5xl text-[#F5EFE6]">LTJ FAST Collection</h2>
                     </div>
                     <GlassButton href="/shop?tier=fast" variant="glass" size="sm">
                         View All <ArrowUpRight className="w-3.5 h-3.5" />
@@ -175,19 +153,19 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
 
                                     <div className="flex-1 flex flex-col justify-between">
                                         <div>
-                                            <h3 className="font-serif text-lg text-[#161618] group-hover:text-[#72532B] transition">
+                                            <h3 className="font-serif text-lg text-[#F5EFE6] group-hover:text-[#E7C888] transition">
                                                 {product.name}
                                             </h3>
-                                            <p className="text-xs text-[#5E5B55] mt-1">
+                                            <p className="text-xs text-[#B4ADA2] mt-1">
                                                 {product.collection?.name || 'Every 45 Drop'}
                                             </p>
                                         </div>
 
-                                        <div className="mt-5 flex items-center justify-between border-t border-[#161618]/10 pt-3.5">
-                                            <span className="font-serif text-xl text-[#161618]">
+                                        <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3.5">
+                                            <span className="font-serif text-xl text-[#E7C888]">
                                                 ${Number(product.base_price).toFixed(2)}
                                             </span>
-                                            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#5E5B55] group-hover:text-[#161618] inline-flex items-center gap-1 transition">
+                                            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#B4ADA2] group-hover:text-[#F5EFE6] inline-flex items-center gap-1 transition">
                                                 {product.is_customizable ? 'Customize' : 'View'}{' '}
                                                 <ArrowUpRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                             </span>
@@ -200,15 +178,15 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
                 </div>
             </section>
 
-            {/* Dark Editorial Contrast Band: LTJ Prestige Couture */}
-            <section className="bg-[#161618] text-[#F6F4EF] border-y border-[#161618]">
+            {/* Velvet Champagne Couture Showcase Band */}
+            <section className="bg-black/45 border-y border-[#E7C888]/20">
                 <div className="max-w-[1440px] mx-auto px-6 py-24">
                     <MotionReveal className="text-center max-w-2xl mx-auto mb-14">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#D7BE94]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#E7C888]">
                             10% Limited Allocation
                         </span>
-                        <h2 className="mt-3 font-serif text-4xl md:text-5xl text-[#F6F4EF]">LTJ Prestige Editions</h2>
-                        <p className="mt-4 text-xs md:text-sm text-white/65 leading-relaxed">
+                        <h2 className="mt-3 font-serif text-4xl md:text-5xl text-[#F5EFE6]">LTJ Prestige Editions</h2>
+                        <p className="mt-4 text-xs md:text-sm text-[#B4ADA2] leading-relaxed">
                             Numbered Italian atelier tailoring paired with cryptographic RFID and NFC digital ownership certificates.
                         </p>
                     </MotionReveal>
@@ -216,27 +194,26 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
                     <div className="grid md:grid-cols-2 gap-8">
                         {featuredPrestige.map((product, idx) => (
                             <MotionReveal key={product.id} delayMs={idx * 100}>
-                                <GlassCard variant="dark" tilt interactive className="p-7 md:p-9 h-full">
+                                <GlassCard variant="prestige" tilt interactive className="p-7 md:p-9 h-full">
                                     <div className="flex flex-col justify-between h-full gap-6">
                                         <ProductVisualStage
                                             product={product}
                                             heightClass="h-48"
                                             badge="NFC Authenticated"
-                                            darkSurface
                                         />
 
                                         <div>
-                                            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#D7BE94] mb-2">
+                                            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#E7C888] mb-2">
                                                 <ShieldCheck className="w-3.5 h-3.5" /> Numbered Edition
                                             </div>
-                                            <h3 className="font-serif text-2xl md:text-3xl text-[#F6F4EF]">{product.name}</h3>
-                                            <p className="mt-2.5 text-xs md:text-sm text-white/65 leading-relaxed">
+                                            <h3 className="font-serif text-2xl md:text-3xl text-[#F5EFE6]">{product.name}</h3>
+                                            <p className="mt-2.5 text-xs md:text-sm text-[#B4ADA2] leading-relaxed">
                                                 {product.description}
                                             </p>
                                         </div>
 
-                                        <div className="flex items-center justify-between border-t border-white/10 pt-5">
-                                            <span className="font-serif text-2xl text-[#D7BE94]">
+                                        <div className="flex items-center justify-between border-t border-[#E7C888]/20 pt-5">
+                                            <span className="font-serif text-2xl text-[#E7C888]">
                                                 ${Number(product.base_price).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </span>
                                             <GlassButton href="/auctions" variant="ivory" size="sm">
@@ -255,13 +232,13 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
             <section className="max-w-[1440px] mx-auto px-6 py-24">
                 <MotionReveal>
                     <GlassCard variant="emerald" tilt className="p-10 md:p-14 text-center max-w-4xl mx-auto">
-                        <div className="w-11 h-11 rounded-2xl bg-[#1E4D3B]/10 border border-[#1E4D3B]/20 flex items-center justify-center mx-auto mb-5">
-                            <HeartHandshake className="w-5 h-5 text-[#1E4D3B]" />
+                        <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center mx-auto mb-5">
+                            <HeartHandshake className="w-5 h-5 text-emerald-300" />
                         </div>
-                        <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#1E4D3B]">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-emerald-300">
                             Verified Order-Matched Giving
                         </div>
-                        <h2 className="mt-3 font-serif text-4xl md:text-5xl text-[#161618]">
+                        <h2 className="mt-3 font-serif text-4xl md:text-5xl text-[#F5EFE6]">
                             {impactCount > 0 ? (
                                 <>
                                     <AnimatedCounter value={impactCount} /> Garments Funded to Date
@@ -270,7 +247,7 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
                                 'One Garment Funded With Every Order'
                             )}
                         </h2>
-                        <p className="mt-4 text-xs md:text-sm text-[#5E5B55] max-w-lg mx-auto leading-relaxed">
+                        <p className="mt-4 text-xs md:text-sm text-[#B4ADA2] max-w-lg mx-auto leading-relaxed">
                             Every qualifying LTJ order generates a traceable contribution ID for locally procured essential clothing—audited strictly without beneficiary photographs.
                         </p>
                         <div className="mt-8">

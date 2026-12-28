@@ -11,9 +11,9 @@ export default function Passport({ passport }) {
 
             <div className="max-w-2xl mx-auto px-6 py-16 ltj-stage-3d">
                 <MotionReveal>
-                    <GlassCard variant="dark" tilt tiltStrength="high" className="p-8 md:p-10">
+                    <GlassCard variant="prestige" tilt tiltStrength="high" className="p-8 md:p-10">
                         <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
-                            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#D7BE94]">
+                            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#E7C888]">
                                 <QrCode className="w-4 h-4" /> Certificate of Authenticity
                             </span>
                             <span
@@ -28,33 +28,33 @@ export default function Passport({ passport }) {
                             </span>
                         </div>
 
-                        <h1 className="font-serif text-3xl md:text-4xl text-[#F6F4EF]">{passport.product?.name}</h1>
-                        <p className="text-xs font-mono text-[#D7BE94] mt-1.5">
+                        <h1 className="font-serif text-3xl md:text-4xl text-[#F5EFE6]">{passport.product?.name}</h1>
+                        <p className="text-xs font-mono text-[#E7C888] mt-1.5">
                             {passport.qr_code} · {passport.product?.sku}
                         </p>
 
                         <div className="mt-8 space-y-3 text-sm">
-                            <div className="rounded-xl bg-white/[0.05] border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-white/[0.08]">
-                                <span className="text-white/60 flex items-center gap-2">
-                                    <Globe2 className="w-4 h-4 text-[#D7BE94]" /> Origin
+                            <div className="rounded-xl bg-black/40 border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-black/55">
+                                <span className="text-[#B4ADA2] flex items-center gap-2">
+                                    <Globe2 className="w-4 h-4 text-[#E7C888]" /> Origin
                                 </span>
-                                <span className="text-[#F6F4EF] font-medium">{passport.origin_country}</span>
+                                <span className="text-[#F5EFE6] font-medium">{passport.origin_country}</span>
                             </div>
-                            <div className="rounded-xl bg-white/[0.05] border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-white/[0.08]">
-                                <span className="text-white/60 flex items-center gap-2">
-                                    <User className="w-4 h-4 text-[#D7BE94]" /> Designer
+                            <div className="rounded-xl bg-black/40 border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-black/55">
+                                <span className="text-[#B4ADA2] flex items-center gap-2">
+                                    <User className="w-4 h-4 text-[#E7C888]" /> Designer
                                 </span>
-                                <span className="text-[#F6F4EF] font-medium">
+                                <span className="text-[#F5EFE6] font-medium">
                                     {passport.designer?.name || 'LTJ Studio'}
                                 </span>
                             </div>
-                            <div className="rounded-xl bg-white/[0.05] border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-white/[0.08]">
-                                <span className="text-white/60">RFID UID</span>
-                                <span className="font-mono text-xs text-white/90">{passport.rfid_uid || '—'}</span>
+                            <div className="rounded-xl bg-black/40 border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-black/55">
+                                <span className="text-[#B4ADA2]">RFID UID</span>
+                                <span className="font-mono text-xs text-[#F5EFE6]">{passport.rfid_uid || '—'}</span>
                             </div>
-                            <div className="rounded-xl bg-white/[0.05] border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-white/[0.08]">
-                                <span className="text-white/60">NFC Token</span>
-                                <span className="font-mono text-xs text-white/90">{passport.nfc_token || '—'}</span>
+                            <div className="rounded-xl bg-black/40 border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-black/55">
+                                <span className="text-[#B4ADA2]">NFC Token</span>
+                                <span className="font-mono text-xs text-[#F5EFE6]">{passport.nfc_token || '—'}</span>
                             </div>
                             {passport.order?.humanity_contribution_id && (
                                 <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-4 flex justify-between items-center">

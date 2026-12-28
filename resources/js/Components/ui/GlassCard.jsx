@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 const VARIANT_CLASSES = {
     default: 'ltj-glass-panel',
@@ -20,10 +20,9 @@ export default function GlassCard({
     ...props
 }) {
     const cardRef = useRef(null);
-    const [transformStyle, setTransformStyle] = useState(undefined);
-    const [hovered, setHovered] = useState(false);
+    const leaveTimerRef = useRef(0);
 
-    const maxTilt = tiltStrength === 'high' ? 8.5 : 4.2;
+    const maxTilt = tiltStrength === 'high' ? 8.2 : 4.0;
 
     const handleMouseMove = (e) => {
         if (typeof window === 'undefined') {
@@ -42,6 +41,10 @@ export default function GlassCard({
         }
 
         const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) {
+            return;
+        }
+
         const x = (e.clientX - rect.left) / rect.width;
         const y = (e.clientY - rect.top) / rect.height;
 
@@ -52,38 +55,38 @@ export default function GlassCard({
             return;
         }
 
+        if (leaveTimerRef.current) {
+            clearTimeout(leaveTimerRef.current);
+            leaveTimerRef.current = 0;
+        }
+
         const rotateY = (x - 0.5) * maxTilt;
         const rotateX = (0.5 - y) * maxTilt;
-
-        setTransformStyle({
-            transform: `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`,
-        });
-    };
-
-    const handleMouseEnter = () => {
-        setHovered(true);
+        el.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`;
     };
 
     const handleMouseLeave = () => {
-        setHovered(false);
-        if (!tilt) {
+        const el = cardRef.current;
+        if (!el || !tilt) {
             return;
         }
-        setTransformStyle({
-            transform: 'perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(0px)',
-        });
+        el.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        leaveTimerRef.current = setTimeout(() => {
+            if (cardRef.current) {
+                cardRef.current.style.transform = '';
+            }
+        }, 250);
     };
 
     const surfaceClass = VARIANT_CLASSES[variant] || VARIANT_CLASSES.default;
     const interactiveClass = interactive
-        ? 'transition duration-300 hover:-translate-y-1 hover:border-[#8C6A3D]/45'
-        : 'transition-colors duration-300';
+        ? 'transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#E7C888]/45'
+        : 'transition-[transform,border-color,box-shadow] duration-300';
     const sheenCls = variant === 'dark' ? 'ltj-card-specular-dark' : 'ltj-card-specular';
 
     return (
         <Component
             ref={cardRef}
-            onMouseEnter={handleMouseEnter}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             style={
@@ -91,19 +94,13 @@ export default function GlassCard({
                     ? {
                           transition:
                               'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease',
-                          ...transformStyle,
                       }
                     : undefined
             }
-            className={`relative overflow-hidden rounded-2xl ${surfaceClass} ${interactiveClass} ${className}`}
+            className={`ltj-card-surface relative overflow-hidden rounded-2xl ${surfaceClass} ${interactiveClass} ${className}`}
             {...props}
         >
-            <div
-                className={`pointer-events-none absolute inset-0 ${sheenCls} transition-opacity duration-300 ${
-                    hovered ? 'opacity-100' : 'opacity-0'
-                }`}
-                aria-hidden="true"
-            />
+            <div className={`pointer-events-none absolute inset-0 ${sheenCls}`} aria-hidden="true" />
             <div className="relative z-10 h-full">{children}</div>
         </Component>
     );

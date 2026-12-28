@@ -210,7 +210,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 <button
                     type="button"
                     onClick={() => loadBargainModal(product)}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1E4D3B] bg-emerald-950/[0.06] border border-emerald-800/20 hover:bg-emerald-950/10 active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-200 bg-emerald-500/15 border border-emerald-400/30 hover:bg-emerald-500/25 active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer"
                 >
                     <Tag className="w-3.5 h-3.5" />
                     Make an Offer
@@ -220,19 +220,19 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
 
         const badgeMap = {
             pending: {
-                cls: 'text-[#7C5318] bg-amber-950/[0.06] border-amber-800/25 hover:bg-amber-950/10',
+                cls: 'text-amber-200 bg-amber-500/15 border-amber-400/30 hover:bg-amber-500/25',
                 label: `Offer Pending ($${Number(offer.offered_price).toFixed(2)})`,
             },
             countered: {
-                cls: 'text-slate-700 bg-slate-900/[0.06] border-slate-700/25 hover:bg-slate-900/10',
+                cls: 'text-sky-200 bg-sky-500/15 border-sky-400/30 hover:bg-sky-500/25',
                 label: `Countered ($${Number(offer.counter_price).toFixed(2)})`,
             },
             rejected: {
-                cls: 'text-[#881337] bg-rose-950/[0.06] border-rose-800/25 hover:bg-rose-950/10',
+                cls: 'text-rose-200 bg-rose-500/15 border-rose-400/30 hover:bg-rose-500/25',
                 label: 'Offer Declined — Counter Again',
             },
             accepted: {
-                cls: 'text-[#1E4D3B] bg-emerald-950/[0.08] border-emerald-800/25 hover:bg-emerald-950/15',
+                cls: 'text-emerald-200 bg-emerald-500/20 border-emerald-400/35 hover:bg-emerald-500/30',
                 label: `Accepted ($${Number(offer.effective_price).toFixed(2)})`,
             },
         };
@@ -274,11 +274,11 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
             <div className="max-w-7xl mx-auto px-6 py-16">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
                     <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#72532B]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
                             Ready-to-Wear & Couture
                         </span>
-                        <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#161618]">Seasonal Catalog</h1>
-                        <p className="mt-2 text-sm text-[#5E5B55] max-w-xl">
+                        <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">Seasonal Catalog</h1>
+                        <p className="mt-2 text-sm text-[#B4ADA2] max-w-xl">
                             Shop limited-run FAST silhouettes and numbered Prestige garments, negotiate eligible pieces, or initiate circular trade-ins.
                         </p>
                     </div>
@@ -290,8 +290,8 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                 href={filter.href}
                                 className={`px-4 py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition ${
                                     activeTier === filter.key
-                                        ? 'ltj-btn-primary'
-                                        : 'text-[#5E5B55] hover:text-[#161618]'
+                                        ? 'ltj-btn-primary font-semibold'
+                                        : 'text-[#B4ADA2] hover:text-[#F5EFE6]'
                                 }`}
                             >
                                 {filter.label}
@@ -319,11 +319,11 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                         />
 
                                         <div>
-                                            <h2 className="font-serif text-xl text-[#161618]">{product.name}</h2>
-                                            <p className="mt-0.5 font-mono text-xs text-[#72532B]">
+                                            <h2 className="font-serif text-xl text-[#F5EFE6]">{product.name}</h2>
+                                            <p className="mt-0.5 font-mono text-xs text-[#E7C888]">
                                                 {product.collection?.name || 'LTJ Collection'}
                                             </p>
-                                            <p className="mt-2.5 text-sm text-[#5E5B55] leading-relaxed">
+                                            <p className="mt-2.5 text-sm text-[#B4ADA2] leading-relaxed">
                                                 {product.description}
                                             </p>
                                         </div>
@@ -334,7 +334,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                                 <button
                                                     type="button"
                                                     onClick={() => openExchangeModal(product)}
-                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#72532B] bg-[#8C6A3D]/10 border border-[#8C6A3D]/25 hover:bg-[#8C6A3D]/15 active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#E7C888] bg-[#E7C888]/10 border border-[#E7C888]/30 hover:bg-[#E7C888]/20 active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer"
                                                 >
                                                     <Repeat className="w-3.5 h-3.5" />
                                                     Exchange / Trade-In
@@ -343,7 +343,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                             {product.active_exchange_count > 0 && (
                                                 <Link
                                                     href={`/exchange?product_id=${product.id}`}
-                                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 bg-slate-900/[0.06] border border-slate-700/20 hover:bg-slate-900/10 px-2.5 py-1.5 rounded-lg transition"
+                                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-200 bg-sky-500/15 border border-sky-400/25 hover:bg-sky-500/25 px-2.5 py-1.5 rounded-lg transition"
                                                 >
                                                     {product.active_exchange_count} on Exchange
                                                 </Link>
@@ -351,16 +351,16 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                         </div>
                                     </div>
 
-                                    <div className="mt-6 pt-5 border-t border-[#161618]/10 flex items-center justify-between gap-2">
+                                    <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between gap-2">
                                         <div>
-                                            <span className="font-serif text-2xl text-[#161618]">
+                                            <span className="font-serif text-2xl text-[#E7C888]">
                                                 {symbol}
                                                 {(Number(product.base_price) * rate).toLocaleString(undefined, {
                                                     minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2,
                                                 })}
                                             </span>
-                                            <span className="block font-mono text-[11px] text-[#5E5B55]">
+                                            <span className="block font-mono text-[11px] text-[#B4ADA2]">
                                                 {product.stock_qty} available
                                             </span>
                                         </div>
@@ -384,7 +384,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                             </GlassButton>
                                             {product.is_customizable && (
                                                 <GlassButton href="/studio" variant="glass" size="sm">
-                                                    <Palette className="w-3.5 h-3.5 text-[#8C6A3D]" /> Tailor
+                                                    <Palette className="w-3.5 h-3.5 text-[#E7C888]" /> Tailor
                                                 </GlassButton>
                                             )}
                                         </div>
@@ -412,14 +412,14 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 {exchangeProduct && (
                     <>
                         {(errors?.asking_price || errors?.target_product_id || errors?.product_id) && (
-                            <div className="mt-4 rounded-xl border border-rose-800/25 bg-rose-50 px-4 py-2.5 text-xs text-[#881337]">
+                            <div className="mt-4 rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
                                 {errors.asking_price || errors.target_product_id || errors.product_id}
                             </div>
                         )}
 
                         <form onSubmit={submitExchange} className="mt-5 space-y-4">
                             <div>
-                                <label className="block text-xs text-[#5E5B55] mb-1.5">Exchange Option</label>
+                                <label className="block text-xs text-[#B4ADA2] mb-1.5">Exchange Option</label>
                                 <select
                                     value={exchangeForm.listing_type}
                                     onChange={(e) => setExchangeForm((prev) => ({ ...prev, listing_type: e.target.value }))}
@@ -433,7 +433,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs text-[#5E5B55] mb-1.5">Item Condition</label>
+                                    <label className="block text-xs text-[#B4ADA2] mb-1.5">Item Condition</label>
                                     <select
                                         value={exchangeForm.condition_grade}
                                         onChange={(e) =>
@@ -450,7 +450,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
 
                                 {exchangeForm.listing_type === 'resale' ? (
                                     <div>
-                                        <label className="block text-xs text-[#5E5B55] mb-1.5">Asking Price (USD)</label>
+                                        <label className="block text-xs text-[#B4ADA2] mb-1.5">Asking Price (USD)</label>
                                         <input
                                             type="number"
                                             step="0.01"
@@ -465,7 +465,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                     </div>
                                 ) : (
                                     <div>
-                                        <label className="block text-xs text-[#5E5B55] mb-1.5">Desired Replacement</label>
+                                        <label className="block text-xs text-[#B4ADA2] mb-1.5">Desired Replacement</label>
                                         <select
                                             value={exchangeForm.target_product_id}
                                             onChange={(e) =>
@@ -485,7 +485,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                             </div>
 
                             {exchangeForm.listing_type === 'trade_in' && (
-                                <div className="ltj-glass-emerald rounded-xl p-3.5 text-xs text-[#1E4D3B] flex items-center justify-between">
+                                <div className="ltj-glass-emerald rounded-xl p-3.5 text-xs text-emerald-200 flex items-center justify-between">
                                     <span>Estimated Trade-In Valuation</span>
                                     <span className="font-mono text-sm font-semibold">
                                         ${computedTradeInCredit} LTJ 365 Credit
@@ -494,7 +494,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                             )}
 
                             <div>
-                                <label className="block text-xs text-[#5E5B55] mb-1.5">Notes / Fit Details</label>
+                                <label className="block text-xs text-[#B4ADA2] mb-1.5">Notes / Fit Details</label>
                                 <textarea
                                     rows={2}
                                     value={exchangeForm.description}
@@ -509,7 +509,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                             <div className="flex items-center justify-between gap-3 pt-1">
                                 <Link
                                     href={`/exchange?product_id=${exchangeProduct.id}`}
-                                    className="text-xs font-medium text-[#72532B] hover:underline"
+                                    className="text-xs font-medium text-[#E7C888] hover:underline"
                                 >
                                     View Existing Listings →
                                 </Link>
@@ -540,13 +540,13 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 }
             >
                 {(modalError || errors?.offered_price) && (
-                    <div className="mt-4 rounded-xl border border-rose-800/25 bg-rose-50 px-4 py-2.5 text-xs text-[#881337]">
+                    <div className="mt-4 rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
                         {modalError || errors.offered_price}
                     </div>
                 )}
 
                 {loadingOptions && (
-                    <div className="py-10 text-center text-sm text-[#5E5B55]">
+                    <div className="py-10 text-center text-sm text-[#B4ADA2]">
                         Preparing available offer options...
                     </div>
                 )}
@@ -554,7 +554,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 {!loadingOptions && modalData && !activeOffer && (
                     <form onSubmit={submitInitialOffer} className="mt-6 space-y-5">
                         <div>
-                            <div className="text-xs uppercase tracking-wider text-[#5E5B55] mb-3 font-medium">
+                            <div className="text-xs uppercase tracking-wider text-[#B4ADA2] mb-3 font-medium">
                                 Select 1 of 3 Suggested Offer Prices (Up to 10% Off)
                             </div>
                             <div className="grid grid-cols-3 gap-3">
@@ -567,14 +567,14 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                             onClick={() => setSelectedPrice(opt.price)}
                                             className={`rounded-xl p-4 text-center transition duration-200 cursor-pointer active:scale-95 ${
                                                 active
-                                                    ? 'ltj-glass-prestige ring-2 ring-[#8C6A3D] scale-[1.03] text-[#161618]'
-                                                    : 'ltj-glass-well text-[#161618] hover:border-[#8C6A3D]/45 hover:-translate-y-0.5'
+                                                    ? 'ltj-glass-prestige ring-2 ring-[#E7C888] scale-[1.03] text-[#F5EFE6]'
+                                                    : 'ltj-glass-well text-[#F5EFE6] hover:border-[#E7C888]/45 hover:-translate-y-0.5'
                                             }`}
                                         >
-                                            <div className="font-serif text-lg font-semibold text-[#161618]">
+                                            <div className="font-serif text-lg font-semibold text-[#F5EFE6]">
                                                 ${Number(opt.price).toFixed(2)}
                                             </div>
-                                            <div className="font-mono text-[11px] text-[#1E4D3B] mt-1">
+                                            <div className="font-mono text-[11px] text-emerald-300 mt-1">
                                                 {opt.discount_pct}% off
                                             </div>
                                         </button>
@@ -596,14 +596,14 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 )}
 
                 {!loadingOptions && activeOffer?.status === 'pending' && (
-                    <div className="mt-6 rounded-xl border border-amber-800/25 bg-amber-50 p-5 space-y-2">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#7C5318]">
+                    <div className="mt-6 rounded-xl border border-amber-400/30 bg-amber-950/40 p-5 space-y-2">
+                        <div className="font-mono text-xs uppercase tracking-wider text-amber-200">
                             Pending Seller Review
                         </div>
-                        <div className="text-2xl font-serif text-[#161618]">
+                        <div className="text-2xl font-serif text-[#F5EFE6]">
                             ${Number(activeOffer.offered_price).toFixed(2)} USD
                         </div>
-                        <p className="text-xs text-[#5E5B55]">
+                        <p className="text-xs text-[#B4ADA2]">
                             Attempt #{activeOffer.attempts}. If declined, you can propose a new price from here or your account dashboard.
                         </p>
                     </div>
@@ -612,10 +612,10 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                 {!loadingOptions && activeOffer?.status === 'accepted' && (
                     <div className="mt-6 space-y-4">
                         <div className="ltj-glass-emerald rounded-xl p-5 space-y-1.5">
-                            <div className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#1E4D3B]">
+                            <div className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-emerald-300">
                                 <CheckCircle2 className="w-4 h-4" /> Offer Accepted
                             </div>
-                            <div className="text-2xl font-serif text-[#161618]">
+                            <div className="text-2xl font-serif text-[#F5EFE6]">
                                 ${Number(activeOffer.effective_price).toFixed(2)} USD
                             </div>
                         </div>
@@ -639,17 +639,17 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                         <div
                             className={`rounded-xl border p-4 space-y-1 ${
                                 activeOffer.status === 'rejected'
-                                    ? 'border-rose-800/25 bg-rose-50'
-                                    : 'border-slate-700/20 bg-slate-100'
+                                    ? 'border-rose-400/30 bg-rose-950/50'
+                                    : 'border-sky-400/30 bg-sky-950/40'
                             }`}
                         >
-                            <div className="font-mono text-xs uppercase tracking-wider text-[#161618]">
+                            <div className="font-mono text-xs uppercase tracking-wider text-[#F5EFE6]">
                                 {activeOffer.status === 'rejected'
                                     ? `Previous Offer Declined ($${Number(activeOffer.offered_price).toFixed(2)})`
                                     : `Seller Counter-Offer: $${Number(activeOffer.counter_price).toFixed(2)} USD`}
                             </div>
                             {activeOffer.rejection_reason && (
-                                <p className="text-xs text-[#881337]">Seller note: {activeOffer.rejection_reason}</p>
+                                <p className="text-xs text-rose-200">Seller note: {activeOffer.rejection_reason}</p>
                             )}
                         </div>
 
@@ -666,8 +666,8 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                             </GlassButton>
                         )}
 
-                        <form onSubmit={submitReoffer} className="space-y-3 pt-2 border-t border-[#161618]/10">
-                            <label className="block font-mono text-xs uppercase tracking-wider text-[#5E5B55]">
+                        <form onSubmit={submitReoffer} className="space-y-3 pt-2 border-t border-white/10">
+                            <label className="block font-mono text-xs uppercase tracking-wider text-[#B4ADA2]">
                                 Set a New Offer Price (${Number(minAllowed).toFixed(2)} – ${Number(maxAllowed).toFixed(2)} USD)
                             </label>
                             <input
@@ -677,7 +677,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                 max={maxAllowed}
                                 value={customPrice}
                                 onChange={(e) => setCustomPrice(e.target.value)}
-                                className="w-full rounded-xl ltj-input-glass px-4 py-3 text-lg font-mono font-semibold text-[#161618]"
+                                className="w-full rounded-xl ltj-input-glass px-4 py-3 text-lg font-mono font-semibold text-[#F5EFE6]"
                                 required
                             />
                             <GlassButton
