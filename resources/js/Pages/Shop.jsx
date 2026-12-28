@@ -412,79 +412,133 @@ export default function Shop({
                     />
                 )}
 
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
-                    {products.map((product, idx) => {
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
+                    {products.map((product) => {
                         const isAdded = justAddedId === product.id;
                         const isWishlisted = wishlistProductIds.includes(product.id);
+                        const gallery = Array.isArray(product?.gallery_urls) ? product.gallery_urls : [];
+                        const primaryImg = gallery[0] || product?.thumbnail_url || product?.image_url || null;
+                        const alternateImg = gallery.length > 1 ? gallery[1] : null;
+                        const price = Number(product.base_price) * rate;
+
                         return (
-                            <MotionReveal key={product.id} delayMs={Math.min(idx * 55, 330)} className="h-full">
-                                <GlassCard
-                                    variant={product.tier === 'prestige' ? 'prestige' : 'default'}
-                                    tilt
-                                    interactive
-                                    className="p-6 h-full flex flex-col justify-between"
-                                >
-                                    <div className="space-y-4">
-                                        <div className="relative">
-                                            <Link href={`/products/${product.slug}`} className="block">
-                                                <ProductVisualStage
-                                                    product={product}
-                                                    heightClass="h-72"
-                                                    badge={product.tier === 'prestige' ? 'PRESTIGE' : 'FAST'}
+                            <article key={product.id} className="group flex flex-col h-full">
+                                {/* Unboxed 4:5 Editorial Studio Stage */}
+                                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#EFE6DC]">
+                                    <Link href={`/products/${product.slug}`} className="block w-full h-full">
+                                        {primaryImg ? (
+                                            <>
+                                                <img
+                                                    src={primaryImg}
+                                                    alt={product.name}
+                                                    loading="lazy"
+                                                    className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-500 ${
+                                                        alternateImg ? 'group-hover:opacity-0' : 'group-hover:scale-[1.03]'
+                                                    }`}
                                                 />
-                                            </Link>
+                                                {alternateImg && (
+                                                    <img
+                                                        src={alternateImg}
+                                                        alt={`${product.name} side view`}
+                                                        loading="lazy"
+                                                        className="absolute inset-0 w-full h-full object-cover object-center opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                                                    />
+                                                )}
+                                            </>
+                                        ) : (
+                                            <ProductVisualStage product={product} heightClass="h-full" />
+                                        )}
+                                    </Link>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleWishlist(product.id)}
+                                        className={`absolute top-3 right-3 z-20 w-8 h-8 rounded-sm flex items-center justify-center transition cursor-pointer ${
+                                            isWishlisted
+                                                ? 'bg-[#C40A20] text-white'
+                                                : 'bg-white/75 text-[#2C2611]/75 opacity-0 group-hover:opacity-100 hover:bg-white hover:text-[#C40A20]'
+                                        }`}
+                                        aria-label={`Wishlist ${product.name}`}
+                                    >
+                                        <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
+                                    </button>
+                                </div>
+
+                                {/* Clean Unboxed Editorial Details */}
+                                <div className="pt-4 flex-1 flex flex-col justify-between gap-3">
+                                    <div>
+                                        <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.16em]">
+                                            <span className="ltj-gold-ink font-medium truncate">
+                                                {product.tier === 'prestige' ? 'Prestige' : product.category?.name || 'Ready-to-Wear'}
+                                                {gallery.length > 1 ? ' · 360°' : ''}
+                                            </span>
+                                            <span className="inline-flex items-center gap-1 text-[#665E41] normal-case tracking-normal text-xs shrink-0">
+                                                <Star className="w-3 h-3 fill-[#C99838] text-[#C99838]" />
+                                                {Number(product.avg_rating || 5).toFixed(1)}
+                                            </span>
+                                        </div>
+
+                                        <Link href={`/products/${product.slug}`} className="block mt-1">
+                                            <h2 className="font-serif text-xl ltj-ink group-hover:underline underline-offset-4 leading-snug truncate">
+                                                {product.name}
+                                            </h2>
+                                        </Link>
+
+                                        <p className="mt-1 text-xs ltj-muted line-clamp-2 leading-relaxed">
+                                            {product.description}
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-3 pt-2">
+                                        {/* Price + Primary Add CTA */}
+                                        <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#383115]/14">
+                                            <span className="text-base font-medium ltj-ink tabular-nums">
+                                                {symbol}
+                                                {price.toLocaleString(undefined, {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                })}
+                                            </span>
+
                                             <button
                                                 type="button"
-                                                onClick={() => toggleWishlist(product.id)}
-                                                className={`absolute top-3 right-3 z-20 w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer ${
-                                                    isWishlisted
-                                                        ? 'bg-rose-500/25 border-rose-400 text-rose-300'
-                                                        : 'bg-[#383115]/78 border-[#E7C888]/35 text-[#FAF5E4] hover:text-rose-200'
+                                                onClick={() => addToCart(product.id)}
+                                                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-sm text-[11px] uppercase tracking-[0.14em] font-medium transition cursor-pointer whitespace-nowrap ${
+                                                    isAdded
+                                                        ? 'bg-emerald-800 text-white'
+                                                        : 'bg-[#383115] text-[#FAF5E4] hover:bg-[#4F451D]'
                                                 }`}
-                                                aria-label={`Wishlist ${product.name}`}
                                             >
-                                                <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-current' : ''}`} />
+                                                {isAdded ? (
+                                                    <>
+                                                        <Check className="w-3.5 h-3.5" /> Added
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <ShoppingBag className="w-3.5 h-3.5" /> Add
+                                                    </>
+                                                )}
                                             </button>
                                         </div>
 
-                                        <div>
-                                            <div className="flex items-center justify-between gap-2">
-                                                <p className="font-mono text-xs ltj-gold-ink">
-                                                    {product.collection?.name || 'LTJ Collection'}
-                                                </p>
-                                                <span className="inline-flex items-center gap-1 font-mono text-[11px] ltj-gold-ink">
-                                                    <Star className="w-3 h-3 fill-current" />
-                                                    {Number(product.avg_rating || 5).toFixed(1)}
-                                                </span>
-                                            </div>
-                                            <Link href={`/products/${product.slug}`} className="block group">
-                                                <h2 className="font-serif text-xl ltj-ink group-hover:ltj-gold-ink transition mt-0.5">
-                                                    {product.name}
-                                                </h2>
-                                            </Link>
-                                            <p className="mt-2.5 text-sm ltj-muted leading-relaxed">
-                                                {product.description}
-                                            </p>
-                                        </div>
-
-                                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                                        {/* Quiet Secondary Actions Row */}
+                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
                                             {renderBargainTrigger(product)}
                                             {product.is_exchangeable && (
                                                 <button
                                                     type="button"
                                                     onClick={() => openExchangeModal(product)}
-                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#383115] bg-[#383115]/6 border border-[#383115]/20 hover:bg-[#383115]/12 px-2.5 py-1.5 rounded-sm transition cursor-pointer"
+                                                    className="inline-flex items-center gap-1 ltj-muted hover:ltj-ink underline underline-offset-4 transition cursor-pointer"
                                                 >
-                                                    <Repeat className="w-3 h-3" />
                                                     Exchange
                                                 </button>
                                             )}
                                             {product.active_exchange_count > 0 && (
                                                 <Link
                                                     href={`/exchange?product_id=${product.id}`}
-                                                    className="inline-flex items-center gap-1 text-[11px] font-medium ltj-badge-sky hover:brightness-95 px-2.5 py-1.5 rounded-sm transition"
+                                                    className="text-sky-800 hover:underline underline-offset-4 transition"
                                                 >
-                                                    {product.active_exchange_count} on Exchange
+                                                    {product.active_exchange_count} listed
                                                 </Link>
                                             )}
                                             {product.tier === 'prestige' && (
@@ -492,7 +546,7 @@ export default function Shop({
                                                     type="button"
                                                     onClick={() =>
                                                         setShowcaseItem({
-                                                            badge: '3D Couture Inspect',
+                                                            badge: '360° / 3D Inspect',
                                                             title: product.name,
                                                             subtitle: `${product.sku} · ${product.collection?.name || 'LTJ Prestige'}`,
                                                             tier: product.tier,
@@ -505,54 +559,23 @@ export default function Shop({
                                                             ],
                                                         })
                                                     }
-                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium ltj-ink bg-white/70 border border-[#383115]/18 hover:border-[#383115] px-2.5 py-1.5 rounded-sm transition cursor-pointer"
+                                                    className="inline-flex items-center gap-1 ltj-gold-ink hover:ltj-ink underline underline-offset-4 transition cursor-pointer"
                                                 >
-                                                    <Box className="w-3 h-3" /> 360° / 3D
+                                                    360° / 3D
                                                 </button>
                                             )}
-                                        </div>
-                                    </div>
-
-                                    <div className="mt-6 pt-5 border-t border-[#383115]/12 flex items-center justify-between gap-2">
-                                        <div>
-                                            <span className="font-serif text-2xl ltj-gold-ink">
-                                                {symbol}
-                                                {(Number(product.base_price) * rate).toLocaleString(undefined, {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2,
-                                                })}
-                                            </span>
-                                            <span className="block font-mono text-[11px] ltj-muted">
-                                                {product.stock_qty} available
-                                            </span>
-                                        </div>
-
-                                        <div className="flex items-center gap-2">
-                                            <GlassButton
-                                                type="button"
-                                                variant={isAdded ? 'emerald' : 'primary'}
-                                                size="sm"
-                                                onClick={() => addToCart(product.id)}
-                                            >
-                                                {isAdded ? (
-                                                    <>
-                                                        <Check className="w-3.5 h-3.5 ltj-tick-in" /> Added
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <ShoppingBag className="w-3.5 h-3.5" /> Add
-                                                    </>
-                                                )}
-                                            </GlassButton>
                                             {product.is_customizable && (
-                                                <GlassButton href="/studio" variant="glass" size="sm">
-                                                    <Palette className="w-3.5 h-3.5 ltj-gold-ink" /> Tailor
-                                                </GlassButton>
+                                                <Link
+                                                    href="/studio"
+                                                    className="ltj-muted hover:ltj-ink underline underline-offset-4 transition"
+                                                >
+                                                    Tailor
+                                                </Link>
                                             )}
                                         </div>
                                     </div>
-                                </GlassCard>
-                            </MotionReveal>
+                                </div>
+                            </article>
                         );
                     })}
                 </div>

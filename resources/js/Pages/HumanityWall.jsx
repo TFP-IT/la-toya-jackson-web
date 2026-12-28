@@ -1,136 +1,123 @@
 import { Head } from '@inertiajs/react';
+import { CheckCircle2 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
 import AnimatedCounter from '@/Components/ui/AnimatedCounter';
-import GlassCard from '@/Components/ui/GlassCard';
-import MotionReveal from '@/Components/ui/MotionReveal';
-import { CheckCircle2, Globe2, HeartHandshake, ShieldCheck } from 'lucide-react';
 
 export default function HumanityWall({ totals = {}, territories = [], rules = [] }) {
     return (
         <AppLayout>
             <Head title="Humanity Ledger" />
 
-            <div className="max-w-7xl mx-auto px-6 py-16">
-                <div className="max-w-3xl mb-12">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-800 font-semibold flex items-center gap-2">
-                        <HeartHandshake className="w-4 h-4" /> Buy One, Give One Ledger
+            <div className="max-w-7xl mx-auto px-6 py-12 md:py-16 space-y-16">
+                {/* Editorial Header */}
+                <div className="border-b border-[#383115]/15 pb-8 max-w-3xl">
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-emerald-800 font-medium">
+                        Buy One, Give One Ledger
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">
+                    <h1 className="mt-1.5 font-serif text-4xl md:text-5xl font-normal ltj-ink">
                         Verified Order-Matched Giving
                     </h1>
-                    <p className="mt-4 text-sm ltj-muted leading-relaxed">
+                    <p className="mt-3 text-sm ltj-muted leading-relaxed">
                         Every eligible purchase funds a new, locally procured essential garment through audited regional partners. To protect beneficiary dignity and privacy, no photographs or personal beneficiary data are ever collected.
                     </p>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-14">
-                    <MotionReveal delayMs={0}>
-                        <GlassCard variant="emerald" tilt className="p-6 h-full">
-                            <div className="font-mono text-[11px] uppercase tracking-wider text-emerald-800 font-semibold">
-                                Total Impacts
-                            </div>
-                            <div className="mt-2 text-3xl font-serif ltj-ink">
-                                <AnimatedCounter value={totals.all || 0} />
-                            </div>
-                        </GlassCard>
-                    </MotionReveal>
-                    <MotionReveal delayMs={70}>
-                        <GlassCard tilt className="p-6 h-full">
-                            <div className="font-mono text-[11px] uppercase tracking-wider ltj-muted">
-                                Verified
-                            </div>
-                            <div className="mt-2 text-3xl font-serif text-emerald-800">
-                                <AnimatedCounter value={totals.verified || 0} />
-                            </div>
-                        </GlassCard>
-                    </MotionReveal>
-                    <MotionReveal delayMs={140}>
-                        <GlassCard tilt className="p-6 h-full">
-                            <div className="font-mono text-[11px] uppercase tracking-wider ltj-muted">
-                                Distributed
-                            </div>
-                            <div className="mt-2 text-3xl font-serif ltj-ink">
-                                <AnimatedCounter value={totals.distributed || 0} />
-                            </div>
-                        </GlassCard>
-                    </MotionReveal>
-                    <MotionReveal delayMs={210}>
-                        <GlassCard variant="prestige" tilt className="p-6 h-full">
-                            <div className="font-mono text-[11px] uppercase tracking-wider ltj-gold-ink">
-                                Active Territories
-                            </div>
-                            <div className="mt-2 text-3xl font-serif ltj-ink">
-                                <AnimatedCounter value={totals.territories || 0} />
-                            </div>
-                        </GlassCard>
-                    </MotionReveal>
-                </div>
-
-                <div className="mb-14">
-                    <h2 className="font-serif text-2xl md:text-3xl ltj-ink mb-6 flex items-center gap-2">
-                        <Globe2 className="w-5 h-5 text-emerald-800" /> Regional Procurement Partners
-                    </h2>
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                        {territories.map((t, idx) => (
-                            <MotionReveal key={t.id} delayMs={Math.min(idx * 60, 300)}>
-                                <GlassCard tilt interactive className="p-6 h-full">
-                                    <div className="flex items-center justify-between mb-3">
-                                        <h3 className="font-serif text-xl ltj-ink">{t.name}</h3>
-                                        <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-sm ltj-badge-emerald">
-                                            {t.region}
-                                        </span>
-                                    </div>
-                                    <div className="text-xs ltj-muted flex items-center justify-between pt-3 border-t border-[#383115]/12">
-                                        <span>
-                                            {t.impact_count} contributions ({t.verified_count} verified)
-                                        </span>
-                                        <span className="flex items-center gap-1 text-emerald-800 font-semibold font-mono">
-                                            <CheckCircle2 className="w-3.5 h-3.5" /> {t.partner_count} partner
-                                        </span>
-                                    </div>
-                                </GlassCard>
-                            </MotionReveal>
-                        ))}
+                {/* Quiet Hairline Key Metrics Row */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 border-b border-[#383115]/15 pb-12">
+                    <div>
+                        <div className="text-[10px] uppercase tracking-[0.18em] ltj-muted">Total Impacts</div>
+                        <div className="mt-2 font-serif text-4xl ltj-ink tabular-nums">
+                            <AnimatedCounter value={totals.all || 0} />
+                        </div>
+                    </div>
+                    <div>
+                        <div className="text-[10px] uppercase tracking-[0.18em] text-emerald-800 font-medium">
+                            Verified
+                        </div>
+                        <div className="mt-2 font-serif text-4xl text-emerald-800 tabular-nums">
+                            <AnimatedCounter value={totals.verified || 0} />
+                        </div>
+                    </div>
+                    <div>
+                        <div className="text-[10px] uppercase tracking-[0.18em] ltj-muted">Distributed</div>
+                        <div className="mt-2 font-serif text-4xl ltj-ink tabular-nums">
+                            <AnimatedCounter value={totals.distributed || 0} />
+                        </div>
+                    </div>
+                    <div>
+                        <div className="text-[10px] uppercase tracking-[0.18em] ltj-gold-ink font-medium">
+                            Active Territories
+                        </div>
+                        <div className="mt-2 font-serif text-4xl ltj-ink tabular-nums">
+                            <AnimatedCounter value={totals.territories || 0} />
+                        </div>
                     </div>
                 </div>
 
-                <MotionReveal>
-                    <GlassCard className="p-6 md:p-8">
-                        <div className="flex items-center justify-between mb-5">
-                            <h2 className="font-serif text-2xl ltj-ink flex items-center gap-2">
-                                <ShieldCheck className="w-5 h-5 ltj-gold-ink" /> Allocation Category Matrix
-                            </h2>
-                            <span className="font-mono text-[11px] uppercase tracking-wider ltj-muted">
-                                Procurement Reference
-                            </span>
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm text-left">
-                                <thead className="font-mono text-xs uppercase tracking-wider ltj-muted border-b border-[#383115]/12">
-                                    <tr>
-                                        <th className="py-3 pr-4">Customer Purchases</th>
-                                        <th className="py-3 pr-4">Allocated Donation</th>
-                                        <th className="py-3 text-right">Est. Unit Cost</th>
+                {/* Regional Procurement Partners */}
+                <section className="space-y-7">
+                    <div className="flex items-baseline justify-between border-b border-[#383115]/15 pb-3">
+                        <h2 className="font-serif text-2xl sm:text-3xl ltj-ink">Regional Procurement Partners</h2>
+                        <span className="text-xs ltj-muted tabular-nums">{territories.length} territories</span>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8">
+                        {territories.map((t) => (
+                            <div key={t.id} className="pb-6 border-b border-[#383115]/14 space-y-2.5">
+                                <div className="flex items-baseline justify-between gap-2">
+                                    <h3 className="font-serif text-2xl ltj-ink">{t.name}</h3>
+                                    <span className="text-[10px] uppercase tracking-[0.16em] ltj-gold-ink font-medium shrink-0">
+                                        {t.region}
+                                    </span>
+                                </div>
+                                <div className="text-xs ltj-muted flex items-center justify-between gap-2">
+                                    <span className="tabular-nums">
+                                        {t.impact_count} contributions ({t.verified_count} verified)
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 text-emerald-800 font-medium shrink-0">
+                                        <CheckCircle2 className="w-3.5 h-3.5" /> {t.partner_count} partner
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Allocation Category Matrix Ledger Table */}
+                <section className="space-y-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#383115]/15 pb-3">
+                        <h2 className="font-serif text-2xl sm:text-3xl ltj-ink">Allocation Category Matrix</h2>
+                        <span className="text-[11px] uppercase tracking-[0.16em] ltj-muted">
+                            Procurement Reference
+                        </span>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm text-left">
+                            <thead className="text-[10px] uppercase tracking-[0.18em] ltj-muted border-b border-[#383115]/15">
+                                <tr>
+                                    <th className="py-3.5 pr-6 font-medium">Customer Purchases</th>
+                                    <th className="py-3.5 pr-6 font-medium">Allocated Donation</th>
+                                    <th className="py-3.5 text-right font-medium">Est. Unit Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#383115]/12">
+                                {rules.map((rule) => (
+                                    <tr key={rule.id} className="hover:bg-[#383115]/[0.025] transition-colors">
+                                        <td className="py-4 pr-6 font-medium ltj-ink">
+                                            {rule.purchased_category}
+                                        </td>
+                                        <td className="py-4 pr-6 ltj-muted">{rule.donated_item_category}</td>
+                                        <td className="py-4 text-right font-mono text-xs ltj-ink tabular-nums">
+                                            ${Number(rule.estimated_cost_min).toFixed(0)}–$
+                                            {Number(rule.estimated_cost_max).toFixed(0)}
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody className="divide-y divide-white/10">
-                                    {rules.map((rule) => (
-                                        <tr key={rule.id} className="hover:bg-white/[0.04] transition-colors">
-                                            <td className="py-3.5 pr-4 font-medium ltj-ink">
-                                                {rule.purchased_category}
-                                            </td>
-                                            <td className="py-3.5 pr-4 ltj-muted">{rule.donated_item_category}</td>
-                                            <td className="py-3.5 text-right ltj-gold-ink font-mono text-xs">
-                                                ${Number(rule.estimated_cost_min).toFixed(0)}–$
-                                                {Number(rule.estimated_cost_max).toFixed(0)}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </GlassCard>
-                </MotionReveal>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
         </AppLayout>
     );
