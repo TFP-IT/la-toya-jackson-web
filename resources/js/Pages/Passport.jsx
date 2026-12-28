@@ -1,10 +1,15 @@
 import { Head } from '@inertiajs/react';
+import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
+import GarmentShowcase3DModal from '@/Components/3d/GarmentShowcase3DModal';
+import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import MotionReveal from '@/Components/ui/MotionReveal';
-import { Globe2, HeartHandshake, QrCode, ShieldCheck, User } from 'lucide-react';
+import { Box, Globe2, HeartHandshake, QrCode, ShieldCheck, User } from 'lucide-react';
 
 export default function Passport({ passport }) {
+    const [showArtifact, setShowArtifact] = useState(false);
+
     return (
         <AppLayout>
             <Head title={`Passport · ${passport.qr_code}`} />
@@ -28,10 +33,19 @@ export default function Passport({ passport }) {
                             </span>
                         </div>
 
-                        <h1 className="font-serif text-3xl md:text-4xl text-[#F5EFE6]">{passport.product?.name}</h1>
-                        <p className="text-xs font-mono text-[#E7C888] mt-1.5">
-                            {passport.qr_code} · {passport.product?.sku}
-                        </p>
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                            <div>
+                                <h1 className="font-serif text-3xl md:text-4xl text-[#F5EFE6]">
+                                    {passport.product?.name}
+                                </h1>
+                                <p className="text-xs font-mono text-[#E7C888] mt-1.5">
+                                    {passport.qr_code} · {passport.product?.sku}
+                                </p>
+                            </div>
+                            <GlassButton type="button" variant="glass" size="sm" onClick={() => setShowArtifact(true)}>
+                                <Box className="w-3.5 h-3.5 text-[#E7C888]" /> View 3D Seal
+                            </GlassButton>
+                        </div>
 
                         <div className="mt-8 space-y-3 text-sm">
                             <div className="rounded-xl bg-black/40 border border-white/10 p-4 flex justify-between items-center transition-colors hover:bg-black/55">
@@ -70,6 +84,24 @@ export default function Passport({ passport }) {
                     </GlassCard>
                 </MotionReveal>
             </div>
+
+            <GarmentShowcase3DModal
+                open={showArtifact}
+                onClose={() => setShowArtifact(false)}
+                item={{
+                    badge: '3D Digital Provenance Seal',
+                    title: passport.product?.name,
+                    subtitle: `${passport.qr_code} · Verified Origin: ${passport.origin_country}`,
+                    tier: 'passport',
+                    isVerified: passport.is_authentic,
+                    specs: [
+                        ['Origin', passport.origin_country || 'Italy'],
+                        ['Designer', passport.designer?.name || 'LTJ Studio'],
+                        ['RFID UID', passport.rfid_uid || '—'],
+                        ['NFC Token', passport.nfc_token || '—'],
+                    ],
+                }}
+            />
         </AppLayout>
     );
 }

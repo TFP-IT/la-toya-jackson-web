@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\Customer\AuctionController;
 use App\Http\Controllers\Customer\BargainController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\CommunityController;
+use App\Http\Controllers\Customer\CouponController;
 use App\Http\Controllers\Customer\CreatorController;
 use App\Http\Controllers\Customer\CurrencyController;
 use App\Http\Controllers\Customer\DashboardController;
@@ -14,15 +16,22 @@ use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\HumanityWallController;
 use App\Http\Controllers\Customer\OrderExchangeController;
 use App\Http\Controllers\Customer\PassportController;
+use App\Http\Controllers\Customer\ProductController;
+use App\Http\Controllers\Customer\ProductReviewController;
 use App\Http\Controllers\Customer\ProfileController;
 use App\Http\Controllers\Customer\ShopController;
+use App\Http\Controllers\Customer\SitemapController;
 use App\Http\Controllers\Customer\StudioController;
+use App\Http\Controllers\Customer\WishlistController;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 Route::middleware([HandleInertiaRequests::class])->group(function (): void {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/shop', [ShopController::class, 'index'])->name('shop');
+    Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
     Route::get('/studio', [StudioController::class, 'index'])->name('studio');
     Route::get('/creators', [CreatorController::class, 'index'])->name('creators.index');
     Route::get('/auctions', [AuctionController::class, 'index'])->name('auctions.index');
@@ -36,10 +45,18 @@ Route::middleware([HandleInertiaRequests::class])->group(function (): void {
     Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
     Route::patch('/cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/{cartItem}', [CartController::class, 'destroy'])->name('cart.destroy');
+    Route::post('/cart/coupon', [CouponController::class, 'apply'])->name('cart.coupon.apply');
+    Route::delete('/cart/coupon', [CouponController::class, 'remove'])->name('cart.coupon.remove');
 
     Route::middleware('guest')->group(function (): void {
         Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
         Route::post('/login', [CustomerAuthController::class, 'login'])->name('login.attempt');
+        Route::post('/login/otp/send', [CustomerAuthController::class, 'sendOtp'])
+            ->middleware('throttle:6,1')
+            ->name('login.otp.send');
+        Route::post('/login/otp/verify', [CustomerAuthController::class, 'verifyOtp'])
+            ->middleware('throttle:10,1')
+            ->name('login.otp.verify');
         Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
         Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.store');
     });
@@ -48,6 +65,14 @@ Route::middleware([HandleInertiaRequests::class])->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::post('/addresses', [AddressController::class, 'store'])->name('addresses.store');
+        Route::patch('/addresses/{address}/default', [AddressController::class, 'setDefault'])->name('addresses.default');
+        Route::delete('/addresses/{address}', [AddressController::class, 'destroy'])->name('addresses.destroy');
+
+        Route::post('/wishlist/{product}/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+        Route::post('/products/{product}/reviews', [ProductReviewController::class, 'store'])->name('products.reviews.store');
+        Route::post('/coupons/{coupon}/clip', [CouponController::class, 'clip'])->name('coupons.clip');
+
         Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
         Route::post('/checkout', [CheckoutController::class, 'process'])->name('checkout.process');
         Route::post('/studio/submit', [StudioController::class, 'store'])->name('studio.store');

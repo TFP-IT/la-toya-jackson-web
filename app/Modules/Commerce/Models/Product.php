@@ -169,4 +169,14 @@ class Product extends Model
     {
         return $this->hasMany(ProductPassport::class);
     }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class);
+    }
 }

@@ -1,13 +1,16 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Globe, HeartHandshake, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ArrowUpRight, Globe, Heart, HeartHandshake, LogOut, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion, ScrollTrigger, useGSAP } from '@/lib/gsapSetup';
+import GlobalSearchModal from '@/Components/shop/GlobalSearchModal';
 import AmbientBackdrop from '@/Components/ui/AmbientBackdrop';
 
 export default function AppLayout({ children }) {
     const { url, props } = usePage();
-    const { auth, flash, cartCount = 0, currency } = props;
+    const { auth, flash, cartCount = 0, wishlistProductIds = [], currency, seo } = props;
     const user = auth?.user;
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [bagPop, setBagPop] = useState(false);
 
@@ -79,32 +82,33 @@ export default function AppLayout({ children }) {
         return undefined;
     }, [cartCount]);
 
+    useGSAP(() => {
+        if (typeof window === 'undefined' || !progressRef.current) {
+            return;
+        }
+
+        const trigger = ScrollTrigger.create({
+            start: 0,
+            end: 'max',
+            onUpdate: (self) => {
+                setScrolled(self.scroll() > 24);
+                if (progressRef.current) {
+                    const pct = prefersReducedMotion() ? 0 : self.progress;
+                    progressRef.current.style.transform = `scaleX(${pct.toFixed(4)})`;
+                }
+            },
+        });
+
+        return () => trigger.kill();
+    }, [cleanPath]);
+
     useEffect(() => {
         if (typeof window === 'undefined') {
             return undefined;
         }
-
-        let rafId = 0;
-        const onScroll = () => {
-            if (rafId) return;
-            rafId = requestAnimationFrame(() => {
-                const y = window.scrollY || 0;
-                setScrolled(y > 24);
-
-                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-                const pct = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
-                if (progressRef.current) {
-                    progressRef.current.style.transform = `scaleX(${pct.toFixed(4)})`;
-                }
-                rafId = 0;
-            });
-        };
-
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => {
-            window.removeEventListener('scroll', onScroll);
-            if (rafId) cancelAnimationFrame(rafId);
-        };
+        const openHandler = () => setSearchOpen(true);
+        window.addEventListener('ltj:open-search', openHandler);
+        return () => window.removeEventListener('ltj:open-search', openHandler);
     }, []);
 
     const switchCurrency = (nextCode) => {
@@ -116,7 +120,22 @@ export default function AppLayout({ children }) {
 
     return (
         <div className="min-h-screen flex flex-col bg-[#070709] text-[#F5EFE6] selection:bg-[#D6B472]/30 selection:text-[#F5EFE6] relative">
+            {seo && (
+                <Head>
+                    {seo.description && <meta head-key="description" name="description" content={seo.description} />}
+                    {seo.robots && <meta head-key="robots" name="robots" content={seo.robots} />}
+                    {seo.canonical && <link head-key="canonical" rel="canonical" href={seo.canonical} />}
+                    {seo.title && <meta head-key="og:title" property="og:title" content={seo.title} />}
+                    {seo.description && (
+                        <meta head-key="og:description" property="og:description" content={seo.description} />
+                    )}
+                    {seo.ogType && <meta head-key="og:type" property="og:type" content={seo.ogType} />}
+                    {seo.canonical && <meta head-key="og:url" property="og:url" content={seo.canonical} />}
+                </Head>
+            )}
+
             <AmbientBackdrop />
+            <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
 
             {/* Top Hairline Scroll Progress Bar */}
             <div className="fixed top-0 left-0 right-0 z-[60] h-[2px] pointer-events-none" aria-hidden="true">
@@ -240,6 +259,30 @@ export default function AppLayout({ children }) {
 
                             <span className="w-px h-4 bg-white/15" aria-hidden="true" />
 
+                            <button
+                                type="button"
+                                onClick={() => setSearchOpen(true)}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[#B4ADA2] hover:text-[#F5EFE6] hover:bg-white/10 transition-colors cursor-pointer"
+                                title="Search Catalog (Cmd/Ctrl+K)"
+                                aria-label="Search catalog"
+                            >
+                                <Search className="w-3.5 h-3.5" />
+                            </button>
+
+                            <Link
+                                href={user ? '/dashboard?tab=wishlist' : '/login'}
+                                className="relative inline-flex items-center px-2 py-1 rounded-full text-[#B4ADA2] hover:text-rose-300 hover:bg-white/10 transition-colors"
+                                title="Wishlist"
+                                aria-label="Saved wishlist"
+                            >
+                                <Heart className="w-3.5 h-3.5" />
+                                {wishlistProductIds.length > 0 && (
+                                    <span className="min-w-4 h-4 px-1 ml-1 rounded-full bg-rose-500/80 text-white text-[9px] font-mono font-bold flex items-center justify-center">
+                                        {wishlistProductIds.length}
+                                    </span>
+                                )}
+                            </Link>
+
                             <Link
                                 href="/cart"
                                 className="relative inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[#F5EFE6] hover:bg-white/10 transition-colors"
@@ -257,6 +300,16 @@ export default function AppLayout({ children }) {
                                 )}
                             </Link>
                         </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setSearchOpen(true)}
+                            className="sm:hidden relative p-2 rounded-full ltj-btn-glass cursor-pointer"
+                            title="Search Catalog"
+                            aria-label="Search catalog"
+                        >
+                            <Search className="w-4 h-4" />
+                        </button>
 
                         <Link
                             href="/cart"

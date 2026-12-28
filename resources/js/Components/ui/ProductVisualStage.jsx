@@ -1,6 +1,9 @@
 function detectSilhouette(product) {
-    const haystack = `${product?.name || ''} ${product?.sku || ''}`.toLowerCase();
+    const haystack = `${product?.name || ''} ${product?.sku || ''} ${product?.category?.name || ''}`.toLowerCase();
 
+    if (haystack.includes('sunglass') || haystack.includes('glass') || haystack.includes('eyewear')) return 'glasses';
+    if (haystack.includes('tote') || haystack.includes('bag') || haystack.includes('handbag')) return 'bag';
+    if (haystack.includes('boot') || haystack.includes('shoe') || haystack.includes('sneaker')) return 'shoes';
     if (haystack.includes('bomber')) return 'bomber';
     if (haystack.includes('trench') || haystack.includes('coat')) return 'trench';
     if (haystack.includes('hoodie') || haystack.includes('fleece')) return 'hoodie';
@@ -12,9 +15,53 @@ function detectSilhouette(product) {
 }
 
 function GarmentSketch({ kind }) {
-    const stroke = 'rgba(245, 239, 230, 0.84)';
-    const muted = 'rgba(231, 200, 136, 0.72)';
+    const stroke = 'rgba(245, 239, 230, 0.86)';
+    const muted = 'rgba(231, 200, 136, 0.78)';
     const fill = 'rgba(255, 255, 255, 0.04)';
+
+    if (kind === 'glasses') {
+        return (
+            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+                <path
+                    d="M14 52 C14 40, 48 40, 52 52 C52 68, 22 74, 16 60 Z M68 52 C72 40, 106 40, 106 52 C104 68, 68 68, 68 52 Z"
+                    fill="rgba(231, 200, 136, 0.14)"
+                    stroke={stroke}
+                    strokeWidth="1.6"
+                    strokeLinejoin="round"
+                />
+                <path d="M52 50 Q60 45 68 50" stroke={muted} strokeWidth="1.6" />
+                <line x1="14" y1="50" x2="6" y2="46" stroke={muted} strokeWidth="1.4" />
+                <line x1="106" y1="50" x2="114" y2="46" stroke={muted} strokeWidth="1.4" />
+            </svg>
+        );
+    }
+
+    if (kind === 'bag') {
+        return (
+            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+                <path d="M44 40 C44 20, 76 20, 76 40" stroke={muted} strokeWidth="2.2" strokeLinecap="round" />
+                <rect x="24" y="40" width="72" height="58" rx="8" fill={fill} stroke={stroke} strokeWidth="1.5" />
+                <path d="M24 56 L60 66 L96 56" stroke={muted} strokeWidth="1.3" className="ltj-sketch-seam" />
+                <rect x="54" y="62" width="12" height="8" rx="2" stroke={muted} strokeWidth="1.3" />
+            </svg>
+        );
+    }
+
+    if (kind === 'shoes') {
+        return (
+            <svg viewBox="0 0 120 120" className="w-24 h-24" fill="none" aria-hidden="true">
+                <path
+                    d="M36 26 L62 24 L60 56 C62 66, 78 76, 98 80 C104 82, 104 92, 94 94 L32 94 L34 72 L36 26 Z"
+                    fill={fill}
+                    stroke={stroke}
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                />
+                <path d="M32 94 L46 94 L44 76 M58 94 L94 94" stroke={muted} strokeWidth="1.4" />
+                <line x1="48" y1="30" x2="48" y2="56" stroke={muted} strokeWidth="1.1" className="ltj-sketch-seam" />
+            </svg>
+        );
+    }
 
     if (kind === 'bomber') {
         return (
@@ -133,61 +180,60 @@ export default function ProductVisualStage({
     badge,
 }) {
     const kind = detectSilhouette(product);
+    const photoUrl = product?.thumbnail_url || product?.image_url || null;
 
     return (
         <div
             className={`relative w-full ${heightClass} rounded-xl overflow-hidden flex items-center justify-center group bg-[#0A0A0E]/90 border border-white/10 shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)]`}
         >
-            {/* Subtle warm overhead champagne stage glow */}
+            {/* Velvet Champagne Light Cone & Spotlight */}
             <div
-                className="pointer-events-none absolute inset-0 opacity-75 group-hover:opacity-100 transition-opacity duration-500"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
                 style={{
                     background:
-                        'radial-gradient(circle at 50% 18%, rgba(231, 200, 136, 0.14) 0%, transparent 66%)',
+                        'radial-gradient(240px 140px at 50% 8%, rgba(231, 200, 136, 0.22), transparent 68%), radial-gradient(200px 120px at 50% 100%, rgba(231, 200, 136, 0.08), transparent 72%)',
                 }}
-                aria-hidden="true"
             />
 
-            {/* Diagonal champagne crystal sweep on card hover */}
+            {/* Corner Atelier Grid Details */}
             <div
-                className="pointer-events-none absolute -inset-y-8 -left-2/3 w-1/2 skew-x-[-20deg] bg-gradient-to-r from-transparent via-[#F4DCA7]/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[420%] opacity-80"
                 aria-hidden="true"
+                className="pointer-events-none absolute inset-3 border border-dashed border-[#E7C888]/20 rounded-lg transition-colors duration-300 group-hover:border-[#E7C888]/40"
             />
 
-            {/* Dynamic floor contact shadow contracting as garment lifts */}
+            {/* Reflection Sweep on Hover */}
             <div
-                className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 w-1/2 h-4 rounded-full transition-all duration-500 group-hover:scale-x-90 group-hover:opacity-95 opacity-75"
-                style={{
-                    background:
-                        'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 0%, transparent 72%)',
-                }}
                 aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-[#E7C888]/18 to-transparent -skew-x-12 transition-transform duration-700 ease-out group-hover:translate-x-[350%]"
             />
 
-            {product?.image_url ? (
+            {photoUrl ? (
                 <img
-                    src={product.image_url}
-                    alt={product.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    src={photoUrl}
+                    alt={product?.name || 'LTJ Piece'}
+                    className="relative z-10 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
                 />
             ) : (
-                <div className="relative z-10 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-[1.03]">
+                <div className="relative z-10 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-105">
                     <GarmentSketch kind={kind} />
                 </div>
             )}
 
-            <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-                {product?.sku && (
-                    <span className="font-mono text-[10px] tracking-[0.14em] uppercase px-2.5 py-0.5 rounded-full bg-black/75 border border-white/15 text-[#F5EFE6]">
-                        {product.sku}
-                    </span>
-                )}
-                {badge && (
-                    <span className="text-[9px] font-medium uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[#2A2012]/90 border border-[#E7C888]/40 text-[#E7C888]">
-                        {badge}
-                    </span>
-                )}
-            </div>
+            {/* Tier / Custom Badge */}
+            {badge && (
+                <span className="absolute top-3 left-3 z-20 rounded-full bg-black/75 border border-[#E7C888]/40 px-2.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-[#E7C888]">
+                    {badge}
+                </span>
+            )}
+
+            {/* SKU Tag */}
+            {product?.sku && (
+                <span className="absolute bottom-2.5 right-3 z-20 font-mono text-[9px] uppercase tracking-[0.18em] text-[#B4ADA2]">
+                    {product.sku}
+                </span>
+            )}
         </div>
     );
 }

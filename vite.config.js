@@ -17,6 +17,25 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    build: {
+        chunkSizeWarningLimit: 900,
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: 'three-vendor',
+                            test: /[\\/]node_modules[\\/]three[\\/]/,
+                        },
+                        {
+                            name: 'gsap-vendor',
+                            test: /[\\/]node_modules[\\/](gsap|@gsap)[\\/]/,
+                        },
+                    ],
+                },
+            },
+        },
+    },
     resolve: {
         alias: {
             '@': '/resources/js',

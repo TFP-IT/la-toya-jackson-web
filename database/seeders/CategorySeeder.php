@@ -29,8 +29,12 @@ class CategorySeeder extends Seeder
                 'children' => ['Gowns', 'Evening Wear'],
             ],
             'Accessories' => [
-                'description' => 'Finishing pieces to complete the look.',
-                'children' => ['Bags', 'Scarves', 'Caps'],
+                'description' => 'Eyewear, bags and finishing pieces to complete the look.',
+                'children' => ['Bags', 'Glasses', 'Scarves', 'Caps'],
+            ],
+            'Footwear' => [
+                'description' => 'Italian-crafted boots, heels and everyday sneakers.',
+                'children' => ['Shoes', 'Boots'],
             ],
         ];
 
@@ -57,12 +61,17 @@ class CategorySeeder extends Seeder
             'LTJ-FAST-002' => 'Trench Coats',
             'LTJ-FAST-003' => 'Hoodies',
             'LTJ-FAST-004' => 'Trousers',
+            'LTJ-FAST-005' => 'Glasses',
+            'LTJ-FAST-006' => 'Bags',
+            'LTJ-FAST-007' => 'Shoes',
             'LTJ-PRES-001' => 'Blazers',
             'LTJ-PRES-002' => 'Gowns',
         ];
 
         foreach ($map as $sku => $sub) {
-            Product::where('sku', $sku)->whereNull('category_id')->update(['category_id' => $ids[$sub]]);
+            if (isset($ids[$sub])) {
+                Product::where('sku', $sku)->whereNull('category_id')->update(['category_id' => $ids[$sub]]);
+            }
         }
     }
 }

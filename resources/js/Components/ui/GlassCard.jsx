@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsapSetup';
 
 const VARIANT_CLASSES = {
     default: 'ltj-glass-panel',
@@ -20,30 +21,46 @@ export default function GlassCard({
     ...props
 }) {
     const cardRef = useRef(null);
-    const leaveTimerRef = useRef(0);
+    const quickTiltRef = useRef(null);
 
-    const maxTilt = tiltStrength === 'high' ? 8.2 : 4.0;
+    const maxTilt = tiltStrength === 'high' ? 8.5 : 4.2;
+
+    useGSAP(
+        () => {
+            if (
+                !tilt ||
+                !cardRef.current ||
+                prefersReducedMotion() ||
+                (typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches)
+            ) {
+                quickTiltRef.current = null;
+                return;
+            }
+
+            gsap.set(cardRef.current, { transformPerspective: 1200 });
+            quickTiltRef.current = {
+                rx: gsap.quickTo(cardRef.current, 'rotationX', { duration: 0.35, ease: 'power3.out' }),
+                ry: gsap.quickTo(cardRef.current, 'rotationY', { duration: 0.35, ease: 'power3.out' }),
+                y: gsap.quickTo(cardRef.current, 'y', { duration: 0.35, ease: 'power3.out' }),
+            };
+        },
+        { scope: cardRef, dependencies: [tilt, tiltStrength] }
+    );
 
     const handleMouseMove = (e) => {
-        if (typeof window === 'undefined') {
-            return;
-        }
         if (
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            typeof window === 'undefined' ||
+            prefersReducedMotion() ||
             window.matchMedia('(hover: none)').matches
         ) {
             return;
         }
 
         const el = cardRef.current;
-        if (!el) {
-            return;
-        }
+        if (!el) return;
 
         const rect = el.getBoundingClientRect();
-        if (!rect.width || !rect.height) {
-            return;
-        }
+        if (!rect.width || !rect.height) return;
 
         const x = (e.clientX - rect.left) / rect.width;
         const y = (e.clientY - rect.top) / rect.height;
@@ -51,37 +68,29 @@ export default function GlassCard({
         el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
         el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
 
-        if (!tilt) {
-            return;
+        if (tilt && quickTiltRef.current) {
+            quickTiltRef.current.ry((x - 0.5) * maxTilt);
+            quickTiltRef.current.rx((0.5 - y) * maxTilt);
+            quickTiltRef.current.y(-3);
         }
-
-        if (leaveTimerRef.current) {
-            clearTimeout(leaveTimerRef.current);
-            leaveTimerRef.current = 0;
-        }
-
-        const rotateY = (x - 0.5) * maxTilt;
-        const rotateX = (0.5 - y) * maxTilt;
-        el.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`;
     };
 
     const handleMouseLeave = () => {
-        const el = cardRef.current;
-        if (!el || !tilt) {
-            return;
-        }
-        el.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(0px)';
-        leaveTimerRef.current = setTimeout(() => {
-            if (cardRef.current) {
-                cardRef.current.style.transform = '';
-            }
-        }, 250);
+        if (!tilt || !cardRef.current) return;
+        gsap.to(cardRef.current, {
+            rotationX: 0,
+            rotationY: 0,
+            y: 0,
+            duration: 0.42,
+            ease: 'power3.out',
+            clearProps: 'transform',
+        });
     };
 
     const surfaceClass = VARIANT_CLASSES[variant] || VARIANT_CLASSES.default;
     const interactiveClass = interactive
-        ? 'transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#E7C888]/45'
-        : 'transition-[transform,border-color,box-shadow] duration-300';
+        ? 'transition-[border-color,box-shadow] duration-300 hover:border-[#E7C888]/45'
+        : 'transition-[border-color,box-shadow] duration-300';
     const sheenCls = variant === 'dark' ? 'ltj-card-specular-dark' : 'ltj-card-specular';
 
     return (
@@ -89,14 +98,6 @@ export default function GlassCard({
             ref={cardRef}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            style={
-                tilt
-                    ? {
-                          transition:
-                              'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease',
-                      }
-                    : undefined
-            }
             className={`ltj-card-surface relative overflow-hidden rounded-2xl ${surfaceClass} ${interactiveClass} ${className}`}
             {...props}
         >

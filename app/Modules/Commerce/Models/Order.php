@@ -18,22 +18,34 @@ class Order extends Model
         'user_id',
         'order_type',
         'subtotal',
+        'discount_amount',
+        'delivery_fee',
         'points_redeemed',
         'total_amount',
         'payment_status',
         'fulfillment_status',
         'humanity_contribution_id',
+        'coupon_id',
         'delivery_mode',
         'preferred_delivery_date',
+        'shipping_address_snapshot',
     ];
 
     protected function casts(): array
     {
         return [
             'subtotal' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
+            'delivery_fee' => 'decimal:2',
             'points_redeemed' => 'integer',
             'total_amount' => 'decimal:2',
+            'shipping_address_snapshot' => 'array',
         ];
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     public function user(): BelongsTo

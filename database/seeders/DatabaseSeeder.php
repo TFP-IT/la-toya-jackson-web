@@ -4,13 +4,21 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Modules\Commerce\Models\Collection;
+use App\Modules\Commerce\Models\Color;
+use App\Modules\Commerce\Models\Coupon;
 use App\Modules\Commerce\Models\Order;
 use App\Modules\Commerce\Models\Product;
+use App\Modules\Commerce\Models\ProductReview;
+use App\Modules\Commerce\Models\ProductVariant;
+use App\Modules\Commerce\Models\Size;
+use App\Modules\Commerce\Models\Wishlist;
 use App\Modules\CommercialEngines\Models\Auction;
 use App\Modules\CommercialEngines\Models\BargainOffer;
 use App\Modules\Creators\Models\CommunityDesign;
 use App\Modules\Exchange\Models\ExchangeListing;
+use App\Modules\Experience\Models\RunwayLook;
 use App\Modules\Humanity\Models\HumanityImpact;
+use App\Modules\IdentityCRM\Models\UserAddress;
 use App\Modules\IdentityCRM\Models\UserMeasurement;
 use App\Modules\LoyaltyPoints\Models\WalletTransaction;
 use App\Modules\Passport\Models\ProductPassport;
@@ -228,6 +236,65 @@ class DatabaseSeeder extends Seeder
                 ],
                 'customizable_zones_config' => [],
             ],
+            [
+                'collection_id' => $every45->id,
+                'sku' => 'LTJ-FAST-005',
+                'name' => 'Sculpted Rose-Tint Atelier Sunglasses',
+                'slug' => 'sculpted-rose-tint-atelier-sunglasses',
+                'description' => 'Hand-beveled bio-acetate frames with brushed champagne hinge pins and UV400 rose-smoke lenses.',
+                'tier' => 'fast',
+                'base_price' => 46.00,
+                'min_bargain_price' => 42.00,
+                'auto_accept_bargain_price' => 44.00,
+                'is_customizable' => false,
+                'is_featured' => true,
+                'stock_qty' => 140,
+                'brand_locked_config' => [
+                    'material' => 'Mazzucchelli Bio-Acetate',
+                    'hinge' => 'Five-Barrel Champagne Gold',
+                ],
+                'customizable_zones_config' => [],
+            ],
+            [
+                'collection_id' => $every45->id,
+                'sku' => 'LTJ-FAST-006',
+                'name' => 'Horizon Structured Couture Tote Bag',
+                'slug' => 'horizon-structured-couture-tote-bag',
+                'description' => 'Architectural smooth-calfskin structured handbag with embossed LTJ emblem and removable crossbody strap.',
+                'tier' => 'fast',
+                'base_price' => 79.00,
+                'min_bargain_price' => 71.00,
+                'auto_accept_bargain_price' => 75.00,
+                'is_customizable' => true,
+                'is_featured' => true,
+                'stock_qty' => 95,
+                'brand_locked_config' => [
+                    'exterior' => 'Full-Grain Italian Pebbled Leather',
+                    'clasp' => 'Brushed Gold Architectural Frame',
+                ],
+                'customizable_zones_config' => [
+                    ['zone' => 'monogram', 'label' => 'Engraved Luggage Tag', 'options' => ['Gold Monogram', 'No Tag']],
+                ],
+            ],
+            [
+                'collection_id' => $every45->id,
+                'sku' => 'LTJ-FAST-007',
+                'name' => 'Ivory Architectural Ankle Boots',
+                'slug' => 'ivory-architectural-ankle-boots',
+                'description' => 'Sculpted square-toe leather boots anchored by a brushed champagne stiletto heel and cushioned lambskin sole.',
+                'tier' => 'fast',
+                'base_price' => 98.00,
+                'min_bargain_price' => 88.00,
+                'auto_accept_bargain_price' => 93.00,
+                'is_customizable' => false,
+                'is_featured' => true,
+                'stock_qty' => 70,
+                'brand_locked_config' => [
+                    'upper' => 'Supple Ivory Nappa Leather',
+                    'sole' => 'Hand-Stitched Buffed Calfskin',
+                ],
+                'customizable_zones_config' => [],
+            ],
         ];
 
         $products = [];
@@ -236,6 +303,38 @@ class DatabaseSeeder extends Seeder
                 ['sku' => $data['sku']],
                 $data
             );
+        }
+
+        $sizes = [
+            'S' => Size::firstOrCreate(['name' => 'S'], ['sort_order' => 1, 'status' => 'active']),
+            'M' => Size::firstOrCreate(['name' => 'M'], ['sort_order' => 2, 'status' => 'active']),
+            'L' => Size::firstOrCreate(['name' => 'L'], ['sort_order' => 3, 'status' => 'active']),
+        ];
+
+        $colors = [
+            'Obsidian' => Color::firstOrCreate(['name' => 'Obsidian'], ['hex_code' => '#111115', 'status' => 'active']),
+            'Champagne' => Color::firstOrCreate(['name' => 'Champagne'], ['hex_code' => '#E7C888', 'status' => 'active']),
+            'Crimson' => Color::firstOrCreate(['name' => 'Crimson'], ['hex_code' => '#8B1E2B', 'status' => 'active']),
+            'Ivory' => Color::firstOrCreate(['name' => 'Ivory'], ['hex_code' => '#F5EFE6', 'status' => 'active']),
+        ];
+
+        foreach (['LTJ-FAST-001', 'LTJ-FAST-002', 'LTJ-FAST-004', 'LTJ-PRES-001'] as $variantSkuBase) {
+            $targetProd = $products[$variantSkuBase];
+            foreach ($sizes as $sizeLabel => $sizeModel) {
+                $colorModel = $variantSkuBase === 'LTJ-PRES-001' ? $colors['Crimson'] : $colors['Obsidian'];
+                ProductVariant::firstOrCreate(
+                    [
+                        'product_id' => $targetProd->id,
+                        'size_id' => $sizeModel->id,
+                        'color_id' => $colorModel->id,
+                    ],
+                    [
+                        'sku' => "{$variantSkuBase}-{$sizeLabel}",
+                        'price_adjustment' => 0.00,
+                        'stock_qty' => 15,
+                    ]
+                );
+            }
         }
 
         CommunityDesign::updateOrCreate(
@@ -393,5 +492,166 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(CategorySeeder::class);
+
+        $couponsSeed = [
+            [
+                'code' => 'BAG20',
+                'title' => '20% OFF Handbags & Accessories',
+                'subtitle' => 'Valid on curated bags, eyewear, and accessories',
+                'badge_text' => '20% OFF',
+                'discount_type' => 'percent',
+                'discount_value' => 20.00,
+                'min_order_amount' => null,
+                'category_slug' => 'accessories',
+                'first_order_only' => false,
+                'accent_tone' => 'rose',
+                'is_active' => true,
+            ],
+            [
+                'code' => 'FREEDEL60',
+                'title' => 'FREE DELIVERY',
+                'subtitle' => 'On orders over $60 · Waives $6 standard shipping',
+                'badge_text' => 'FREE DELIVERY',
+                'discount_type' => 'free_delivery',
+                'discount_value' => 6.00,
+                'min_order_amount' => 60.00,
+                'category_slug' => null,
+                'first_order_only' => false,
+                'accent_tone' => 'champagne',
+                'is_active' => true,
+            ],
+            [
+                'code' => 'WELCOME10',
+                'title' => '$10 OFF First Order',
+                'subtitle' => 'Welcome reward for first-time shoppers',
+                'badge_text' => '$10 OFF',
+                'discount_type' => 'flat',
+                'discount_value' => 10.00,
+                'min_order_amount' => 40.00,
+                'category_slug' => null,
+                'first_order_only' => true,
+                'accent_tone' => 'emerald',
+                'is_active' => true,
+            ],
+            [
+                'code' => 'SHOES10',
+                'title' => '$10 OFF Footwear',
+                'subtitle' => 'Applicable to signature ankle boots and trainers',
+                'badge_text' => '$10 OFF',
+                'discount_type' => 'flat',
+                'discount_value' => 10.00,
+                'min_order_amount' => 50.00,
+                'category_slug' => 'footwear',
+                'first_order_only' => false,
+                'accent_tone' => 'champagne',
+                'is_active' => true,
+            ],
+        ];
+
+        foreach ($couponsSeed as $couponData) {
+            Coupon::updateOrCreate(['code' => $couponData['code']], $couponData);
+        }
+
+        $runwaySeed = [
+            [
+                'collection_id' => $every45->id,
+                'product_id' => $products['LTJ-PRES-001']->id,
+                'title' => 'The open back',
+                'subtitle' => 'Clean white couture tailoring with a cut-out back.',
+                'media_url' => 'look://open-back',
+                'media_type' => 'image',
+                'category_tag' => 'clothes',
+                'sort_order' => 1,
+                'is_active' => true,
+                'hotspots' => [
+                    ['zone' => 'glasses', 'label' => 'Glasses', 'x' => 50, 'y' => 18, 'sku' => 'LTJ-FAST-005'],
+                    ['zone' => 'clothes', 'label' => 'Clothes', 'x' => 46, 'y' => 38, 'sku' => 'LTJ-PRES-001'],
+                    ['zone' => 'bags', 'label' => 'Bags', 'x' => 64, 'y' => 54, 'sku' => 'LTJ-FAST-006'],
+                    ['zone' => 'pants', 'label' => 'Pants', 'x' => 48, 'y' => 70, 'sku' => 'LTJ-FAST-004'],
+                    ['zone' => 'shoes', 'label' => 'Shoes', 'x' => 50, 'y' => 90, 'sku' => 'LTJ-FAST-007'],
+                ],
+            ],
+            [
+                'collection_id' => $every45->id,
+                'product_id' => $products['LTJ-FAST-001']->id,
+                'title' => 'Silver night walk',
+                'subtitle' => 'Sculpted outerwear silhouette calibrated for runway club lights.',
+                'media_url' => 'look://silver-night',
+                'media_type' => 'image',
+                'category_tag' => 'pants',
+                'sort_order' => 2,
+                'is_active' => true,
+                'hotspots' => null,
+            ],
+            [
+                'collection_id' => $prestige->id,
+                'product_id' => $products['LTJ-PRES-002']->id,
+                'title' => 'Crystal veil',
+                'subtitle' => 'Hand-beaded sheer veil paired with velvet atelier tailoring.',
+                'media_url' => 'look://crystal-veil',
+                'media_type' => 'image',
+                'category_tag' => 'couture',
+                'sort_order' => 3,
+                'is_active' => true,
+                'hotspots' => null,
+            ],
+        ];
+
+        foreach ($runwaySeed as $lookData) {
+            RunwayLook::updateOrCreate(['title' => $lookData['title']], $lookData);
+        }
+
+        $reviewsSeed = [
+            ['sku' => 'LTJ-PRES-001', 'user' => $creator, 'rating' => 5, 'title' => 'Unmatched crimson velvet structure', 'body' => 'The champagne hardware and NFC provenance card elevate every evening appearance.', 'verified' => true],
+            ['sku' => 'LTJ-FAST-001', 'user' => $creator, 'rating' => 5, 'title' => 'Crisp satin-weave drape', 'body' => 'Custom sleeve patch came out razor sharp and delivered right on schedule.', 'verified' => true],
+            ['sku' => 'LTJ-FAST-005', 'user' => $admin, 'rating' => 5, 'title' => 'Weightless amber tint clarity', 'body' => 'Everyday statement frames that frame any blazer look effortlessly.', 'verified' => true],
+            ['sku' => 'LTJ-FAST-006', 'user' => $creator, 'rating' => 5, 'title' => 'Architectural daily carryall', 'body' => 'Fits essentials cleanly while keeping a structured runway shape.', 'verified' => true],
+            ['sku' => 'LTJ-FAST-007', 'user' => $admin, 'rating' => 5, 'title' => 'Sculpted comfort all evening', 'body' => 'Soft lambskin lining makes the square-toe silhouette wearable for hours.', 'verified' => true],
+        ];
+
+        foreach ($reviewsSeed as $rev) {
+            if (isset($products[$rev['sku']])) {
+                ProductReview::updateOrCreate(
+                    ['product_id' => $products[$rev['sku']]->id, 'user_id' => $rev['user']->id],
+                    [
+                        'rating' => $rev['rating'],
+                        'title' => $rev['title'],
+                        'body' => $rev['body'],
+                        'is_verified_purchase' => $rev['verified'],
+                    ]
+                );
+            }
+        }
+
+        UserAddress::updateOrCreate(
+            ['user_id' => $creator->id, 'label' => 'HOME'],
+            [
+                'recipient_name' => $creator->name,
+                'phone' => $creator->phone,
+                'address_line_1' => '12 Atelier Mercer Street, Apt 4B',
+                'city' => 'New York',
+                'postal_code' => '10013',
+                'country' => 'United States',
+                'is_default' => true,
+            ]
+        );
+
+        UserAddress::updateOrCreate(
+            ['user_id' => $creator->id, 'label' => 'WORK'],
+            [
+                'recipient_name' => $creator->name,
+                'phone' => $creator->phone,
+                'address_line_1' => 'Floor 3, 45 Madison Design Exchange',
+                'city' => 'New York',
+                'postal_code' => '10010',
+                'country' => 'United States',
+                'is_default' => false,
+            ]
+        );
+
+        Wishlist::firstOrCreate([
+            'user_id' => $creator->id,
+            'product_id' => $products['LTJ-FAST-005']->id,
+        ]);
     }
 }

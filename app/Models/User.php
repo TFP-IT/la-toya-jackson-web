@@ -2,16 +2,21 @@
 
 namespace App\Models;
 
+use App\Modules\Commerce\Models\Coupon;
 use App\Modules\Commerce\Models\Order;
+use App\Modules\Commerce\Models\ProductReview;
+use App\Modules\Commerce\Models\Wishlist;
 use App\Modules\Creators\Models\CommunityDesign;
 use App\Modules\Exchange\Models\ExchangeListing;
 use App\Modules\Humanity\Models\HumanityImpact;
+use App\Modules\IdentityCRM\Models\UserAddress;
 use App\Modules\IdentityCRM\Models\UserMeasurement;
 use App\Modules\LoyaltyPoints\Models\WalletTransaction;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -92,6 +97,28 @@ class User extends Authenticatable
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
+    }
+
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(UserAddress::class);
+    }
+
+    public function productReviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    public function clippedCoupons(): BelongsToMany
+    {
+        return $this->belongsToMany(Coupon::class)
+            ->withPivot(['clipped_at', 'redeemed_at'])
+            ->withTimestamps();
     }
 
     public function isActive(): bool

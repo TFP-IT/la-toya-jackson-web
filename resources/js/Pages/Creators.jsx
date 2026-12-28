@@ -5,9 +5,9 @@ import AnimatedCounter from '@/Components/ui/AnimatedCounter';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import MotionReveal from '@/Components/ui/MotionReveal';
-import { Award, Palette, ThumbsUp } from 'lucide-react';
+import { Award, Crown, Palette, ThumbsUp, Trophy } from 'lucide-react';
 
-export default function Creators({ designs = [] }) {
+export default function Creators({ designs = [], podium = [] }) {
     const { auth } = usePage().props;
     const isAuthed = Boolean(auth?.user);
     const [bouncedId, setBouncedId] = useState(null);
@@ -22,12 +22,15 @@ export default function Creators({ designs = [] }) {
         router.post(`/creators/${designId}/vote`, {}, { preserveScroll: true });
     };
 
+    const orderedPodium =
+        podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
+
     return (
         <AppLayout>
             <Head title="Creator Gallery & Voting" />
 
-            <div className="max-w-7xl mx-auto px-6 py-16">
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div className="max-w-7xl mx-auto px-6 py-16 space-y-14">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div>
                         <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
                             Community Curation
@@ -41,6 +44,49 @@ export default function Creators({ designs = [] }) {
                         <Palette className="w-4 h-4" /> Submit Design
                     </GlassButton>
                 </div>
+
+                {/* Competition Leaderboard Podium (1 · 2 · 3) */}
+                {orderedPodium.length > 0 && (
+                    <section id="podium" className="space-y-4">
+                        <div className="flex items-center justify-between">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888] flex items-center gap-1.5">
+                                <Trophy className="w-3.5 h-3.5" /> Competition Podium
+                            </span>
+                            <span className="font-mono text-[10px] text-[#B4ADA2]">Top voted seasonal leaders</span>
+                        </div>
+
+                        <div className="grid md:grid-cols-3 gap-5 items-end">
+                            {orderedPodium.map((leader) => {
+                                const isFirst = leader.rank === 1;
+                                return (
+                                    <GlassCard
+                                        key={leader.id}
+                                        variant={isFirst ? 'prestige' : 'elevated'}
+                                        tilt
+                                        className={`p-6 border ${
+                                            isFirst ? 'border-[#E7C888] md:pb-8' : 'border-white/15'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between mb-3">
+                                            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#E7C888]">
+                                                {isFirst && <Crown className="w-4 h-4" />} Rank #{leader.rank}
+                                            </span>
+                                            <span className="font-mono text-xs text-[#F5EFE6]">
+                                                {Number(leader.votes_count || 0).toLocaleString()} votes
+                                            </span>
+                                        </div>
+                                        <div className="font-serif text-xl text-[#F5EFE6]">
+                                            {leader.title || leader.base_product?.name}
+                                        </div>
+                                        <div className="text-xs text-[#B4ADA2] mt-1">
+                                            {leader.user?.name} · {leader.design_code}
+                                        </div>
+                                    </GlassCard>
+                                );
+                            })}
+                        </div>
+                    </section>
+                )}
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {designs.map((design, idx) => (
