@@ -3,6 +3,7 @@ import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import GarmentShowcase3DModal from '@/Components/3d/GarmentShowcase3DModal';
 import LookRulerExplorer from '@/Components/shop/LookRulerExplorer';
+import EditorialProductCard from '@/Components/home/EditorialProductCard';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import GlassModal from '@/Components/ui/GlassModal';
@@ -416,166 +417,88 @@ export default function Shop({
                     {products.map((product) => {
                         const isAdded = justAddedId === product.id;
                         const isWishlisted = wishlistProductIds.includes(product.id);
-                        const gallery = Array.isArray(product?.gallery_urls) ? product.gallery_urls : [];
-                        const primaryImg = gallery[0] || product?.thumbnail_url || product?.image_url || null;
-                        const alternateImg = gallery.length > 1 ? gallery[1] : null;
-                        const price = Number(product.base_price) * rate;
 
                         return (
-                            <article key={product.id} className="group flex flex-col h-full">
-                                {/* Unboxed 4:5 Editorial Studio Stage */}
-                                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#EFE6DC]">
-                                    <Link href={`/products/${product.slug}`} className="block w-full h-full">
-                                        {primaryImg ? (
-                                            <>
-                                                <img
-                                                    src={primaryImg}
-                                                    alt={product.name}
-                                                    loading="lazy"
-                                                    className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-500 ${
-                                                        alternateImg ? 'group-hover:opacity-0' : 'group-hover:scale-[1.03]'
-                                                    }`}
-                                                />
-                                                {alternateImg && (
-                                                    <img
-                                                        src={alternateImg}
-                                                        alt={`${product.name} side view`}
-                                                        loading="lazy"
-                                                        className="absolute inset-0 w-full h-full object-cover object-center opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                                                    />
-                                                )}
-                                            </>
-                                        ) : (
-                                            <ProductVisualStage product={product} heightClass="h-full" />
-                                        )}
-                                    </Link>
-
+                            <EditorialProductCard
+                                key={product.id}
+                                product={product}
+                                isWishlisted={isWishlisted}
+                                onToggleWishlist={(_e, id) => toggleWishlist(id)}
+                                actionSlot={
                                     <button
                                         type="button"
-                                        onClick={() => toggleWishlist(product.id)}
-                                        className={`absolute top-3 right-3 z-20 w-8 h-8 rounded-sm flex items-center justify-center transition cursor-pointer ${
-                                            isWishlisted
-                                                ? 'bg-[#C40A20] text-white'
-                                                : 'bg-white/75 text-[#2C2611]/75 opacity-0 group-hover:opacity-100 hover:bg-white hover:text-[#C40A20]'
+                                        onClick={() => addToCart(product.id)}
+                                        className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold transition cursor-pointer whitespace-nowrap ${
+                                            isAdded
+                                                ? 'bg-emerald-700 text-white'
+                                                : 'bg-[#F6E3A6] text-[#2C2611] hover:bg-white'
                                         }`}
-                                        aria-label={`Wishlist ${product.name}`}
                                     >
-                                        <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
+                                        {isAdded ? (
+                                            <>
+                                                <Check className="w-3.5 h-3.5" /> Added
+                                            </>
+                                        ) : (
+                                            <>
+                                                <ShoppingBag className="w-3.5 h-3.5" /> Add
+                                            </>
+                                        )}
                                     </button>
-                                </div>
-
-                                {/* Clean Unboxed Editorial Details */}
-                                <div className="pt-4 flex-1 flex flex-col justify-between gap-3">
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.16em]">
-                                            <span className="ltj-gold-ink font-medium truncate">
-                                                {product.tier === 'prestige' ? 'Prestige' : product.category?.name || 'Ready-to-Wear'}
-                                                {gallery.length > 1 ? ' · 360°' : ''}
-                                            </span>
-                                            <span className="inline-flex items-center gap-1 text-[#665E41] normal-case tracking-normal text-xs shrink-0">
-                                                <Star className="w-3 h-3 fill-[#C99838] text-[#C99838]" />
-                                                {Number(product.avg_rating || 5).toFixed(1)}
-                                            </span>
-                                        </div>
-
-                                        <Link href={`/products/${product.slug}`} className="block mt-1">
-                                            <h2 className="font-serif text-xl ltj-ink group-hover:underline underline-offset-4 leading-snug truncate">
-                                                {product.name}
-                                            </h2>
-                                        </Link>
-
-                                        <p className="mt-1 text-xs ltj-muted line-clamp-2 leading-relaxed">
-                                            {product.description}
-                                        </p>
-                                    </div>
-
-                                    <div className="space-y-3 pt-2">
-                                        {/* Price + Primary Add CTA */}
-                                        <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#383115]/14">
-                                            <span className="text-base font-medium ltj-ink tabular-nums">
-                                                {symbol}
-                                                {price.toLocaleString(undefined, {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2,
-                                                })}
-                                            </span>
-
+                                }
+                                footerSlot={
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
+                                        {renderBargainTrigger(product)}
+                                        {product.is_exchangeable && (
                                             <button
                                                 type="button"
-                                                onClick={() => addToCart(product.id)}
-                                                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-sm text-[11px] uppercase tracking-[0.14em] font-medium transition cursor-pointer whitespace-nowrap ${
-                                                    isAdded
-                                                        ? 'bg-emerald-800 text-white'
-                                                        : 'bg-[#383115] text-[#FAF5E4] hover:bg-[#4F451D]'
-                                                }`}
+                                                onClick={() => openExchangeModal(product)}
+                                                className="inline-flex items-center gap-1 ltj-muted hover:ltj-ink underline underline-offset-4 transition cursor-pointer"
                                             >
-                                                {isAdded ? (
-                                                    <>
-                                                        <Check className="w-3.5 h-3.5" /> Added
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <ShoppingBag className="w-3.5 h-3.5" /> Add
-                                                    </>
-                                                )}
+                                                Exchange
                                             </button>
-                                        </div>
-
-                                        {/* Quiet Secondary Actions Row */}
-                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
-                                            {renderBargainTrigger(product)}
-                                            {product.is_exchangeable && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openExchangeModal(product)}
-                                                    className="inline-flex items-center gap-1 ltj-muted hover:ltj-ink underline underline-offset-4 transition cursor-pointer"
-                                                >
-                                                    Exchange
-                                                </button>
-                                            )}
-                                            {product.active_exchange_count > 0 && (
-                                                <Link
-                                                    href={`/exchange?product_id=${product.id}`}
-                                                    className="text-sky-800 hover:underline underline-offset-4 transition"
-                                                >
-                                                    {product.active_exchange_count} listed
-                                                </Link>
-                                            )}
-                                            {product.tier === 'prestige' && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setShowcaseItem({
-                                                            badge: '360° / 3D Inspect',
-                                                            title: product.name,
-                                                            subtitle: `${product.sku} · ${product.collection?.name || 'LTJ Prestige'}`,
-                                                            tier: product.tier,
-                                                            product,
-                                                            specs: [
-                                                                ['Edition Tier', 'Prestige Couture'],
-                                                                ['List Valuation', `$${Number(product.base_price).toFixed(2)} USD`],
-                                                                ['Authentication', 'Serialized NFC Chip'],
-                                                                ['Allocation', `${product.stock_qty} remaining`],
-                                                            ],
-                                                        })
-                                                    }
-                                                    className="inline-flex items-center gap-1 ltj-gold-ink hover:ltj-ink underline underline-offset-4 transition cursor-pointer"
-                                                >
-                                                    360° / 3D
-                                                </button>
-                                            )}
-                                            {product.is_customizable && (
-                                                <Link
-                                                    href="/studio"
-                                                    className="ltj-muted hover:ltj-ink underline underline-offset-4 transition"
-                                                >
-                                                    Tailor
-                                                </Link>
-                                            )}
-                                        </div>
+                                        )}
+                                        {product.active_exchange_count > 0 && (
+                                            <Link
+                                                href={`/exchange?product_id=${product.id}`}
+                                                className="text-sky-800 hover:underline underline-offset-4 transition"
+                                            >
+                                                {product.active_exchange_count} listed
+                                            </Link>
+                                        )}
+                                        {product.tier === 'prestige' && (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setShowcaseItem({
+                                                        badge: '360° / 3D Inspect',
+                                                        title: product.name,
+                                                        subtitle: `${product.sku} · ${product.collection?.name || 'LTJ Prestige'}`,
+                                                        tier: product.tier,
+                                                        product,
+                                                        specs: [
+                                                            ['Edition Tier', 'Prestige Couture'],
+                                                            ['List Valuation', `$${Number(product.base_price).toFixed(2)} USD`],
+                                                            ['Authentication', 'Serialized NFC Chip'],
+                                                            ['Allocation', `${product.stock_qty} remaining`],
+                                                        ],
+                                                    })
+                                                }
+                                                className="inline-flex items-center gap-1 ltj-gold-ink hover:ltj-ink underline underline-offset-4 transition cursor-pointer"
+                                            >
+                                                360° / 3D
+                                            </button>
+                                        )}
+                                        {product.is_customizable && (
+                                            <Link
+                                                href="/studio"
+                                                className="ltj-muted hover:ltj-ink underline underline-offset-4 transition"
+                                            >
+                                                Tailor
+                                            </Link>
+                                        )}
                                     </div>
-                                </div>
-                            </article>
+                                }
+                            />
                         );
                     })}
                 </div>

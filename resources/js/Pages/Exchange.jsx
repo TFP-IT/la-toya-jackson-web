@@ -5,6 +5,7 @@ import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import GlassModal from '@/Components/ui/GlassModal';
 import MotionReveal from '@/Components/ui/MotionReveal';
+import EditorialProductCard from '@/Components/home/EditorialProductCard';
 import ProductVisualStage from '@/Components/ui/ProductVisualStage';
 import { ArrowLeftRight, Check, Plus, Repeat, ShieldCheck, X } from 'lucide-react';
 
@@ -380,145 +381,68 @@ export default function Exchange({ listings = [], myListings = [], products = []
                 )}
 
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
-                    {listings.map((item) => {
-                        const gallery = Array.isArray(item.product?.gallery_urls)
-                            ? item.product.gallery_urls
-                            : [];
-                        const primaryImg = gallery[0] || item.product?.thumbnail_url || item.product?.image_url || null;
-                        const alternateImg = gallery.length > 1 ? gallery[1] : null;
-                        const productHref = item.product?.slug ? `/products/${item.product.slug}` : null;
-
-                        return (
-                            <article key={item.id} className="group flex flex-col h-full">
-                                {/* Unboxed 4:5 Studio Image Frame with Hover 2nd Angle */}
-                                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#EFE6DC]">
-                                    {productHref ? (
-                                        <Link href={productHref} className="block w-full h-full">
-                                            {primaryImg && (
-                                                <>
-                                                    <img
-                                                        src={primaryImg}
-                                                        alt={item.product?.name || 'Exchange garment'}
-                                                        loading="lazy"
-                                                        className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-500 ${
-                                                            alternateImg
-                                                                ? 'group-hover:opacity-0'
-                                                                : 'group-hover:scale-[1.03]'
-                                                        }`}
-                                                    />
-                                                    {alternateImg && (
-                                                        <img
-                                                            src={alternateImg}
-                                                            alt={`${item.product?.name || 'Exchange garment'} alternate view`}
-                                                            loading="lazy"
-                                                            className="absolute inset-0 w-full h-full object-cover object-center opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                                                        />
-                                                    )}
-                                                </>
-                                            )}
-                                        </Link>
-                                    ) : (
-                                        primaryImg && (
-                                            <img
-                                                src={primaryImg}
-                                                alt={item.product?.name || 'Exchange garment'}
-                                                loading="lazy"
-                                                className="w-full h-full object-cover object-center"
-                                            />
-                                        )
-                                    )}
-
-                                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-sm bg-[#383115]/86 text-[#FAF5E4] text-[10px] uppercase tracking-[0.16em]">
-                                        {item.listing_type.replaceAll('_', ' ')}
+                    {listings.map((item) => (
+                        <EditorialProductCard
+                            key={item.id}
+                            product={item.product}
+                            topLeftBadge={item.listing_type.replaceAll('_', ' ')}
+                            topRightSlot={
+                                <span className="px-2 py-0.5 rounded-sm bg-white/90 text-[#2C2611] text-[10px] font-mono uppercase">
+                                    {item.condition_grade}
+                                </span>
+                            }
+                            rating={null}
+                            description={`${item.seller?.name || 'LTJ Member'} · ${item.description || ''}`}
+                            priceLabel={
+                                item.listing_type === 'resale' && item.asking_price
+                                    ? `$${Number(item.asking_price).toFixed(2)}`
+                                    : Number(item.credit_amount) > 0
+                                      ? `$${Number(item.credit_amount).toFixed(2)} Credit`
+                                      : item.listing_type === 'swap'
+                                        ? 'Product Swap'
+                                        : item.listing_type.replaceAll('_', ' ')
+                            }
+                            subPriceLabel={
+                                item.listing_type === 'resale' && item.asking_price
+                                    ? `10% fee: $${(Number(item.asking_price) * 0.1).toFixed(2)}`
+                                    : null
+                            }
+                            actionSlot={
+                                item.status === 'active' &&
+                                item.listing_type === 'resale' &&
+                                auth?.user?.id !== item.seller_id ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => buyEscrow(item.id)}
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-[#F6E3A6] text-[#2C2611] text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white transition cursor-pointer whitespace-nowrap"
+                                    >
+                                        <ShieldCheck className="w-3.5 h-3.5" /> Buy Escrow
+                                    </button>
+                                ) : item.status === 'active' &&
+                                  item.listing_type === 'swap' &&
+                                  auth?.user?.id !== item.seller_id ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => openSwapProposal(item)}
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-emerald-700 text-white text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-emerald-800 transition cursor-pointer whitespace-nowrap"
+                                    >
+                                        <ArrowLeftRight className="w-3.5 h-3.5" /> Swap
+                                    </button>
+                                ) : (
+                                    <span className="inline-flex items-center gap-1 text-[11px] text-emerald-300 font-medium">
+                                        <ShieldCheck className="w-3.5 h-3.5" /> Protected
                                     </span>
-
-                                    <span className="absolute top-3 right-3 px-2 py-0.5 rounded-sm bg-white/88 text-[#2C2611] text-[10px] font-mono uppercase">
-                                        {item.condition_grade}
-                                    </span>
-                                </div>
-
-                                {/* Clean Unboxed Editorial Details */}
-                                <div className="pt-4 flex-1 flex flex-col justify-between gap-4">
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.16em]">
-                                            <span className="ltj-gold-ink font-medium truncate">
-                                                {item.seller?.name || 'LTJ Member'}
-                                            </span>
-                                            <span className="ltj-muted shrink-0">
-                                                {item.status.replaceAll('_', ' ')}
-                                            </span>
-                                        </div>
-
-                                        {productHref ? (
-                                            <Link href={productHref} className="block mt-1">
-                                                <h2 className="font-serif text-xl ltj-ink group-hover:underline underline-offset-4 leading-snug truncate">
-                                                    {item.product?.name}
-                                                </h2>
-                                            </Link>
-                                        ) : (
-                                            <h2 className="font-serif text-xl ltj-ink mt-1 leading-snug truncate">
-                                                {item.product?.name}
-                                            </h2>
-                                        )}
-
-                                        {item.target_product && (
-                                            <p className="mt-1.5 text-xs text-sky-800 font-medium line-clamp-1">
-                                                Seeking: {item.target_product.sku} — {item.target_product.name}
-                                            </p>
-                                        )}
-                                        <p className="mt-1.5 text-xs ltj-muted line-clamp-2 leading-relaxed">
-                                            {item.description}
-                                        </p>
-                                    </div>
-
-                                    <div className="pt-3 border-t border-[#383115]/14 flex items-center justify-between gap-3">
-                                        <div>
-                                            <span className="text-base font-medium ltj-ink tabular-nums">
-                                                {item.listing_type === 'resale' && item.asking_price
-                                                    ? `$${Number(item.asking_price).toFixed(2)}`
-                                                    : Number(item.credit_amount) > 0
-                                                      ? `$${Number(item.credit_amount).toFixed(2)} Credit`
-                                                      : item.listing_type === 'swap'
-                                                        ? 'Product Swap'
-                                                        : item.listing_type.replaceAll('_', ' ')}
-                                            </span>
-                                            {item.listing_type === 'resale' && item.asking_price && (
-                                                <span className="block text-[10px] ltj-muted tabular-nums">
-                                                    10% fee: ${(Number(item.asking_price) * 0.1).toFixed(2)}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        {item.status === 'active' &&
-                                        item.listing_type === 'resale' &&
-                                        auth?.user?.id !== item.seller_id ? (
-                                            <button
-                                                type="button"
-                                                onClick={() => buyEscrow(item.id)}
-                                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-[#383115] text-[#FAF5E4] text-[11px] uppercase tracking-[0.14em] font-medium hover:bg-[#4F451D] transition cursor-pointer whitespace-nowrap"
-                                            >
-                                                <ShieldCheck className="w-3.5 h-3.5" /> Buy Escrow
-                                            </button>
-                                        ) : item.status === 'active' &&
-                                          item.listing_type === 'swap' &&
-                                          auth?.user?.id !== item.seller_id ? (
-                                            <button
-                                                type="button"
-                                                onClick={() => openSwapProposal(item)}
-                                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-emerald-800 text-white text-[11px] uppercase tracking-[0.14em] font-medium hover:bg-emerald-900 transition cursor-pointer whitespace-nowrap"
-                                            >
-                                                <ArrowLeftRight className="w-3.5 h-3.5" /> Propose Swap
-                                            </button>
-                                        ) : (
-                                            <span className="inline-flex items-center gap-1 text-xs text-emerald-800 font-medium">
-                                                <ShieldCheck className="w-3.5 h-3.5" /> Protected
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            </article>
-                        );
-                    })}
+                                )
+                            }
+                            footerSlot={
+                                item.target_product && (
+                                    <p className="text-xs text-sky-800 font-medium line-clamp-1">
+                                        Seeking: {item.target_product.sku} — {item.target_product.name}
+                                    </p>
+                                )
+                            }
+                        />
+                    ))}
                 </div>
             </div>
 

@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowRight, Check, ThumbsUp } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
+import EditorialProductCard from '@/Components/home/EditorialProductCard';
 import AnimatedCounter from '@/Components/ui/AnimatedCounter';
 
 export default function Creators({ designs = [], podium = [] }) {
@@ -58,45 +59,17 @@ export default function Creators({ designs = [], podium = [] }) {
                         <div className="grid md:grid-cols-3 gap-7 items-end">
                             {orderedPodium.map((leader) => {
                                 const isFirst = leader.rank === 1;
-                                const thumb = leader.base_product?.thumbnail_url || leader.base_product?.image_url || null;
                                 return (
-                                    <div
-                                        key={leader.id}
-                                        className={`flex flex-col ${isFirst ? 'md:-translate-y-2' : ''}`}
-                                    >
-                                        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#EFE6DC] border border-[#383115]/12">
-                                            {thumb && (
-                                                <img
-                                                    src={thumb}
-                                                    alt={leader.title || leader.base_product?.name}
-                                                    loading="lazy"
-                                                    className="w-full h-full object-cover object-center"
-                                                />
-                                            )}
-                                            <span
-                                                className={`absolute top-3 left-3 px-2.5 py-1 rounded-sm text-[10px] font-mono uppercase tracking-[0.16em] font-semibold ${
-                                                    isFirst
-                                                        ? 'bg-[#383115] text-[#F6E3A6]'
-                                                        : 'bg-white/90 text-[#2C2611]'
-                                                }`}
-                                            >
-                                                Rank 0{leader.rank}
-                                            </span>
-                                        </div>
-
-                                        <div className="pt-3.5 flex items-start justify-between gap-4 border-b border-[#383115]/14 pb-4">
-                                            <div className="min-w-0">
-                                                <h3 className="font-serif text-xl ltj-ink truncate">
-                                                    {leader.title || leader.base_product?.name}
-                                                </h3>
-                                                <div className="text-xs ltj-muted mt-0.5 truncate">
-                                                    {leader.user?.name} · {leader.design_code}
-                                                </div>
-                                            </div>
-                                            <span className="text-sm font-medium ltj-ink tabular-nums shrink-0">
-                                                {Number(leader.votes_count || 0).toLocaleString()} votes
-                                            </span>
-                                        </div>
+                                    <div key={leader.id} className={isFirst ? 'md:-translate-y-2' : ''}>
+                                        <EditorialProductCard
+                                            product={leader.base_product}
+                                            href={null}
+                                            topLeftBadge={`Rank 0${leader.rank}`}
+                                            title={leader.title || leader.base_product?.name}
+                                            description={`${leader.user?.name || 'LTJ Creator'} · ${leader.design_code}`}
+                                            rating={null}
+                                            priceLabel={`${Number(leader.votes_count || 0).toLocaleString()} votes`}
+                                        />
                                     </div>
                                 );
                             })}
@@ -113,82 +86,49 @@ export default function Creators({ designs = [], podium = [] }) {
 
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
                         {designs.map((design) => {
-                            const thumb = design.base_product?.thumbnail_url || design.base_product?.image_url || null;
                             const specs = design.customization_payload
                                 ? Object.entries(design.customization_payload)
-                                : [];
+                                      .map(([k, v]) => `${k.replaceAll('_', ' ')}: ${String(v)}`)
+                                      .join(' · ')
+                                : '';
 
                             return (
-                                <article key={design.id} className="group flex flex-col h-full">
-                                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#EFE6DC]">
-                                        {thumb ? (
-                                            <img
-                                                src={thumb}
-                                                alt={design.title || design.base_product?.name}
-                                                loading="lazy"
-                                                className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center font-serif text-lg ltj-muted">
-                                                {design.design_code}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div className="pt-4 flex-1 flex flex-col justify-between gap-3">
-                                        <div>
-                                            <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.16em]">
-                                                <span className="ltj-gold-ink font-medium">{design.design_code}</span>
-                                                <span className="ltj-muted">
-                                                    {design.status.replaceAll('_', ' ')}
-                                                </span>
-                                            </div>
-
-                                            <h3 className="font-serif text-xl ltj-ink mt-1 truncate">
-                                                {design.title || design.base_product?.name}
-                                            </h3>
-
-                                            <p className="text-xs ltj-muted mt-0.5 truncate">
-                                                by {design.user?.name} ({design.user?.membership_tier})
-                                            </p>
-
-                                            {specs.length > 0 && (
-                                                <p className="text-xs ltj-muted mt-2 line-clamp-2">
-                                                    {specs
-                                                        .map(([k, v]) => `${k.replaceAll('_', ' ')}: ${String(v)}`)
-                                                        .join(' · ')}
-                                                </p>
+                                <EditorialProductCard
+                                    key={design.id}
+                                    product={design.base_product}
+                                    href={null}
+                                    topLeftBadge={`${design.design_code} · ${design.status.replaceAll('_', ' ')}`}
+                                    title={design.title || design.base_product?.name}
+                                    rating={null}
+                                    description={`by ${design.user?.name} (${design.user?.membership_tier})${specs ? ` — ${specs}` : ''}`}
+                                    priceLabel={
+                                        <span>
+                                            <AnimatedCounter value={design.votes_count} /> votes
+                                        </span>
+                                    }
+                                    actionSlot={
+                                        <button
+                                            type="button"
+                                            disabled={design.has_voted}
+                                            onClick={() => vote(design.id)}
+                                            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold transition whitespace-nowrap ${
+                                                design.has_voted
+                                                    ? 'bg-emerald-700 text-white cursor-default'
+                                                    : 'bg-[#F6E3A6] text-[#2C2611] hover:bg-white cursor-pointer'
+                                            }`}
+                                        >
+                                            {design.has_voted ? (
+                                                <>
+                                                    <Check className="w-3.5 h-3.5" /> Voted
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <ThumbsUp className="w-3.5 h-3.5" /> Vote
+                                                </>
                                             )}
-                                        </div>
-
-                                        <div className="pt-3 border-t border-[#383115]/14 flex items-center justify-between gap-3">
-                                            <span className="text-sm font-medium ltj-ink tabular-nums">
-                                                <AnimatedCounter value={design.votes_count} /> votes
-                                            </span>
-
-                                            <button
-                                                type="button"
-                                                disabled={design.has_voted}
-                                                onClick={() => vote(design.id)}
-                                                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-sm text-[11px] uppercase tracking-[0.14em] font-medium transition whitespace-nowrap ${
-                                                    design.has_voted
-                                                        ? 'bg-emerald-800 text-white cursor-default'
-                                                        : 'bg-[#383115] text-[#FAF5E4] hover:bg-[#4F451D] cursor-pointer'
-                                                }`}
-                                            >
-                                                {design.has_voted ? (
-                                                    <>
-                                                        <Check className="w-3.5 h-3.5" /> Voted
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <ThumbsUp className="w-3.5 h-3.5" /> Vote
-                                                    </>
-                                                )}
-                                            </button>
-                                        </div>
-                                    </div>
-                                </article>
+                                        </button>
+                                    }
+                                />
                             );
                         })}
                     </div>

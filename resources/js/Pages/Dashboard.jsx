@@ -3,6 +3,7 @@ import { Award, CheckCircle2, Coins, Heart, HeartHandshake, MapPin, Plus, Repeat
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import MemberPassCard from '@/Components/shop/MemberPassCard';
+import EditorialProductCard from '@/Components/home/EditorialProductCard';
 import AnimatedCounter from '@/Components/ui/AnimatedCounter';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
@@ -343,54 +344,28 @@ export default function Dashboard({
                             </div>
 
                             {wishlists.length > 0 ? (
-                                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                                     {wishlists.map((wish) => {
                                         const prod = wish.product;
                                         if (!prod) {
                                             return null;
                                         }
                                         return (
-                                            <div key={wish.id} className="ltj-glass-well rounded-sm p-4 flex flex-col justify-between gap-4 border border-[#383115]/14">
-                                                <div className="relative">
-                                                    <Link href={`/products/${prod.slug}`}>
-                                                        <ProductVisualStage product={prod} heightClass="h-60" />
-                                                    </Link>
+                                            <EditorialProductCard
+                                                key={wish.id}
+                                                product={prod}
+                                                isWishlisted
+                                                onToggleWishlist={(_e, id) => toggleWishlist(id)}
+                                                actionSlot={
                                                     <button
                                                         type="button"
-                                                        onClick={() => toggleWishlist(prod.id)}
-                                                        className="absolute top-2.5 right-2.5 w-8 h-8 rounded-sm bg-rose-600/90 border border-rose-400 text-white flex items-center justify-center hover:bg-rose-700 transition cursor-pointer"
-                                                        aria-label="Remove from wishlist"
+                                                        onClick={() => quickAddToBag(prod.id)}
+                                                        className="px-3.5 py-1.5 rounded-sm bg-[#F6E3A6] text-[#2C2611] hover:bg-white text-[11px] uppercase tracking-[0.14em] font-semibold transition cursor-pointer whitespace-nowrap"
                                                     >
-                                                        <Heart className="w-3.5 h-3.5 fill-current" />
+                                                        + Add
                                                     </button>
-                                                </div>
-
-                                                <div>
-                                                    <Link
-                                                        href={`/products/${prod.slug}`}
-                                                        className="font-serif text-lg ltj-ink hover:ltj-gold-ink line-clamp-1"
-                                                    >
-                                                        {prod.name}
-                                                    </Link>
-                                                    <div className="mt-2 flex items-center justify-between">
-                                                        <span className="font-mono text-sm font-semibold ltj-gold-ink tabular-nums">
-                                                            {currency?.symbol || '$'}
-                                                            {(Number(prod.final_price || prod.base_price || 0) * (currency?.rate || 1)).toLocaleString(
-                                                                undefined,
-                                                                { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                                                            )}
-                                                        </span>
-                                                        <GlassButton
-                                                            type="button"
-                                                            variant="primary"
-                                                            size="sm"
-                                                            onClick={() => quickAddToBag(prod.id)}
-                                                        >
-                                                            + Add
-                                                        </GlassButton>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                                }
+                                            />
                                         );
                                     })}
                                 </div>
