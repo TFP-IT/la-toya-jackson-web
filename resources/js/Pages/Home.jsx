@@ -83,7 +83,7 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
                     </div>
                 </div>
 
-                <div className="border-t border-white/10 bg-black/40">
+                <div className="border-t border-white/10 bg-black/25">
                     <div className="max-w-[1440px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
                         <div className="flex items-center gap-3">
                             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#E7C888]">
@@ -179,7 +179,7 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
             </section>
 
             {/* Velvet Champagne Couture Showcase Band */}
-            <section className="bg-black/45 border-y border-[#E7C888]/20">
+            <section className="bg-black/25 border-y border-[#E7C888]/25">
                 <div className="max-w-[1440px] mx-auto px-6 py-24">
                     <MotionReveal className="text-center max-w-2xl mx-auto mb-14">
                         <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#E7C888]">
