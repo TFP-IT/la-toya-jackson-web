@@ -1,10 +1,10 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import GlassModal from '@/Components/ui/GlassModal';
-import { Award, Coins, HeartHandshake, Repeat, ShoppingBag, Sparkles, Tag } from 'lucide-react';
+import { Award, Coins, HeartHandshake, Repeat, ShoppingBag, Tag } from 'lucide-react';
 
 export default function Dashboard({
     transactions = [],
@@ -68,70 +68,70 @@ export default function Dashboard({
 
     return (
         <AppLayout>
-            <Head title="Member Dashboard" />
+            <Head title="Member Account" />
 
             <div className="max-w-7xl mx-auto px-6 py-16 space-y-10">
                 <div>
-                    <span className="text-[10px] font-mono uppercase tracking-[0.26em] text-[#C8A96E]">
-                        IdentityCRM & Loyalty
+                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#72532B]">
+                        Member Account
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F6F2EB]">
+                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#161618]">
                         Welcome back, {user?.name}
                     </h1>
-                    <p className="mt-2 text-sm text-white/60">
-                        Manage your LTJ Points Wallet, LTJ 365 Anniversary Credits, Bargain Offers, Product Exchanges, and verified Humanity Impact IDs.
+                    <p className="mt-2 text-sm text-[#5E5B55]">
+                        Review your points balance, store credits, price offers, product exchanges, and verified order contributions.
                     </p>
                 </div>
 
-                {/* 3D Bento KPI Cards */}
+                {/* KPI Summary */}
                 <div className="grid md:grid-cols-3 gap-6">
                     <GlassCard variant="prestige" tilt className="p-6">
-                        <div className="flex items-center justify-between text-[#DFC38D] font-mono text-[11px] uppercase tracking-[0.18em]">
-                            <span>LTJ Points Wallet</span>
+                        <div className="flex items-center justify-between text-[#72532B] font-mono text-[11px] uppercase tracking-[0.16em]">
+                            <span>LTJ Points</span>
                             <Coins className="w-4 h-4" />
                         </div>
-                        <div className="mt-4 text-4xl font-serif text-[#F6F2EB] tabular-nums">
+                        <div className="mt-4 text-4xl font-serif text-[#161618] tabular-nums">
                             {Number(user?.points_balance || 0).toLocaleString()}
                         </div>
-                        <p className="mt-1 text-xs text-white/50">Closed-loop loyalty ledger</p>
+                        <p className="mt-1 text-xs text-[#5E5B55]">Available rewards balance</p>
                     </GlassCard>
 
                     <GlassCard variant="elevated" tilt className="p-6">
-                        <div className="flex items-center justify-between text-sky-300 font-mono text-[11px] uppercase tracking-[0.18em]">
-                            <span>LTJ 365 Tier & Credit</span>
-                            <Award className="w-4 h-4" />
+                        <div className="flex items-center justify-between text-slate-700 font-mono text-[11px] uppercase tracking-[0.16em]">
+                            <span>Membership & Store Credit</span>
+                            <Award className="w-4 h-4 text-[#8C6A3D]" />
                         </div>
                         <div className="mt-4 flex items-baseline gap-3">
-                            <span className="text-3xl font-serif text-[#F6F2EB] capitalize">
+                            <span className="text-3xl font-serif text-[#161618] capitalize">
                                 {user?.membership_tier}
                             </span>
-                            <span className="font-mono text-lg font-medium text-[#DFC38D]">
+                            <span className="font-mono text-lg font-medium text-[#72532B]">
                                 ${Number(user?.anniversary_credit_balance || 0).toFixed(2)}
                             </span>
                         </div>
-                        <p className="mt-1 text-xs text-white/50">Annual anniversary & trade-in credit</p>
+                        <p className="mt-1 text-xs text-[#5E5B55]">Anniversary & trade-in balance</p>
                     </GlassCard>
 
                     <GlassCard variant="emerald" tilt className="p-6">
-                        <div className="flex items-center justify-between text-emerald-300 font-mono text-[11px] uppercase tracking-[0.18em]">
-                            <span>Humanity Impacts</span>
+                        <div className="flex items-center justify-between text-[#1E4D3B] font-mono text-[11px] uppercase tracking-[0.16em]">
+                            <span>Humanity Contributions</span>
                             <HeartHandshake className="w-4 h-4" />
                         </div>
-                        <div className="mt-4 text-4xl font-serif text-[#F6F2EB] tabular-nums">
+                        <div className="mt-4 text-4xl font-serif text-[#161618] tabular-nums">
                             {humanityImpacts.length}
                         </div>
-                        <p className="mt-1 text-xs text-emerald-200/75">Buy One, Give One contribution IDs</p>
+                        <p className="mt-1 text-xs text-[#5E5B55]">Order-matched allocations</p>
                     </GlassCard>
                 </div>
 
-                {/* My Bargain Offers */}
+                {/* Price Offers */}
                 {bargainOffers.length > 0 && (
                     <GlassCard variant="prestige" className="p-6 md:p-7">
-                        <h2 className="font-serif text-2xl text-[#F6F2EB] mb-5 flex items-center gap-2">
-                            <Tag className="w-5 h-5 text-[#C8A96E]" /> My Bargain Offers
+                        <h2 className="font-serif text-2xl text-[#161618] mb-5 flex items-center gap-2">
+                            <Tag className="w-5 h-5 text-[#8C6A3D]" /> Price Offers
                         </h2>
                         {errors?.offered_price && (
-                            <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-2 text-xs text-rose-200">
+                            <div className="mb-4 rounded-xl border border-rose-800/25 bg-rose-50 px-4 py-2 text-xs text-[#881337]">
                                 {errors.offered_price}
                             </div>
                         )}
@@ -146,31 +146,31 @@ export default function Dashboard({
                                 return (
                                     <div
                                         key={offer.id}
-                                        className="rounded-xl ltj-glass-well p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                                        className="rounded-xl ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
                                     >
                                         <div>
                                             <div className="flex items-center gap-2">
-                                                <span className="font-mono text-xs text-[#DFC38D]">
+                                                <span className="font-mono text-xs text-[#72532B]">
                                                     {offer.product?.sku}
                                                 </span>
-                                                <span className="text-[10px] uppercase px-2.5 py-0.5 rounded-full bg-white/10 text-white/85">
+                                                <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full ltj-glass-well text-[#161618]">
                                                     {displayStatus}
                                                 </span>
-                                                <span className="font-mono text-[10px] text-white/45">
+                                                <span className="font-mono text-[10px] text-[#5E5B55]">
                                                     Attempt #{offer.attempts}
                                                 </span>
                                             </div>
-                                            <div className="text-sm font-medium text-[#F6F2EB] mt-1">
+                                            <div className="text-sm font-medium text-[#161618] mt-1">
                                                 {offer.product?.name}
                                             </div>
-                                            <div className="text-xs text-white/55 mt-0.5">
+                                            <div className="text-xs text-[#5E5B55] mt-0.5">
                                                 List: ${Number(offer.product?.base_price || 0).toFixed(2)} · Offered: $
                                                 {Number(offer.offered_price).toFixed(2)}
                                                 {offer.counter_price &&
                                                     ` · Counter: $${Number(offer.counter_price).toFixed(2)}`}
                                             </div>
                                             {offer.rejection_reason && (
-                                                <div className="text-xs text-rose-300 mt-1">
+                                                <div className="text-xs text-[#881337] mt-1">
                                                     Seller note: {offer.rejection_reason}
                                                 </div>
                                             )}
@@ -189,12 +189,12 @@ export default function Dashboard({
                                             )}
 
                                             {offer.redeemed_at && (
-                                                <span className="font-mono text-xs text-emerald-300">Redeemed</span>
+                                                <span className="font-mono text-xs text-[#1E4D3B]">Redeemed</span>
                                             )}
 
                                             {isExpired && (
                                                 <GlassButton href="/shop" variant="glass" size="sm">
-                                                    Start Fresh Bargain
+                                                    Start Fresh Offer
                                                 </GlassButton>
                                             )}
 
@@ -231,11 +231,11 @@ export default function Dashboard({
                                                                     [offer.id]: e.target.value,
                                                                 }))
                                                             }
-                                                            className="w-28 rounded-xl ltj-input-glass px-3 py-1.5 text-xs font-mono text-[#DFC38D]"
+                                                            className="w-28 rounded-xl ltj-input-glass px-3 py-1.5 text-xs font-mono"
                                                         />
                                                         <GlassButton
                                                             type="button"
-                                                            variant="gold"
+                                                            variant="primary"
                                                             size="sm"
                                                             onClick={() => submitReoffer(offer)}
                                                         >
@@ -251,56 +251,56 @@ export default function Dashboard({
                     </GlassCard>
                 )}
 
-                {/* My Product Exchanges & Trade-Ins */}
+                {/* Product Exchanges & Trade-Ins */}
                 {exchangeRequests.length > 0 && (
                     <GlassCard variant="emerald" className="p-6 md:p-7">
-                        <h2 className="font-serif text-2xl text-[#F6F2EB] mb-5 flex items-center gap-2">
-                            <Repeat className="w-5 h-5 text-emerald-300" /> My Product Exchanges & Trade-Ins
+                        <h2 className="font-serif text-2xl text-[#161618] mb-5 flex items-center gap-2">
+                            <Repeat className="w-5 h-5 text-[#1E4D3B]" /> Exchanges & Trade-Ins
                         </h2>
                         <div className="space-y-3">
                             {exchangeRequests.map((ex) => (
                                 <div
                                     key={ex.id}
-                                    className="rounded-xl ltj-glass-well p-4 flex flex-col md:flex-row md:items-center justify-between gap-3"
+                                    className="rounded-xl ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-3"
                                 >
                                     <div>
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-200">
+                                            <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-950/[0.06] border border-emerald-800/20 text-[#1E4D3B]">
                                                 {ex.listing_type.replaceAll('_', ' ')}
                                             </span>
-                                            <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-white/85">
+                                            <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full ltj-glass-well text-[#161618]">
                                                 {ex.status.replaceAll('_', ' ')}
                                             </span>
                                             {ex.order?.order_number && (
-                                                <span className="font-mono text-[11px] text-white/55">
+                                                <span className="font-mono text-[11px] text-[#5E5B55]">
                                                     Orig: {ex.order.order_number}
                                                 </span>
                                             )}
                                             {ex.settlement_order?.order_number && (
-                                                <span className="font-mono text-[11px] text-[#DFC38D]">
+                                                <span className="font-mono text-[11px] text-[#72532B]">
                                                     Replacement: {ex.settlement_order.order_number} (
                                                     {ex.settlement_order.fulfillment_status})
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="text-sm font-medium text-[#F6F2EB] mt-1.5">
+                                        <div className="text-sm font-medium text-[#161618] mt-1.5">
                                             {ex.product?.name}
                                             {ex.target_product && ` → ${ex.target_product.name}`}
                                         </div>
                                         {ex.admin_notes && (
-                                            <div className="text-xs text-white/60 mt-1">
-                                                Admin note: {ex.admin_notes}
+                                            <div className="text-xs text-[#5E5B55] mt-1">
+                                                Note: {ex.admin_notes}
                                             </div>
                                         )}
                                     </div>
                                     <div className="font-mono text-xs text-right">
                                         {Number(ex.credit_amount) > 0 && (
-                                            <div className="text-emerald-300 font-semibold">
+                                            <div className="text-[#1E4D3B] font-semibold">
                                                 +${Number(ex.credit_amount).toFixed(2)} Credit
                                             </div>
                                         )}
                                         {Number(ex.price_difference) > 0 && (
-                                            <div className="text-[#DFC38D] font-semibold">
+                                            <div className="text-[#72532B] font-semibold">
                                                 Upgrade: +${Number(ex.price_difference).toFixed(2)}
                                             </div>
                                         )}
@@ -312,10 +312,9 @@ export default function Dashboard({
                 )}
 
                 <div className="grid lg:grid-cols-2 gap-8">
-                    {/* Humanity Impact IDs */}
                     <GlassCard className="p-6 md:p-7">
-                        <h2 className="font-serif text-2xl text-[#F6F2EB] mb-5 flex items-center gap-2">
-                            <HeartHandshake className="w-5 h-5 text-emerald-400" /> Humanity Impact Ledger
+                        <h2 className="font-serif text-2xl text-[#161618] mb-5 flex items-center gap-2">
+                            <HeartHandshake className="w-5 h-5 text-[#1E4D3B]" /> Humanity Contributions
                         </h2>
                         <div className="space-y-3">
                             {humanityImpacts.map((impact) => (
@@ -324,31 +323,30 @@ export default function Dashboard({
                                     className="rounded-xl ltj-glass-well p-4 flex items-center justify-between gap-4"
                                 >
                                     <div>
-                                        <span className="font-mono text-xs text-emerald-300">
+                                        <span className="font-mono text-xs text-[#1E4D3B]">
                                             {impact.contribution_code}
                                         </span>
-                                        <div className="text-sm font-medium text-[#F6F2EB] mt-0.5">
+                                        <div className="text-sm font-medium text-[#161618] mt-0.5">
                                             {impact.donated_item_category}
                                         </div>
-                                        <div className="text-xs text-white/50">
+                                        <div className="text-xs text-[#5E5B55]">
                                             {impact.partner_name} · {impact.territory}
                                         </div>
                                     </div>
-                                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-200">
+                                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-emerald-950/[0.06] border border-emerald-800/20 text-[#1E4D3B]">
                                         {impact.status}
                                     </span>
                                 </div>
                             ))}
                             {humanityImpacts.length === 0 && (
-                                <p className="text-sm text-white/50">No humanity contributions recorded yet.</p>
+                                <p className="text-sm text-[#5E5B55]">No contributions recorded yet.</p>
                             )}
                         </div>
                     </GlassCard>
 
-                    {/* Wallet Transactions */}
                     <GlassCard className="p-6 md:p-7">
-                        <h2 className="font-serif text-2xl text-[#F6F2EB] mb-5 flex items-center gap-2">
-                            <Sparkles className="w-5 h-5 text-[#C8A96E]" /> Recent Wallet Activity
+                        <h2 className="font-serif text-2xl text-[#161618] mb-5 flex items-center gap-2">
+                            <Coins className="w-5 h-5 text-[#8C6A3D]" /> Wallet Activity
                         </h2>
                         <div className="space-y-3">
                             {transactions.map((tx) => (
@@ -357,14 +355,14 @@ export default function Dashboard({
                                     className="rounded-xl ltj-glass-well p-4 flex items-center justify-between gap-4"
                                 >
                                     <div>
-                                        <div className="text-sm font-medium text-[#F6F2EB]">{tx.reason}</div>
-                                        <div className="font-mono text-[11px] text-white/45 uppercase tracking-wider mt-0.5">
+                                        <div className="text-sm font-medium text-[#161618]">{tx.reason}</div>
+                                        <div className="font-mono text-[11px] text-[#5E5B55] uppercase tracking-wider mt-0.5">
                                             {tx.wallet_type.replaceAll('_', ' ')}
                                         </div>
                                     </div>
                                     <span
                                         className={`font-mono font-semibold text-sm ${
-                                            tx.type === 'credit' ? 'text-emerald-300' : 'text-rose-300'
+                                            tx.type === 'credit' ? 'text-[#1E4D3B]' : 'text-[#881337]'
                                         }`}
                                     >
                                         {tx.type === 'credit' ? '+' : '-'}
@@ -373,7 +371,7 @@ export default function Dashboard({
                                 </div>
                             ))}
                             {transactions.length === 0 && (
-                                <p className="text-sm text-white/50">No wallet transactions yet.</p>
+                                <p className="text-sm text-[#5E5B55]">No wallet transactions yet.</p>
                             )}
                         </div>
                     </GlassCard>
@@ -381,27 +379,27 @@ export default function Dashboard({
 
                 {/* Orders */}
                 <GlassCard className="p-6 md:p-7">
-                    <h2 className="font-serif text-2xl text-[#F6F2EB] mb-5 flex items-center gap-2">
-                        <ShoppingBag className="w-5 h-5 text-[#C8A96E]" /> Recent Orders
+                    <h2 className="font-serif text-2xl text-[#161618] mb-5 flex items-center gap-2">
+                        <ShoppingBag className="w-5 h-5 text-[#8C6A3D]" /> Order History
                     </h2>
                     <div className="space-y-4">
                         {orders.map((order) => (
                             <div key={order.id} className="rounded-xl ltj-glass-well p-4 space-y-3">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div className="flex items-center gap-3 flex-wrap">
-                                        <span className="font-mono text-xs text-[#DFC38D]">
+                                        <span className="font-mono text-xs text-[#72532B] font-medium">
                                             {order.order_number}
                                         </span>
-                                        <span className="uppercase text-[10px] px-2.5 py-0.5 rounded-full bg-white/10 text-white/80">
+                                        <span className="uppercase text-[10px] px-2.5 py-0.5 rounded-full bg-white/75 border border-[#161618]/10 text-[#161618]">
                                             {order.order_type}
                                         </span>
-                                        <span className="font-mono uppercase text-[10px] text-emerald-300">
+                                        <span className="font-mono uppercase text-[10px] text-[#1E4D3B]">
                                             {order.fulfillment_status}
                                         </span>
                                     </div>
-                                    <div className="font-mono text-xs text-white/65">
+                                    <div className="font-mono text-xs text-[#5E5B55]">
                                         Total:{' '}
-                                        <strong className="text-[#F6F2EB]">
+                                        <strong className="text-[#161618]">
                                             ${Number(order.total_amount).toFixed(2)}
                                         </strong>
                                         {order.humanity_contribution_id &&
@@ -410,17 +408,17 @@ export default function Dashboard({
                                 </div>
 
                                 {order.items?.length > 0 && (
-                                    <div className="pt-3 border-t border-white/10 space-y-2">
+                                    <div className="pt-3 border-t border-[#161618]/10 space-y-2">
                                         {order.items.map((item) => (
                                             <div
                                                 key={item.id}
                                                 className="flex flex-wrap items-center justify-between gap-3 text-xs"
                                             >
                                                 <div>
-                                                    <span className="text-[#F6F2EB] font-medium">
+                                                    <span className="text-[#161618] font-medium">
                                                         {item.product_name}
                                                     </span>
-                                                    <span className="font-mono text-white/45 ml-2">
+                                                    <span className="font-mono text-[#5E5B55] ml-2">
                                                         ({item.sku}) · Qty {item.quantity} · $
                                                         {Number(item.unit_price).toFixed(2)}
                                                     </span>
@@ -432,10 +430,10 @@ export default function Dashboard({
                                                         size="sm"
                                                         onClick={() => openOrderExchange(order, item)}
                                                     >
-                                                        <Repeat className="w-3 h-3 text-[#C8A96E]" /> Exchange Product
+                                                        <Repeat className="w-3 h-3 text-[#8C6A3D]" /> Exchange Product
                                                     </GlassButton>
                                                 ) : item.has_exchange_request ? (
-                                                    <span className="font-mono text-emerald-300 text-[11px]">
+                                                    <span className="font-mono text-[#1E4D3B] text-[11px]">
                                                         Exchange Requested
                                                     </span>
                                                 ) : null}
@@ -446,17 +444,16 @@ export default function Dashboard({
                             </div>
                         ))}
                         {orders.length === 0 && (
-                            <p className="py-4 text-white/50 text-center text-sm">No orders yet.</p>
+                            <p className="py-4 text-[#5E5B55] text-center text-sm">No orders yet.</p>
                         )}
                     </div>
                 </GlassCard>
             </div>
 
-            {/* Post-Purchase Order Exchange Modal */}
             <GlassModal
                 open={Boolean(exchangeTarget)}
                 onClose={() => setExchangeTarget(null)}
-                badge="Order Item Exchange Request"
+                badge="Order Item Exchange"
                 badgeIcon={Repeat}
                 badgeTone="emerald"
                 title={exchangeTarget?.item?.product_name}
@@ -471,14 +468,14 @@ export default function Dashboard({
                 {exchangeTarget && (
                     <>
                         {(errors?.target_product_id || errors?.exchange_reason || errors?.condition_grade) && (
-                            <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-xs text-rose-200">
+                            <div className="mt-4 rounded-xl border border-rose-800/25 bg-rose-50 px-4 py-2.5 text-xs text-[#881337]">
                                 {errors.target_product_id || errors.exchange_reason || errors.condition_grade}
                             </div>
                         )}
 
                         <form onSubmit={submitOrderExchange} className="mt-5 space-y-4">
                             <div>
-                                <label className="block text-xs text-white/60 mb-1.5">Exchange For Product</label>
+                                <label className="block text-xs text-[#5E5B55] mb-1.5">Exchange For Product</label>
                                 <select
                                     value={exchangeForm.target_product_id}
                                     onChange={(e) =>
@@ -497,7 +494,7 @@ export default function Dashboard({
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs text-white/60 mb-1.5">Exchange Reason</label>
+                                    <label className="block text-xs text-[#5E5B55] mb-1.5">Exchange Reason</label>
                                     <select
                                         value={exchangeForm.exchange_reason}
                                         onChange={(e) =>
@@ -512,7 +509,7 @@ export default function Dashboard({
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs text-white/60 mb-1.5">Item Condition</label>
+                                    <label className="block text-xs text-[#5E5B55] mb-1.5">Item Condition</label>
                                     <select
                                         value={exchangeForm.condition_grade}
                                         onChange={(e) =>
@@ -528,11 +525,11 @@ export default function Dashboard({
                                 </div>
                             </div>
 
-                            <div className="ltj-glass-well rounded-xl p-3.5 text-xs text-white/75 flex justify-between">
+                            <div className="ltj-glass-well rounded-xl p-3.5 text-xs text-[#5E5B55] flex justify-between">
                                 <span>Settlement Adjustment</span>
                                 <span
                                     className={`font-mono font-semibold ${
-                                        orderExchangeDiff < 0 ? 'text-emerald-300' : 'text-[#DFC38D]'
+                                        orderExchangeDiff < 0 ? 'text-[#1E4D3B]' : 'text-[#161618]'
                                     }`}
                                 >
                                     {orderExchangeDiff > 0
@@ -553,7 +550,7 @@ export default function Dashboard({
                                 className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
                             />
 
-                            <GlassButton type="submit" variant="gold" size="lg" className="w-full">
+                            <GlassButton type="submit" variant="primary" size="lg" className="w-full">
                                 Submit Exchange Request
                             </GlassButton>
                         </form>

@@ -5,7 +5,7 @@ import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import HeroPrism3D from '@/Components/ui/HeroPrism3D';
 import ProductVisualStage from '@/Components/ui/ProductVisualStage';
-import { ArrowUpRight, Crown, HeartHandshake, Palette, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, HeartHandshake, Palette, ShieldCheck } from 'lucide-react';
 
 function useCountdown(targetDate) {
     const target = useMemo(
@@ -30,128 +30,123 @@ function useCountdown(targetDate) {
 
 export default function Home({ every45Drop, featuredFast = [], featuredPrestige = [], metrics = {} }) {
     const countdown = useCountdown(every45Drop?.launch_date);
-    const impactTotal = (metrics.humanityImpacts || 0) + 12480;
+    const impactCount = metrics.humanityImpacts || 0;
 
     return (
         <AppLayout>
-            <Head title="The Fashion Democracy" />
+            <Head title="Collection & Atelier" />
 
-            {/* Asymmetric Architectural 3D Glass Hero */}
-            <section className="relative overflow-hidden border-b border-white/[0.08]">
+            {/* Editorial Split Hero */}
+            <section className="relative overflow-hidden border-b border-[#161618]/10">
                 <div className="max-w-[1440px] mx-auto px-6 py-16 md:py-24 lg:py-28">
                     <div className="grid lg:grid-cols-12 items-center gap-12 lg:gap-10">
-                        {/* Left Editorial Statement */}
                         <div className="lg:col-span-7 text-center lg:text-left">
-                            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full ltj-glass-well text-[10px] font-mono uppercase tracking-[0.32em] text-[#DFC38D] mb-7">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#C8A96E]" />
+                            <span className="inline-block font-mono text-[10px] uppercase tracking-[0.26em] text-[#72532B] mb-5">
                                 La Toya Jackson · Maison FAST
-                            </div>
+                            </span>
 
-                            <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl xl:text-[5.25rem] font-normal tracking-tight leading-[0.98] text-[#F6F2EB]">
-                                The Fashion{' '}
-                                <span className="italic text-[#DFC38D] block sm:inline">Democracy</span>
+                            <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl font-normal tracking-tight leading-[1.02] text-[#161618]">
+                                Co-Created Tailoring.{' '}
+                                <span className="italic text-[#8C6A3D] block sm:inline">Built to Endure.</span>
                             </h1>
 
-                            <p className="mt-7 text-sm md:text-base text-white/65 max-w-xl mx-auto lg:mx-0 leading-relaxed tracking-wide">
-                                Fashion for All. Designed by All. Co-create signature silhouettes, authenticate serialized Prestige couture, and power verified Buy One, Give One humanitarian impact.
+                            <p className="mt-6 text-sm md:text-base text-[#5E5B55] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                                Ready-to-wear capsules released every 45 days, customizable atelier garments, NFC-verified couture editions, and direct order-matched giving.
                             </p>
 
-                            <div className="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-4">
-                                <GlassButton href="/shop" variant="ivory" size="lg" rounded="xl">
-                                    Explore Collection <ArrowUpRight className="w-3.5 h-3.5" />
+                            <div className="mt-9 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                                <GlassButton href="/shop" variant="primary" size="lg" rounded="xl">
+                                    Explore Catalog <ArrowUpRight className="w-3.5 h-3.5" />
                                 </GlassButton>
                                 <GlassButton href="/studio" variant="glass" size="lg" rounded="xl">
-                                    <Palette className="w-3.5 h-3.5 text-[#C8A96E]" /> Enter Studio
+                                    <Palette className="w-3.5 h-3.5 text-[#8C6A3D]" /> Open Atelier
                                 </GlassButton>
                             </div>
 
-                            {/* Architectural Telemetry Dock */}
-                            <div className="mt-12 grid grid-cols-3 gap-3 max-w-lg mx-auto lg:mx-0">
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3 text-left">
-                                    <div className="font-mono text-lg sm:text-xl text-[#DFC38D] tabular-nums">
+                            {/* Live House Summary */}
+                            <div className="mt-12 grid grid-cols-3 gap-3.5 max-w-lg mx-auto lg:mx-0">
+                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left">
+                                    <div className="font-mono text-lg sm:text-xl text-[#161618] tabular-nums">
                                         {metrics.communityDesigns || 0}
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.18em] text-white/50 mt-0.5">
-                                        Creator Concepts
+                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#5E5B55] mt-0.5">
+                                        Community Designs
                                     </div>
                                 </div>
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3 text-left">
-                                    <div className="font-mono text-lg sm:text-xl text-[#F6F2EB] tabular-nums">
+                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left">
+                                    <div className="font-mono text-lg sm:text-xl text-[#161618] tabular-nums">
                                         {metrics.activeAuctions || 0}
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.18em] text-white/50 mt-0.5">
-                                        Live Vault Auctions
+                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#5E5B55] mt-0.5">
+                                        Archive Lots
                                     </div>
                                 </div>
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3 text-left">
-                                    <div className="font-mono text-lg sm:text-xl text-emerald-300 tabular-nums">
-                                        1:1
+                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left">
+                                    <div className="font-mono text-lg sm:text-xl text-[#1E4D3B] tabular-nums">
+                                        {impactCount}
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.18em] text-white/50 mt-0.5">
-                                        Verified Impact
+                                    <div className="text-[10px] uppercase tracking-[0.14em] text-[#5E5B55] mt-0.5">
+                                        Verified Impacts
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Right Interactive 3D Glass Prism Monolith */}
                         <div className="lg:col-span-5">
                             <HeroPrism3D
                                 every45Drop={every45Drop}
                                 countdown={countdown}
-                                humanityCount={impactTotal}
+                                humanityCount={impactCount}
                             />
                         </div>
                     </div>
                 </div>
 
-                {/* Release Action Dock */}
-                <div className="border-t border-white/[0.08] bg-black/45 backdrop-blur-md">
+                <div className="border-t border-[#161618]/10 bg-white/45 backdrop-blur-sm">
                     <div className="max-w-[1440px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
                         <div className="flex items-center gap-3">
-                            <span className="text-[10px] font-mono uppercase tracking-[0.26em] text-[#C8A96E]">
-                                Active Sprint
+                            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#72532B]">
+                                Current Release
                             </span>
-                            <span className="text-white/75">{every45Drop?.name || 'Every 45 - Drop 01'}</span>
+                            <span className="text-[#161618] font-medium">
+                                {every45Drop?.name || 'Every 45 - Drop 01'}
+                            </span>
                         </div>
                         <Link
                             href="/creators"
-                            className="text-[10px] uppercase tracking-[0.24em] text-[#DFC38D] hover:text-white inline-flex items-center gap-1.5 transition"
+                            className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#161618] hover:text-[#8C6A3D] inline-flex items-center gap-1.5 transition"
                         >
-                            Vote On Drop 02 <ArrowUpRight className="w-3.5 h-3.5" />
+                            Vote on Upcoming Pieces <ArrowUpRight className="w-3.5 h-3.5" />
                         </Link>
                     </div>
                 </div>
             </section>
 
-            {/* The 6 Pillars — 3D Sculpted Bento Matrix */}
-            <section className="max-w-[1440px] mx-auto px-6 pt-20 pb-6">
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {/* Editorial House Structure (3 Clean Pillars) */}
+            <section className="max-w-[1440px] mx-auto px-6 pt-20 pb-4">
+                <div className="grid md:grid-cols-3 gap-5">
                     {[
-                        ['01', 'Design', 'Your imagination becomes fashion'],
-                        ['02', 'Decide', 'Your voice shapes collections'],
-                        ['03', 'Earn', 'Creativity earns LTJ Points'],
-                        ['04', 'Wear', 'Affordable premium craft'],
-                        ['05', 'Give', 'Buy One. Give One.'],
-                        ['06', 'Belong', 'Part of a global legacy'],
-                    ].map(([num, title, sub]) => (
-                        <GlassCard key={title} tilt interactive className="p-6 text-center">
-                            <div className="font-mono text-[10px] tracking-[0.25em] text-white/35 mb-2">{num}</div>
-                            <div className="font-serif text-lg tracking-[0.14em] text-[#DFC38D]">{title}</div>
-                            <div className="text-[11px] text-white/55 mt-1.5 leading-relaxed">{sub}</div>
+                        ['01', 'Co-Design Atelier', 'Customize sleeves, panels, hardware finishes, and fabric palettes while preserving signature house tailoring.'],
+                        ['02', '45-Day Seasonal Cadence', 'Small-batch FAST ready-to-wear paired with numbered Prestige couture backed by digital NFC provenance.'],
+                        ['03', 'Buy One, Give One', 'Every qualifying purchase allocates a locally procured essential garment through audited regional partners.'],
+                    ].map(([num, title, desc]) => (
+                        <GlassCard key={title} tilt className="p-7">
+                            <div className="font-mono text-[10px] tracking-[0.22em] text-[#8C6A3D] mb-2">{num}</div>
+                            <h2 className="font-serif text-xl text-[#161618]">{title}</h2>
+                            <p className="text-xs text-[#5E5B55] mt-2 leading-relaxed">{desc}</p>
                         </GlassCard>
                     ))}
                 </div>
             </section>
 
-            {/* LTJ FAST Collection — 3D Frosted Showcase Grid */}
+            {/* LTJ FAST Collection */}
             <section className="max-w-[1440px] mx-auto px-6 py-20">
-                <div className="flex flex-wrap items-end justify-between gap-4 mb-10 border-b border-white/[0.08] pb-6">
+                <div className="flex flex-wrap items-end justify-between gap-4 mb-10 border-b border-[#161618]/10 pb-6">
                     <div>
-                        <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#C8A96E]">
-                            90% Allocation · Rapid Luxury
+                        <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#72532B]">
+                            90% Allocation · Ready-to-Wear
                         </span>
-                        <h2 className="mt-2 font-serif text-3xl md:text-5xl text-[#F6F2EB]">LTJ FAST Collection</h2>
+                        <h2 className="mt-2 font-serif text-3xl md:text-5xl text-[#161618]">LTJ FAST Collection</h2>
                     </div>
                     <GlassButton href="/shop?tier=fast" variant="glass" size="sm">
                         View All <ArrowUpRight className="w-3.5 h-3.5" />
@@ -174,20 +169,20 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
 
                                 <div className="flex-1 flex flex-col justify-between">
                                     <div>
-                                        <h3 className="font-serif text-lg tracking-wide text-[#F6F2EB] group-hover:text-[#DFC38D] transition">
+                                        <h3 className="font-serif text-lg text-[#161618] group-hover:text-[#72532B] transition">
                                             {product.name}
                                         </h3>
-                                        <p className="text-xs text-white/50 mt-1 line-clamp-2">
+                                        <p className="text-xs text-[#5E5B55] mt-1">
                                             {product.collection?.name || 'Every 45 Drop'}
                                         </p>
                                     </div>
 
-                                    <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-3.5">
-                                        <span className="font-serif text-xl text-[#DFC38D]">
+                                    <div className="mt-5 flex items-center justify-between border-t border-[#161618]/10 pt-3.5">
+                                        <span className="font-serif text-xl text-[#161618]">
                                             ${Number(product.base_price).toFixed(2)}
                                         </span>
-                                        <span className="text-[10px] uppercase tracking-[0.2em] text-white/55 group-hover:text-[#F6F2EB] inline-flex items-center gap-1 transition">
-                                            {product.is_customizable ? 'Tailor' : 'Discover'} <ArrowUpRight className="w-3 h-3" />
+                                        <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#5E5B55] group-hover:text-[#161618] inline-flex items-center gap-1 transition">
+                                            {product.is_customizable ? 'Customize' : 'View'} <ArrowUpRight className="w-3 h-3" />
                                         </span>
                                     </div>
                                 </div>
@@ -197,48 +192,46 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
                 </div>
             </section>
 
-            {/* LTJ Prestige Vault — Smoked Champagne Quartz Showcase */}
-            <section className="border-y border-[#C8A96E]/20 bg-black/35 backdrop-blur-sm">
+            {/* Dark Editorial Contrast Band: LTJ Prestige Couture */}
+            <section className="bg-[#161618] text-[#F6F4EF] border-y border-[#161618]">
                 <div className="max-w-[1440px] mx-auto px-6 py-24">
                     <div className="text-center max-w-2xl mx-auto mb-14">
-                        <div className="w-11 h-11 rounded-2xl ltj-glass-prestige flex items-center justify-center mx-auto mb-4">
-                            <Crown className="w-5 h-5 text-[#DFC38D]" />
-                        </div>
-                        <span className="text-[10px] font-mono uppercase tracking-[0.36em] text-[#C8A96E]">
-                            Own A Piece Of The Legacy
+                        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#D7BE94]">
+                            10% Limited Allocation
                         </span>
-                        <h2 className="mt-3 font-serif text-4xl md:text-5xl text-[#F6F2EB]">LTJ Prestige Vault</h2>
-                        <p className="mt-4 text-xs md:text-sm text-white/60 leading-relaxed">
-                            10% limited allocation. Serialized Italian craftsmanship sealed with cryptographic RFID/NFC Digital Passports.
+                        <h2 className="mt-3 font-serif text-4xl md:text-5xl text-[#F6F4EF]">LTJ Prestige Editions</h2>
+                        <p className="mt-4 text-xs md:text-sm text-white/65 leading-relaxed">
+                            Numbered Italian atelier tailoring paired with cryptographic RFID and NFC digital ownership certificates.
                         </p>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-8">
                         {featuredPrestige.map((product) => (
-                            <GlassCard key={product.id} variant="prestige" tilt interactive className="p-7 md:p-9">
+                            <GlassCard key={product.id} variant="dark" tilt interactive className="p-7 md:p-9">
                                 <div className="flex flex-col justify-between h-full gap-6">
                                     <ProductVisualStage
                                         product={product}
                                         heightClass="h-48"
                                         badge="NFC Authenticated"
+                                        darkSurface
                                     />
 
                                     <div>
-                                        <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.22em] text-[#DFC38D] mb-2">
-                                            <ShieldCheck className="w-3.5 h-3.5" /> Serialized Vault Piece
+                                        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#D7BE94] mb-2">
+                                            <ShieldCheck className="w-3.5 h-3.5" /> Numbered Edition
                                         </div>
-                                        <h3 className="font-serif text-2xl md:text-3xl text-[#F6F2EB]">{product.name}</h3>
-                                        <p className="mt-2.5 text-xs md:text-sm text-white/60 leading-relaxed">
+                                        <h3 className="font-serif text-2xl md:text-3xl text-[#F6F4EF]">{product.name}</h3>
+                                        <p className="mt-2.5 text-xs md:text-sm text-white/65 leading-relaxed">
                                             {product.description}
                                         </p>
                                     </div>
 
-                                    <div className="flex items-center justify-between border-t border-white/[0.1] pt-5">
-                                        <span className="font-serif text-2xl text-[#DFC38D]">
+                                    <div className="flex items-center justify-between border-t border-white/10 pt-5">
+                                        <span className="font-serif text-2xl text-[#D7BE94]">
                                             ${Number(product.base_price).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                         </span>
-                                        <GlassButton href="/auctions" variant="gold" size="sm">
-                                            Enter Vault <ArrowUpRight className="w-3.5 h-3.5" />
+                                        <GlassButton href="/auctions" variant="ivory" size="sm">
+                                            View Archive <ArrowUpRight className="w-3.5 h-3.5" />
                                         </GlassButton>
                                     </div>
                                 </div>
@@ -248,24 +241,26 @@ export default function Home({ every45Drop, featuredFast = [], featuredPrestige 
                 </div>
             </section>
 
-            {/* Humanitarian Statement — Frosted Emerald Vault */}
+            {/* Buy One, Give One Ledger Highlight */}
             <section className="max-w-[1440px] mx-auto px-6 py-24">
-                <GlassCard variant="emerald" className="p-10 md:p-16 text-center max-w-4xl mx-auto">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-400/15 border border-emerald-400/35 flex items-center justify-center mx-auto mb-5">
-                        <HeartHandshake className="w-6 h-6 text-emerald-300" />
+                <GlassCard variant="emerald" className="p-10 md:p-14 text-center max-w-4xl mx-auto">
+                    <div className="w-11 h-11 rounded-2xl bg-[#1E4D3B]/10 border border-[#1E4D3B]/20 flex items-center justify-center mx-auto mb-5">
+                        <HeartHandshake className="w-5 h-5 text-[#1E4D3B]" />
                     </div>
-                    <div className="text-[10px] font-mono uppercase tracking-[0.34em] text-emerald-300">
-                        LTJ Humanity · Verified Ledger
+                    <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#1E4D3B]">
+                        Verified Order-Matched Giving
                     </div>
-                    <div className="mt-4 font-serif text-6xl md:text-7xl text-[#F6F2EB] tabular-nums">
-                        {impactTotal.toLocaleString()}
-                    </div>
-                    <p className="mt-4 text-xs md:text-sm text-white/65 max-w-lg mx-auto leading-relaxed">
-                        You Wear. Someone Else Smiles. Every qualifying order funds a new, locally procured essential garment across 6 active territories with strict beneficiary dignity.
+                    <h2 className="mt-3 font-serif text-4xl md:text-5xl text-[#161618]">
+                        {impactCount > 0
+                            ? `${impactCount.toLocaleString()} Garments Funded to Date`
+                            : 'One Garment Funded With Every Order'}
+                    </h2>
+                    <p className="mt-4 text-xs md:text-sm text-[#5E5B55] max-w-lg mx-auto leading-relaxed">
+                        Every qualifying LTJ order generates a traceable contribution ID for locally procured essential clothing—audited strictly without beneficiary photographs.
                     </p>
                     <div className="mt-8">
-                        <GlassButton href="/humanity-wall" variant="glass" size="lg">
-                            View Digital Humanity Wall <ArrowUpRight className="w-3.5 h-3.5 text-emerald-300" />
+                        <GlassButton href="/humanity-wall" variant="emerald" size="lg">
+                            View Humanity Ledger <ArrowUpRight className="w-3.5 h-3.5" />
                         </GlassButton>
                     </div>
                 </GlassCard>

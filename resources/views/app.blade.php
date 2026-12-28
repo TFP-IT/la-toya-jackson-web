@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title inertia>{{ config('app.name', 'LTJ Fashion Democracy') }}</title>
+    <title inertia>{{ config('app.name', 'La Toya FAST') }}</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600,700|jetbrains-mono:400,500|playfair-display:400,500,600,700,400i,500i" rel="stylesheet" />
     @routes
@@ -11,7 +11,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
     @inertiaHead
 </head>
-<body class="bg-[#070709] text-[#F6F2EB] antialiased selection:bg-[#C8A96E]/30 selection:text-[#F6F2EB]">
+<body class="bg-[#F6F4EF] text-[#161618] antialiased selection:bg-[#8C6A3D]/20 selection:text-[#161618]">
     @inertia
 </body>
 </html>

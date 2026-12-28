@@ -3,7 +3,7 @@ import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
-import { MessageSquare, Send, Sparkles, UserCheck, UserPlus, Vote } from 'lucide-react';
+import { MessageSquare, Send, UserCheck, UserPlus, Vote } from 'lucide-react';
 
 export default function Community({ posts = [], polls = [], campaigns = [] }) {
     const { auth } = usePage().props;
@@ -48,32 +48,31 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
 
     return (
         <AppLayout>
-            <Head title="LTJ Community" />
+            <Head title="Community & Polls" />
 
             <div className="max-w-5xl mx-auto px-6 py-16 space-y-12">
                 <div>
-                    <span className="text-[10px] font-mono uppercase tracking-[0.26em] text-[#C8A96E] flex items-center gap-2">
-                        <Sparkles className="w-3.5 h-3.5" /> Your Fashion. Your Voice. Your Choice.
+                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#72532B]">
+                        Member Forum
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F6F2EB]">
-                        LTJ Community & Fashion Parliament
+                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#161618]">
+                        Community & Advisory Polls
                     </h1>
                 </div>
 
-                {/* Fashion Parliament Advisory Polls */}
                 {polls.length > 0 && (
                     <section className="space-y-5">
-                        <h2 className="font-serif text-2xl text-[#F6F2EB] flex items-center gap-2">
-                            <Vote className="w-5 h-5 text-[#C8A96E]" /> Fashion Parliament Polls
+                        <h2 className="font-serif text-2xl text-[#161618] flex items-center gap-2">
+                            <Vote className="w-5 h-5 text-[#8C6A3D]" /> Collection Advisory Polls
                         </h2>
                         <div className="grid md:grid-cols-2 gap-5">
                             {polls.map((poll) => (
                                 <GlassCard key={poll.id} variant="prestige" className="p-6 space-y-4">
                                     <div>
-                                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#DFC38D]">
+                                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#72532B]">
                                             {poll.topic}
                                         </span>
-                                        <h3 className="font-serif text-lg text-[#F6F2EB] mt-1">{poll.question}</h3>
+                                        <h3 className="font-serif text-lg text-[#161618] mt-1">{poll.question}</h3>
                                     </div>
                                     <div className="space-y-2.5">
                                         {poll.options.map((opt, idx) => {
@@ -90,19 +89,19 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                                     onClick={() => votePoll(poll.id, idx)}
                                                     className={`w-full text-left rounded-xl p-3.5 transition cursor-pointer ${
                                                         selected
-                                                            ? 'ltj-glass-prestige ring-1 ring-[#C8A96E]/60'
-                                                            : 'ltj-glass-well hover:border-white/25'
+                                                            ? 'ltj-glass-elevated ring-1 ring-[#161618]'
+                                                            : 'ltj-glass-well hover:border-[#8C6A3D]/40'
                                                     }`}
                                                 >
                                                     <div className="flex justify-between text-xs mb-2">
-                                                        <span className="text-[#F6F2EB] font-medium">{opt}</span>
-                                                        <span className="text-[#DFC38D] font-mono">
+                                                        <span className="text-[#161618] font-medium">{opt}</span>
+                                                        <span className="text-[#72532B] font-mono">
                                                             {pct}% ({count})
                                                         </span>
                                                     </div>
-                                                    <div className="h-2 rounded-full bg-black/60 border border-white/10 overflow-hidden">
+                                                    <div className="h-2 rounded-full bg-[#161618]/10 overflow-hidden">
                                                         <div
-                                                            className="h-full bg-gradient-to-r from-[#B89352] to-[#DFC38D] transition-all duration-300"
+                                                            className="h-full bg-[#161618] transition-all duration-300"
                                                             style={{ width: `${pct}%` }}
                                                         />
                                                     </div>
@@ -116,7 +115,6 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                     </section>
                 )}
 
-                {/* Post Composer */}
                 <GlassCard variant="elevated" className="p-6 md:p-7">
                     <form onSubmit={submit} className="space-y-4">
                         <div className="grid md:grid-cols-2 gap-4">
@@ -144,26 +142,25 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                             rows={3}
                             value={body}
                             onChange={(e) => setBody(e.target.value)}
-                            placeholder="Share your look, feedback, or Fashion Parliament proposal..."
+                            placeholder="Share a fit note, styling update, or collection feedback..."
                             className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
                             required
                         />
-                        <GlassButton type="submit" variant="gold">
+                        <GlassButton type="submit" variant="primary">
                             <Send className="w-3.5 h-3.5" /> {auth?.user ? 'Publish Post' : 'Sign In to Post'}
                         </GlassButton>
                     </form>
                 </GlassCard>
 
-                {/* Community Feed */}
                 <div className="space-y-4">
                     {posts.map((post) => (
                         <GlassCard key={post.id} interactive className="p-6">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
-                                <span className="px-3 py-0.5 rounded-full bg-[#C8A96E]/15 border border-[#C8A96E]/30 text-[#DFC38D]">
+                                <span className="px-3 py-0.5 rounded-full bg-[#8C6A3D]/12 border border-[#8C6A3D]/25 text-[#72532B] font-medium">
                                     {post.campaign}
                                 </span>
                                 <div className="flex items-center gap-3">
-                                    <span className="text-white/55">
+                                    <span className="text-[#5E5B55]">
                                         {post.user?.name} ({post.user?.membership_tier})
                                     </span>
                                     {post.user && auth?.user?.id !== post.user.id && (
@@ -172,8 +169,8 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                             onClick={() => toggleFollow(post.user.id)}
                                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] uppercase tracking-wider cursor-pointer transition ${
                                                 post.is_following
-                                                    ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
-                                                    : 'border-white/20 bg-white/[0.04] text-white/75 hover:border-[#C8A96E] hover:text-[#DFC38D]'
+                                                    ? 'border-emerald-800/25 bg-emerald-950/[0.06] text-[#1E4D3B]'
+                                                    : 'border-[#161618]/15 bg-white/70 text-[#161618] hover:border-[#8C6A3D]'
                                             }`}
                                         >
                                             {post.is_following ? (
@@ -186,14 +183,14 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                     )}
                                 </div>
                             </div>
-                            <h2 className="font-serif text-xl text-[#F6F2EB]">{post.title}</h2>
-                            <p className="mt-2 text-sm text-white/65 leading-relaxed">{post.body}</p>
+                            <h2 className="font-serif text-xl text-[#161618]">{post.title}</h2>
+                            <p className="mt-2 text-sm text-[#5E5B55] leading-relaxed">{post.body}</p>
                         </GlassCard>
                     ))}
                     {posts.length === 0 && (
-                        <GlassCard className="p-12 text-center text-white/50">
-                            <MessageSquare className="w-8 h-8 mx-auto mb-2 text-white/30" />
-                            Be the first to share a look or proposal in the Fashion Parliament.
+                        <GlassCard className="p-12 text-center text-[#5E5B55]">
+                            <MessageSquare className="w-8 h-8 mx-auto mb-2 text-[#5E5B55]/50" />
+                            Be the first member to share an editorial look or discussion note.
                         </GlassCard>
                     )}
                 </div>

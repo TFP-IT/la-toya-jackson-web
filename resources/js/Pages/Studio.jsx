@@ -3,7 +3,7 @@ import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
-import { Lock, Palette, Send, Sparkles, ThumbsUp } from 'lucide-react';
+import { Lock, Palette, Send, ThumbsUp } from 'lucide-react';
 
 export default function Studio({ products = [], recentDesigns = [] }) {
     const { auth } = usePage().props;
@@ -47,20 +47,20 @@ export default function Studio({ products = [], recentDesigns = [] }) {
 
     return (
         <AppLayout>
-            <Head title="Community Design Studio" />
+            <Head title="Co-Design Atelier" />
 
             <div className="max-w-7xl mx-auto px-6 py-16">
                 <div className="mb-10">
-                    <span className="text-[10px] font-mono uppercase tracking-[0.26em] text-[#C8A96E] flex items-center gap-2">
-                        <Sparkles className="w-3.5 h-3.5" /> Design Studio Module
+                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#72532B]">
+                        Custom Tailoring
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F6F2EB]">Community Design Studio</h1>
-                    <p className="mt-2 text-sm text-white/60 max-w-2xl leading-relaxed">
-                        Every LTJ silhouette balances <strong className="text-[#F6F2EB]">Brand-Locked Heritage Layers</strong> (immutable craftsmanship seals) with <strong className="text-[#DFC38D]">Customizable Zones</strong> where creators sculpt their vision.
+                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#161618]">Co-Design Atelier</h1>
+                    <p className="mt-2 text-sm text-[#5E5B55] max-w-2xl leading-relaxed">
+                        Every customizable silhouette pairs <strong className="text-[#161618]">House Tailoring Specs</strong> (fixed garment construction and seals) with <strong className="text-[#72532B]">Custom Finishes</strong> submitted directly to community voting.
                     </p>
                 </div>
 
-                {/* Product Selector Dock */}
+                {/* Product Selector */}
                 <div className="flex flex-wrap gap-3 mb-9">
                     {products.map((product) => {
                         const active = selectedProduct?.id === product.id;
@@ -71,14 +71,14 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 onClick={() => setSelectedId(product.id)}
                                 className={`px-5 py-3 rounded-2xl text-left transition cursor-pointer ${
                                     active
-                                        ? 'ltj-glass-prestige ring-1 ring-[#C8A96E]/55 text-[#F6F2EB]'
-                                        : 'ltj-glass-panel text-white/65 hover:border-white/25'
+                                        ? 'ltj-glass-prestige ring-1 ring-[#8C6A3D] text-[#161618]'
+                                        : 'ltj-glass-panel text-[#5E5B55] hover:text-[#161618]'
                                 }`}
                             >
-                                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#C8A96E]">
+                                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#72532B]">
                                     {product.sku}
                                 </span>
-                                <span className="font-serif text-base font-medium">{product.name}</span>
+                                <span className="font-serif text-base font-medium text-[#161618]">{product.name}</span>
                             </button>
                         );
                     })}
@@ -86,20 +86,20 @@ export default function Studio({ products = [], recentDesigns = [] }) {
 
                 {selectedProduct && (
                     <div className="grid lg:grid-cols-2 gap-8">
-                        {/* Recessed Brand-Locked Vault */}
+                        {/* Fixed Tailoring Specifications */}
                         <GlassCard variant="well" className="p-6 md:p-8">
                             <div className="flex items-center justify-between mb-6">
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-xl ltj-glass-panel flex items-center justify-center">
-                                        <Lock className="w-4 h-4 text-white/80" />
+                                        <Lock className="w-4 h-4 text-[#161618]" />
                                     </div>
                                     <div>
-                                        <h2 className="font-serif text-xl text-[#F6F2EB]">Brand-Locked Layers</h2>
-                                        <p className="text-xs text-white/50">Protected LTJ DNA · Cannot be altered</p>
+                                        <h2 className="font-serif text-xl text-[#161618]">House Tailoring Specs</h2>
+                                        <p className="text-xs text-[#5E5B55]">Standard garment construction</p>
                                     </div>
                                 </div>
-                                <span className="font-mono text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-white/75">
-                                    Immutable
+                                <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/80 border border-[#161618]/10 text-[#5E5B55]">
+                                    Fixed
                                 </span>
                             </div>
 
@@ -109,40 +109,41 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                         key={key}
                                         className="rounded-xl ltj-glass-panel p-4 flex items-center justify-between gap-4"
                                     >
-                                        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/50">
+                                        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5E5B55]">
                                             {key.replaceAll('_', ' ')}
                                         </span>
-                                        <span className="text-sm font-medium text-[#F6F2EB] text-right">{value}</span>
+                                        <span className="text-sm font-medium text-[#161618] text-right">{value}</span>
                                     </div>
                                 ))}
                             </div>
                         </GlassCard>
 
-                        {/* Illuminated Customizable Zones Workbench */}
+                        {/* Personalize Zones */}
                         <GlassCard variant="prestige" className="p-6 md:p-8">
                             <div className="flex items-center justify-between mb-6">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-[#C8A96E]/20 border border-[#C8A96E]/40 flex items-center justify-center">
-                                        <Palette className="w-4 h-4 text-[#DFC38D]" />
+                                    <div className="w-10 h-10 rounded-xl bg-[#8C6A3D]/15 border border-[#8C6A3D]/30 flex items-center justify-center">
+                                        <Palette className="w-4 h-4 text-[#72532B]" />
                                     </div>
                                     <div>
-                                        <h2 className="font-serif text-xl text-[#F6F2EB]">Customizable Zones</h2>
-                                        <p className="text-xs text-[#DFC38D]/85">Configure options for your concept</p>
+                                        <h2 className="font-serif text-xl text-[#161618]">Custom Finishes</h2>
+                                        <p className="text-xs text-[#72532B]">Configure colorway and artwork details</p>
                                     </div>
                                 </div>
-                                <span className="font-mono text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 rounded-full bg-[#C8A96E]/20 border border-[#C8A96E]/40 text-[#DFC38D]">
+                                <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-[#8C6A3D]/15 border border-[#8C6A3D]/30 text-[#72532B]">
                                     Editable
                                 </span>
                             </div>
 
                             <div className="space-y-6">
                                 {(selectedProduct.customizable_zones_config || []).map((zone) => {
-                                    const current = selections[`${selectedProduct.id}_${zone.zone}`] || zone.options?.[0];
+                                    const current =
+                                        selections[`${selectedProduct.id}_${zone.zone}`] || zone.options?.[0];
                                     const isColor = zone.zone === 'colorway';
                                     return (
                                         <div key={zone.zone}>
-                                            <label className="block font-mono text-[11px] uppercase tracking-[0.16em] text-white/65 mb-2.5">
-                                                {zone.label} · <span className="text-[#DFC38D]">{current}</span>
+                                            <label className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#5E5B55] mb-2.5">
+                                                {zone.label} · <span className="text-[#161618]">{current}</span>
                                             </label>
                                             <div className="flex flex-wrap gap-2.5">
                                                 {(zone.options || []).map((opt) => (
@@ -152,15 +153,15 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                                         onClick={() => handleSelect(zone.zone, opt)}
                                                         className={`cursor-pointer transition ${
                                                             isColor
-                                                                ? `w-9 h-9 rounded-full border-2 shadow-lg ${
+                                                                ? `w-9 h-9 rounded-full border-2 shadow-sm ${
                                                                       current === opt
-                                                                          ? 'border-[#DFC38D] scale-110 ring-2 ring-[#C8A96E]/35'
-                                                                          : 'border-white/25 hover:scale-105'
+                                                                          ? 'border-[#161618] scale-110 ring-2 ring-[#8C6A3D]/40'
+                                                                          : 'border-[#161618]/20 hover:scale-105'
                                                                   }`
                                                                 : `px-3.5 py-2 rounded-xl text-xs transition ${
                                                                       current === opt
-                                                                          ? 'ltj-btn-gold font-semibold'
-                                                                          : 'ltj-glass-well text-white/75 hover:border-[#C8A96E]/45'
+                                                                          ? 'ltj-btn-primary font-medium'
+                                                                          : 'ltj-glass-panel text-[#161618] hover:border-[#8C6A3D]/45'
                                                                   }`
                                                         }`}
                                                         style={isColor ? { backgroundColor: opt } : undefined}
@@ -175,8 +176,8 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 })}
                             </div>
 
-                            <form onSubmit={submitDesign} className="mt-8 pt-6 border-t border-white/10 space-y-3">
-                                <label className="block font-mono text-[11px] uppercase tracking-[0.16em] text-white/65">
+                            <form onSubmit={submitDesign} className="mt-8 pt-6 border-t border-[#161618]/10 space-y-3">
+                                <label className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#5E5B55]">
                                     Design Concept Title
                                 </label>
                                 <input
@@ -187,40 +188,39 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                     className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
                                     required
                                 />
-                                <GlassButton type="submit" variant="gold" size="lg" disabled={submitting} className="w-full">
+                                <GlassButton type="submit" variant="primary" size="lg" disabled={submitting} className="w-full">
                                     <Send className="w-3.5 h-3.5" />
                                     {submitting
                                         ? 'Submitting...'
                                         : auth?.user
-                                            ? 'Submit to Community Voting'
-                                            : 'Sign In to Submit Design'}
+                                            ? 'Submit Design'
+                                            : 'Sign In to Submit'}
                                 </GlassButton>
                             </form>
                         </GlassCard>
                     </div>
                 )}
 
-                {/* Recent Community Submissions */}
                 <div className="mt-16">
-                    <h2 className="font-serif text-2xl md:text-3xl text-[#F6F2EB] mb-6">Recent Community Submissions</h2>
+                    <h2 className="font-serif text-2xl md:text-3xl text-[#161618] mb-6">Recent Submissions</h2>
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
                         {recentDesigns.map((design) => (
                             <GlassCard key={design.id} tilt interactive className="p-6">
                                 <div className="flex items-center justify-between text-xs mb-3">
-                                    <span className="font-mono text-[#DFC38D]">{design.design_code}</span>
-                                    <span className="uppercase tracking-wider text-[10px] px-2.5 py-0.5 rounded-full ltj-glass-well text-white/75">
+                                    <span className="font-mono text-[#72532B]">{design.design_code}</span>
+                                    <span className="uppercase tracking-wider text-[10px] px-2.5 py-0.5 rounded-full ltj-glass-well text-[#5E5B55]">
                                         {design.status.replaceAll('_', ' ')}
                                     </span>
                                 </div>
-                                <h3 className="font-serif text-lg text-[#F6F2EB]">
+                                <h3 className="font-serif text-lg text-[#161618]">
                                     {design.title || design.base_product?.name}
                                 </h3>
-                                <p className="text-xs text-white/50 mt-1">
+                                <p className="text-xs text-[#5E5B55] mt-1">
                                     by {design.user?.name} · {design.base_product?.sku}
                                 </p>
-                                <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-white/60">
-                                    <span className="flex items-center gap-1.5 text-[#DFC38D] font-mono">
-                                        <ThumbsUp className="w-3.5 h-3.5" /> {design.votes_count} votes
+                                <div className="mt-5 pt-3 border-t border-[#161618]/10 flex items-center justify-between text-xs text-[#5E5B55]">
+                                    <span className="flex items-center gap-1.5 text-[#161618] font-mono">
+                                        <ThumbsUp className="w-3.5 h-3.5 text-[#8C6A3D]" /> {design.votes_count} votes
                                     </span>
                                     <span className="capitalize">Tier: {design.user?.membership_tier}</span>
                                 </div>

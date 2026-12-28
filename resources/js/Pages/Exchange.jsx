@@ -124,22 +124,22 @@ export default function Exchange({ listings = [], myListings = [], products = []
 
     return (
         <AppLayout>
-            <Head title="LTJ Exchange — Circular Fashion" />
+            <Head title="LTJ Exchange" />
 
             <div className="max-w-7xl mx-auto px-6 py-16 space-y-10">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div>
-                        <span className="text-[10px] font-mono uppercase tracking-[0.26em] text-emerald-300 flex items-center gap-2">
-                            <Repeat className="w-3.5 h-3.5" /> Fashion Never Dies
+                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#1E4D3B] flex items-center gap-2">
+                            <Repeat className="w-3.5 h-3.5" /> Circular Archive
                         </span>
-                        <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F6F2EB]">LTJ Circular Exchange</h1>
-                        <p className="mt-2 text-sm text-white/60 max-w-2xl leading-relaxed">
-                            Verified resale, peer swaps, store-credit trade-ins, and repair marketplace. Facilitated resales carry a <strong className="text-[#DFC38D]">10% platform commission</strong> with escrow protection.
+                        <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#161618]">LTJ Exchange</h1>
+                        <p className="mt-2 text-sm text-[#5E5B55] max-w-2xl leading-relaxed">
+                            Verified peer resale, garment swaps, store-credit trade-ins, and repair intake. Facilitated resales carry a <strong className="text-[#161618]">10% platform commission</strong> held in escrow until verification.
                         </p>
                     </div>
                     <GlassButton
                         type="button"
-                        variant={showForm ? 'glass' : 'gold'}
+                        variant={showForm ? 'glass' : 'primary'}
                         onClick={() => (auth?.user ? setShowForm(!showForm) : router.visit('/login'))}
                     >
                         {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -147,7 +147,6 @@ export default function Exchange({ listings = [], myListings = [], products = []
                     </GlassButton>
                 </div>
 
-                {/* Filters */}
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full ltj-glass-well p-1.5">
                         {typeTabs.map((tab) => {
@@ -162,10 +161,10 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 <Link
                                     key={tab.key}
                                     href={href}
-                                    className={`px-4 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] transition ${
+                                    className={`px-4 py-1.5 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition ${
                                         active
-                                            ? 'ltj-btn-gold font-semibold'
-                                            : 'text-white/70 hover:text-[#F6F2EB]'
+                                            ? 'ltj-btn-primary'
+                                            : 'text-[#5E5B55] hover:text-[#161618]'
                                     }`}
                                 >
                                     {tab.label}
@@ -177,7 +176,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                     {filters.product_id && (
                         <Link
                             href="/exchange"
-                            className="inline-flex items-center gap-1.5 text-xs text-[#DFC38D] ltj-btn-glass px-3.5 py-1.5 rounded-full"
+                            className="inline-flex items-center gap-1.5 text-xs text-[#72532B] ltj-btn-glass px-3.5 py-1.5 rounded-full"
                         >
                             Filtered by Product #{filters.product_id} <X className="w-3.5 h-3.5" />
                         </Link>
@@ -185,7 +184,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                 </div>
 
                 {(errors?.asking_price || errors?.offered_product_id) && (
-                    <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 backdrop-blur-md px-4 py-3 text-xs text-rose-200">
+                    <div className="rounded-xl border border-rose-800/25 bg-rose-50 px-4 py-3 text-xs text-[#881337]">
                         {errors.asking_price || errors.offered_product_id}
                     </div>
                 )}
@@ -194,7 +193,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                     <GlassCard variant="elevated" className="p-6 md:p-8">
                         <form onSubmit={submit} className="grid md:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-xs text-white/60 mb-1.5">Your Product</label>
+                                <label className="block text-xs text-[#5E5B55] mb-1.5">Your Product</label>
                                 <select
                                     value={form.product_id}
                                     onChange={(e) => setForm((p) => ({ ...p, product_id: e.target.value }))}
@@ -209,7 +208,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-xs text-white/60 mb-1.5">Listing Type</label>
+                                <label className="block text-xs text-[#5E5B55] mb-1.5">Listing Type</label>
                                 <select
                                     value={form.listing_type}
                                     onChange={(e) => setForm((p) => ({ ...p, listing_type: e.target.value }))}
@@ -224,7 +223,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
 
                             {form.listing_type === 'resale' ? (
                                 <div>
-                                    <label className="block text-xs text-white/60 mb-1.5">Asking Price (USD)</label>
+                                    <label className="block text-xs text-[#5E5B55] mb-1.5">Asking Price (USD)</label>
                                     <input
                                         type="number"
                                         step="0.01"
@@ -237,7 +236,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 </div>
                             ) : (
                                 <div>
-                                    <label className="block text-xs text-white/60 mb-1.5">
+                                    <label className="block text-xs text-[#5E5B55] mb-1.5">
                                         Desired Replacement Product (Optional)
                                     </label>
                                     <select
@@ -258,7 +257,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                             )}
 
                             <div>
-                                <label className="block text-xs text-white/60 mb-1.5">Condition Grade</label>
+                                <label className="block text-xs text-[#5E5B55] mb-1.5">Condition Grade</label>
                                 <select
                                     value={form.condition_grade}
                                     onChange={(e) => setForm((p) => ({ ...p, condition_grade: e.target.value }))}
@@ -272,7 +271,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                             </div>
 
                             {form.listing_type === 'trade_in' && selectedProduct && (
-                                <div className="md:col-span-2 ltj-glass-emerald rounded-xl p-3.5 text-xs text-emerald-200 flex items-center justify-between">
+                                <div className="md:col-span-2 ltj-glass-emerald rounded-xl p-3.5 text-xs text-[#1E4D3B] flex items-center justify-between">
                                     <span>
                                         Trade-In Valuation ({selectedProduct.exchange_credit_pct}% ceiling adjusted for condition)
                                     </span>
@@ -292,7 +291,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 />
                             </div>
                             <div className="md:col-span-2 flex justify-end">
-                                <GlassButton type="submit" variant="gold">
+                                <GlassButton type="submit" variant="primary">
                                     Publish Listing
                                 </GlassButton>
                             </div>
@@ -300,10 +299,9 @@ export default function Exchange({ listings = [], myListings = [], products = []
                     </GlassCard>
                 )}
 
-                {/* User's Active Exchange Requests & Incoming Swap Proposals */}
                 {auth?.user && myListings.length > 0 && (
                     <GlassCard variant="prestige" className="p-6 md:p-7 space-y-4">
-                        <h2 className="font-serif text-2xl text-[#F6F2EB]">My Exchange Activity & Proposals</h2>
+                        <h2 className="font-serif text-2xl text-[#161618]">My Exchange Activity</h2>
                         <div className="space-y-3">
                             {myListings.map((item) => {
                                 const canRespondSwap =
@@ -315,28 +313,28 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 return (
                                     <div
                                         key={item.id}
-                                        className="rounded-xl ltj-glass-well p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                                        className="rounded-xl ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
                                     >
                                         <div>
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-200">
+                                                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-950/[0.06] border border-emerald-800/20 text-[#1E4D3B]">
                                                     {item.listing_type.replaceAll('_', ' ')}
                                                 </span>
-                                                <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-white/85">
+                                                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full ltj-glass-well text-[#161618]">
                                                     {item.status.replaceAll('_', ' ')}
                                                 </span>
                                                 {item.settlement_order?.order_number && (
-                                                    <span className="font-mono text-[11px] text-[#DFC38D]">
+                                                    <span className="font-mono text-[11px] text-[#72532B]">
                                                         Order {item.settlement_order.order_number}
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-sm font-medium text-[#F6F2EB] mt-1.5">
+                                            <div className="text-sm font-medium text-[#161618] mt-1.5">
                                                 {item.product?.name}
                                                 {item.target_product && ` → ${item.target_product.name}`}
                                                 {item.offered_product && ` ⇄ ${item.offered_product.name}`}
                                             </div>
-                                            <div className="text-xs text-white/55 mt-0.5">
+                                            <div className="text-xs text-[#5E5B55] mt-0.5">
                                                 {Number(item.credit_amount) > 0 &&
                                                     `Credit: $${Number(item.credit_amount).toFixed(2)} LTJ 365 Credit · `}
                                                 {Number(item.price_difference) !== 0 &&
@@ -387,26 +385,24 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 />
 
                                 <div>
-                                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-white/50 mb-1.5">
+                                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#5E5B55] mb-1.5">
                                         <span>{item.status.replaceAll('_', ' ')}</span>
                                         <span>{item.condition_grade}</span>
                                     </div>
-                                    <h2 className="font-serif text-xl text-[#F6F2EB]">{item.product?.name}</h2>
-                                    <p className="text-xs text-[#DFC38D]/85 mt-0.5">
-                                        Seller: {item.seller?.name}
-                                    </p>
+                                    <h2 className="font-serif text-xl text-[#161618]">{item.product?.name}</h2>
+                                    <p className="text-xs text-[#72532B] mt-0.5">Seller: {item.seller?.name}</p>
                                     {item.target_product && (
-                                        <p className="mt-2 text-xs text-sky-300">
+                                        <p className="mt-2 text-xs text-slate-700 font-medium">
                                             Seeking: {item.target_product.sku} — {item.target_product.name}
                                         </p>
                                     )}
-                                    <p className="mt-2.5 text-sm text-white/60 leading-relaxed">{item.description}</p>
+                                    <p className="mt-2.5 text-sm text-[#5E5B55] leading-relaxed">{item.description}</p>
                                 </div>
                             </div>
 
-                            <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                            <div className="mt-6 pt-4 border-t border-[#161618]/10 flex items-center justify-between gap-3">
                                 <div>
-                                    <span className="font-serif text-xl font-semibold text-[#F6F2EB]">
+                                    <span className="font-serif text-xl font-semibold text-[#161618]">
                                         {item.listing_type === 'resale' && item.asking_price
                                             ? `$${Number(item.asking_price).toFixed(2)}`
                                             : Number(item.credit_amount) > 0
@@ -416,7 +412,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                                 : item.listing_type.replaceAll('_', ' ')}
                                     </span>
                                     {item.listing_type === 'resale' && item.asking_price && (
-                                        <span className="block font-mono text-[10px] text-white/45">
+                                        <span className="block font-mono text-[10px] text-[#5E5B55]">
                                             10% fee: ${(Number(item.asking_price) * 0.1).toFixed(2)}
                                         </span>
                                     )}
@@ -425,7 +421,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 {item.status === 'active' &&
                                 item.listing_type === 'resale' &&
                                 auth?.user?.id !== item.seller_id ? (
-                                    <GlassButton type="button" variant="gold" size="sm" onClick={() => buyEscrow(item.id)}>
+                                    <GlassButton type="button" variant="primary" size="sm" onClick={() => buyEscrow(item.id)}>
                                         <ShieldCheck className="w-3.5 h-3.5" /> Buy Escrow
                                     </GlassButton>
                                 ) : item.status === 'active' &&
@@ -440,8 +436,8 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                         <ArrowLeftRight className="w-3.5 h-3.5" /> Propose Swap
                                     </GlassButton>
                                 ) : (
-                                    <span className="inline-flex items-center gap-1 text-xs text-emerald-300 font-mono">
-                                        <ShieldCheck className="w-4 h-4" /> Escrow
+                                    <span className="inline-flex items-center gap-1 text-xs text-[#1E4D3B] font-mono">
+                                        <ShieldCheck className="w-4 h-4" /> Protected
                                     </span>
                                 )}
                             </div>
@@ -450,7 +446,6 @@ export default function Exchange({ listings = [], myListings = [], products = []
                 </div>
             </div>
 
-            {/* Swap Proposal Modal */}
             <GlassModal
                 open={Boolean(swapTargetListing)}
                 onClose={() => setSwapTargetListing(null)}
@@ -469,7 +464,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                 {swapTargetListing && (
                     <form onSubmit={submitSwapProposal} className="mt-5 space-y-4">
                         <div>
-                            <label className="block text-xs text-white/60 mb-1.5">Your Product to Swap</label>
+                            <label className="block text-xs text-[#5E5B55] mb-1.5">Your Product to Swap</label>
                             <select
                                 value={swapProposal.offered_product_id}
                                 onChange={(e) =>
@@ -488,7 +483,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                         </div>
 
                         <div>
-                            <label className="block text-xs text-white/60 mb-1.5">Your Garment Condition</label>
+                            <label className="block text-xs text-[#5E5B55] mb-1.5">Your Garment Condition</label>
                             <select
                                 value={swapProposal.condition_grade}
                                 onChange={(e) =>
@@ -503,9 +498,9 @@ export default function Exchange({ listings = [], myListings = [], products = []
                             </select>
                         </div>
 
-                        <div className="ltj-glass-well rounded-xl p-3.5 text-xs text-white/75 flex justify-between">
+                        <div className="ltj-glass-well rounded-xl p-3.5 text-xs text-[#5E5B55] flex justify-between">
                             <span>Price Difference Adjustment</span>
-                            <span className="font-mono font-semibold text-[#DFC38D]">
+                            <span className="font-mono font-semibold text-[#161618]">
                                 {swapDiff > 0
                                     ? `+$${swapDiff.toFixed(2)} upgrade payable in escrow`
                                     : swapDiff < 0
@@ -524,7 +519,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                             className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
                         />
 
-                        <GlassButton type="submit" variant="gold" size="lg" className="w-full">
+                        <GlassButton type="submit" variant="primary" size="lg" className="w-full">
                             Send Swap Proposal
                         </GlassButton>
                     </form>

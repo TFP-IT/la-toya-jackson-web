@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Crown, Globe, HeartHandshake, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
+import { Globe, HeartHandshake, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
 import { useState } from 'react';
 import AmbientBackdrop from '@/Components/ui/AmbientBackdrop';
 
@@ -35,50 +35,50 @@ export default function AppLayout({ children }) {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-[#070709] text-[#F6F2EB] selection:bg-[#C8A96E]/30 selection:text-[#F6F2EB] relative">
+        <div className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#161618] selection:bg-[#8C6A3D]/20 selection:text-[#161618] relative">
             <AmbientBackdrop />
 
-            {/* Top Editorial Announcement Strip */}
-            <div className="relative z-40 border-b border-white/[0.06] bg-black/70 backdrop-blur-md text-[10px] uppercase tracking-[0.28em] text-[#DFC38D]/90 text-center py-2 px-4">
-                Every 45 Days. New Designs. New Dreams. &nbsp;·&nbsp; Buy One, Give One Worldwide
+            {/* Subtle Top Announcement Bar */}
+            <div className="relative z-40 bg-[#161618] text-[10px] uppercase tracking-[0.26em] text-[#F6F4EF]/85 text-center py-2 px-4">
+                Season 01 · Every 45 Days &nbsp;·&nbsp; Buy One, Give One Worldwide
             </div>
 
-            {/* Floating 3D Smoked-Glass Header */}
+            {/* Floating Porcelain Frosted-Glass Navigation */}
             <header className="sticky top-2 sm:top-3 z-50 px-3 sm:px-6 mt-2 sm:mt-3">
                 <div className="max-w-[1440px] mx-auto ltj-glass-elevated rounded-2xl px-4 lg:px-5 xl:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2 xl:gap-4">
-                    {/* Left: Mobile Menu + Iconic Brand */}
+                    {/* Brand Wordmark */}
                     <div className="flex items-center gap-3 min-w-0">
                         <button
                             type="button"
                             onClick={() => setMobileOpen(!mobileOpen)}
-                            className="lg:hidden p-2 rounded-xl ltj-btn-glass text-white/80 hover:text-white cursor-pointer"
+                            className="lg:hidden p-2 rounded-xl ltj-btn-glass cursor-pointer"
                             aria-label="Toggle Menu"
                         >
                             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
                         </button>
 
                         <Link href="/" className="flex flex-col group flex-shrink-0">
-                            <span className="font-serif text-lg lg:text-base xl:text-xl tracking-[0.18em] lg:tracking-[0.14em] xl:tracking-[0.22em] text-[#F6F2EB] group-hover:text-[#DFC38D] transition whitespace-nowrap">
-                                LA TOYA <span className="text-[#C8A96E]">FAST</span>
+                            <span className="font-serif text-lg lg:text-base xl:text-xl tracking-[0.18em] lg:tracking-[0.14em] xl:tracking-[0.22em] text-[#161618] group-hover:text-[#72532B] transition whitespace-nowrap">
+                                LA TOYA <span className="text-[#8C6A3D]">FAST</span>
                             </span>
-                            <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.28em] xl:tracking-[0.34em] text-white/45 -mt-0.5">
-                                The Fashion Democracy
+                            <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.26em] xl:tracking-[0.3em] text-[#5E5B55] -mt-0.5">
+                                New York · Milan
                             </span>
                         </Link>
                     </div>
 
-                    {/* Center: All Primary Nav Links visible from 1024px+ */}
-                    <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 rounded-full ltj-glass-well px-1.5 xl:px-2 py-1">
+                    {/* Desktop Navigation */}
+                    <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-full ltj-glass-well px-1.5 py-1">
                         {navLinks.map((item) => {
                             const active = isActiveLink(item.href);
                             return (
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    className={`px-2 xl:px-3 py-1.5 rounded-full text-[10px] uppercase tracking-[0.11em] xl:tracking-[0.18em] transition duration-200 whitespace-nowrap ${
+                                    className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-[10px] font-medium uppercase tracking-[0.11em] xl:tracking-[0.16em] transition duration-200 whitespace-nowrap ${
                                         active
-                                            ? 'bg-[#C8A96E]/20 text-[#DFC38D] border border-[#C8A96E]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
-                                            : 'text-white/65 hover:text-[#F6F2EB] hover:bg-white/[0.04] border border-transparent'
+                                            ? 'bg-[#161618] text-[#F6F4EF] shadow-sm'
+                                            : 'text-[#5E5B55] hover:text-[#161618] hover:bg-white/60'
                                     }`}
                                 >
                                     {item.label}
@@ -87,15 +87,15 @@ export default function AppLayout({ children }) {
                         })}
                     </nav>
 
-                    {/* Right: Currency, Bag & Member Controls */}
+                    {/* Right Utility Controls */}
                     <div className="flex items-center justify-end gap-2 xl:gap-3 flex-shrink-0">
-                        <div className="hidden sm:flex items-center gap-1 rounded-full ltj-glass-well px-2 xl:px-2.5 py-1 text-[10px] text-white/75">
-                            <Globe className="w-3 h-3 text-[#C8A96E]" />
+                        <div className="hidden sm:flex items-center gap-1 rounded-full ltj-glass-well px-2.5 py-1 text-[10px] text-[#5E5B55]">
+                            <Globe className="w-3 h-3 text-[#8C6A3D]" />
                             <select
                                 aria-label="Currency"
                                 value={currentCurrency}
                                 onChange={(e) => switchCurrency(e.target.value)}
-                                className="bg-transparent text-[10px] font-mono uppercase tracking-wider text-white/85 focus:outline-none cursor-pointer"
+                                className="bg-transparent text-[10px] font-mono uppercase tracking-wider text-[#161618] focus:outline-none cursor-pointer"
                             >
                                 {availableCurrencies.map((code) => (
                                     <option key={code} value={code}>
@@ -107,12 +107,12 @@ export default function AppLayout({ children }) {
 
                         <Link
                             href="/cart"
-                            className="relative p-2 rounded-full ltj-btn-glass text-white/80 hover:text-[#DFC38D]"
+                            className="relative p-2 rounded-full ltj-btn-glass"
                             title="Shopping Bag"
                         >
                             <ShoppingBag className="w-4 h-4" />
                             {cartCount > 0 && (
-                                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full ltj-btn-gold text-[9px] font-bold flex items-center justify-center">
+                                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#161618] text-[#F6F4EF] text-[9px] font-mono font-bold flex items-center justify-center">
                                     {cartCount}
                                 </span>
                             )}
@@ -122,7 +122,7 @@ export default function AppLayout({ children }) {
                             <div className="flex items-center gap-2">
                                 <Link
                                     href="/dashboard"
-                                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#C8A96E]/15 border border-[#C8A96E]/45 text-[10px] font-mono uppercase tracking-[0.14em] text-[#DFC38D] hover:bg-[#C8A96E]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition"
+                                    className="hidden sm:inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-1.5 rounded-full ltj-glass-prestige text-[10px] font-mono uppercase tracking-[0.12em] text-[#72532B] hover:border-[#8C6A3D]/55 transition"
                                 >
                                     <User className="w-3 h-3" /> {Number(user.points_balance || 0).toLocaleString()} pts
                                 </Link>
@@ -130,7 +130,7 @@ export default function AppLayout({ children }) {
                                     href="/logout"
                                     method="post"
                                     as="button"
-                                    className="p-2 rounded-full ltj-btn-glass text-white/60 hover:text-white cursor-pointer"
+                                    className="p-2 rounded-full ltj-btn-glass text-[#5E5B55] hover:text-[#161618] cursor-pointer"
                                     title="Sign out"
                                 >
                                     <LogOut className="w-4 h-4" />
@@ -139,7 +139,7 @@ export default function AppLayout({ children }) {
                         ) : (
                             <Link
                                 href="/login"
-                                className="px-4 py-1.5 rounded-full ltj-btn-gold text-[10px] font-semibold uppercase tracking-[0.2em]"
+                                className="px-4 py-1.5 rounded-full ltj-btn-primary text-[10px] font-medium uppercase tracking-[0.18em]"
                             >
                                 Sign In
                             </Link>
@@ -147,7 +147,7 @@ export default function AppLayout({ children }) {
                     </div>
                 </div>
 
-                {/* Mobile Glass Drawer */}
+                {/* Mobile Drawer */}
                 {mobileOpen && (
                     <div className="lg:hidden mt-2 max-w-[1440px] mx-auto ltj-glass-elevated rounded-2xl p-5 space-y-2.5">
                         <div className="grid grid-cols-2 gap-2">
@@ -158,10 +158,10 @@ export default function AppLayout({ children }) {
                                         key={item.href}
                                         href={item.href}
                                         onClick={() => setMobileOpen(false)}
-                                        className={`px-3.5 py-2.5 rounded-xl text-xs uppercase tracking-[0.18em] transition ${
+                                        className={`px-3.5 py-2.5 rounded-xl text-xs uppercase tracking-[0.16em] transition ${
                                             active
-                                                ? 'bg-[#C8A96E]/20 border border-[#C8A96E]/40 text-[#DFC38D]'
-                                                : 'ltj-glass-well text-white/75 hover:text-[#DFC38D]'
+                                                ? 'bg-[#161618] text-[#F6F4EF]'
+                                                : 'ltj-glass-well text-[#161618]'
                                         }`}
                                     >
                                         {item.label}
@@ -172,16 +172,16 @@ export default function AppLayout({ children }) {
                                 <Link
                                     href="/dashboard"
                                     onClick={() => setMobileOpen(false)}
-                                    className="px-3.5 py-2.5 rounded-xl text-xs uppercase tracking-[0.18em] bg-[#C8A96E]/15 border border-[#C8A96E]/35 text-[#DFC38D]"
+                                    className="px-3.5 py-2.5 rounded-xl text-xs uppercase tracking-[0.16em] ltj-glass-prestige text-[#72532B]"
                                 >
-                                    Dashboard
+                                    Account
                                 </Link>
                             )}
                         </div>
 
-                        <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2 text-xs text-white/70">
-                                <Globe className="w-3.5 h-3.5 text-[#C8A96E]" />
+                        <div className="pt-3 border-t border-[#161618]/10 flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2 text-xs text-[#5E5B55]">
+                                <Globe className="w-3.5 h-3.5 text-[#8C6A3D]" />
                                 <select
                                     aria-label="Mobile Currency"
                                     value={currentCurrency}
@@ -195,7 +195,7 @@ export default function AppLayout({ children }) {
                                     ))}
                                 </select>
                             </div>
-                            <a href="/admin/dashboard" className="text-[11px] uppercase tracking-[0.2em] text-[#C8A96E]">
+                            <a href="/admin/dashboard" className="text-[11px] uppercase tracking-[0.16em] text-[#72532B] font-medium">
                                 Admin Portal ↗
                             </a>
                         </div>
@@ -206,14 +206,14 @@ export default function AppLayout({ children }) {
             <main className="relative z-10 flex-1">
                 {flash?.success && (
                     <div className="max-w-7xl mx-auto px-6 pt-5">
-                        <div className="ltj-glass-emerald rounded-xl px-4 py-3 text-xs tracking-wide text-emerald-200 flex items-center justify-between">
-                            <span>{flash.success}</span>
+                        <div className="ltj-glass-emerald rounded-xl px-4 py-3 text-xs tracking-wide text-[#1E4D3B] font-medium">
+                            {flash.success}
                         </div>
                     </div>
                 )}
                 {flash?.error && (
                     <div className="max-w-7xl mx-auto px-6 pt-5">
-                        <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 backdrop-blur-md px-4 py-3 text-xs tracking-wide text-rose-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+                        <div className="rounded-xl border border-rose-800/25 bg-rose-50/90 backdrop-blur-md px-4 py-3 text-xs tracking-wide text-[#881337] font-medium">
                             {flash.error}
                         </div>
                     </div>
@@ -221,40 +221,39 @@ export default function AppLayout({ children }) {
                 {children}
             </main>
 
-            {/* Architectural Smoked-Glass Footer */}
-            <footer className="relative z-10 mt-16 border-t border-white/[0.08] bg-black/50 backdrop-blur-xl">
+            {/* Clean Editorial Footer */}
+            <footer className="relative z-10 mt-16 border-t border-[#161618]/10 bg-[#EFECE5]/80 backdrop-blur-md">
                 <div className="max-w-[1440px] mx-auto px-6 py-16 grid md:grid-cols-4 gap-10">
                     <div className="md:col-span-2 space-y-4">
-                        <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full ltj-glass-well">
-                            <Crown className="w-3.5 h-3.5 text-[#C8A96E]" />
-                            <span className="font-serif text-sm tracking-[0.24em] text-[#F6F2EB]">LA TOYA FAST</span>
+                        <div className="font-serif text-lg tracking-[0.22em] text-[#161618]">
+                            LA TOYA <span className="text-[#8C6A3D]">FAST</span>
                         </div>
-                        <p className="text-xs text-white/55 leading-relaxed max-w-md">
-                            Fashion for All. Designed by All. An integrated global ecosystem uniting affordable luxury, community co-creation, RFID/NFC authentication, circular exchange, and verified humanitarian impact.
+                        <p className="text-xs text-[#5E5B55] leading-relaxed max-w-md">
+                            Contemporary ready-to-wear, collaborative atelier customization, NFC-authenticated couture archives, circular resale, and order-matched humanitarian giving.
                         </p>
                     </div>
-                    <div className="space-y-2.5 text-[11px] uppercase tracking-[0.18em] text-white/55">
-                        <div className="text-[#C8A96E] mb-3 font-medium">Ecosystem</div>
-                        <Link href="/shop" className="block hover:text-[#F6F2EB] transition">Catalog</Link>
-                        <Link href="/studio" className="block hover:text-[#F6F2EB] transition">Design Studio</Link>
-                        <Link href="/creators" className="block hover:text-[#F6F2EB] transition">Creators</Link>
-                        <Link href="/exchange" className="block hover:text-[#F6F2EB] transition">Circular Exchange</Link>
+                    <div className="space-y-2.5 text-[11px] uppercase tracking-[0.16em] text-[#5E5B55]">
+                        <div className="text-[#161618] mb-3 font-semibold">Collections</div>
+                        <Link href="/shop" className="block hover:text-[#161618] transition">Catalog</Link>
+                        <Link href="/studio" className="block hover:text-[#161618] transition">Atelier Studio</Link>
+                        <Link href="/creators" className="block hover:text-[#161618] transition">Creator Gallery</Link>
+                        <Link href="/exchange" className="block hover:text-[#161618] transition">LTJ Exchange</Link>
                     </div>
-                    <div className="space-y-2.5 text-[11px] uppercase tracking-[0.18em] text-white/55">
-                        <div className="text-[#C8A96E] mb-3 font-medium">Impact & Access</div>
-                        <Link href="/humanity-wall" className="flex items-center gap-1.5 hover:text-emerald-300 transition">
-                            <HeartHandshake className="w-3.5 h-3.5" /> Humanity Wall
+                    <div className="space-y-2.5 text-[11px] uppercase tracking-[0.16em] text-[#5E5B55]">
+                        <div className="text-[#161618] mb-3 font-semibold">House & Impact</div>
+                        <Link href="/humanity-wall" className="flex items-center gap-1.5 hover:text-[#1E4D3B] transition">
+                            <HeartHandshake className="w-3.5 h-3.5" /> Humanity Ledger
                         </Link>
-                        <Link href="/auctions" className="block hover:text-[#F6F2EB] transition">Archive Auctions</Link>
-                        <Link href="/community" className="block hover:text-[#F6F2EB] transition">Fashion Parliament</Link>
-                        <Link href="/profile" className="block hover:text-[#F6F2EB] transition">Fashion Profile</Link>
-                        <a href="/admin/dashboard" className="block text-[#C8A96E]/85 hover:text-[#DFC38D] transition pt-1">
+                        <Link href="/auctions" className="block hover:text-[#161618] transition">Archive Auctions</Link>
+                        <Link href="/community" className="block hover:text-[#161618] transition">Community Polls</Link>
+                        <Link href="/profile" className="block hover:text-[#161618] transition">Sizing Profile</Link>
+                        <a href="/admin/dashboard" className="block text-[#72532B] hover:text-[#161618] transition pt-1">
                             Admin Portal ↗
                         </a>
                     </div>
                 </div>
-                <div className="border-t border-white/[0.06] py-5 px-6 text-center text-[10px] font-mono uppercase tracking-[0.26em] text-white/35">
-                    © {new Date().getFullYear()} La Toya Jackson (FAST) · The Fashion Democracy
+                <div className="border-t border-[#161618]/10 py-5 px-6 text-center text-[10px] font-mono uppercase tracking-[0.22em] text-[#5E5B55]">
+                    © {new Date().getFullYear()} La Toya Jackson (FAST)
                 </div>
             </footer>
         </div>

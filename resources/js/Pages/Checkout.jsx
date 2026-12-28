@@ -27,22 +27,22 @@ export default function Checkout({ items = [], subtotal = 0, maxPointsRedeemable
             <Head title="Checkout" />
 
             <div className="max-w-4xl mx-auto px-6 py-16">
-                <span className="text-[10px] font-mono uppercase tracking-[0.26em] text-[#C8A96E]">
-                    Atomic Checkout
+                <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#72532B]">
+                    Order Review
                 </span>
-                <h1 className="mt-2 font-serif text-4xl text-[#F6F2EB] mb-8">Complete Your Order</h1>
+                <h1 className="mt-2 font-serif text-4xl text-[#161618] mb-8">Checkout</h1>
 
                 <form onSubmit={submit} className="grid md:grid-cols-2 gap-8">
                     <div className="space-y-6">
                         <GlassCard className="p-6">
-                            <h2 className="font-serif text-xl text-[#F6F2EB] mb-4">Items ({items.length})</h2>
+                            <h2 className="font-serif text-xl text-[#161618] mb-4">Items ({items.length})</h2>
                             <div className="space-y-3">
                                 {items.map((item) => (
                                     <div key={item.id} className="flex justify-between text-sm">
-                                        <span className="text-white/80">
+                                        <span className="text-[#5E5B55]">
                                             {item.product?.name} × {item.quantity}
                                         </span>
-                                        <span className="font-mono text-[#F6F2EB]">
+                                        <span className="font-mono text-[#161618] font-medium">
                                             ${(Number(item.unit_price) * item.quantity).toFixed(2)}
                                         </span>
                                     </div>
@@ -51,11 +51,11 @@ export default function Checkout({ items = [], subtotal = 0, maxPointsRedeemable
                         </GlassCard>
 
                         <GlassCard variant="prestige" className="p-6 space-y-4">
-                            <h2 className="font-serif text-xl text-[#F6F2EB] flex items-center gap-2">
-                                <Coins className="w-5 h-5 text-[#C8A96E]" /> Redeem Rewards
+                            <h2 className="font-serif text-xl text-[#161618] flex items-center gap-2">
+                                <Coins className="w-5 h-5 text-[#8C6A3D]" /> Redeem Rewards
                             </h2>
                             <div>
-                                <label className="block text-xs text-white/60 mb-1.5">
+                                <label className="block text-xs text-[#5E5B55] mb-1.5">
                                     LTJ Points (100 pts = $1 · Max {maxPointsRedeemable.toLocaleString()} pts)
                                 </label>
                                 <input
@@ -74,20 +74,20 @@ export default function Checkout({ items = [], subtotal = 0, maxPointsRedeemable
                                 />
                             </div>
                             {availableCredit > 0 && (
-                                <label className="flex items-center gap-2.5 text-sm text-white/85 cursor-pointer">
+                                <label className="flex items-center gap-2.5 text-sm text-[#161618] cursor-pointer">
                                     <input
                                         type="checkbox"
                                         checked={data.use_anniversary_credit}
                                         onChange={(e) => setData('use_anniversary_credit', e.target.checked)}
                                     />
-                                    <Award className="w-4 h-4 text-sky-300" />
-                                    Apply LTJ 365 Credit (${availableCredit.toFixed(2)} available)
+                                    <Award className="w-4 h-4 text-[#8C6A3D]" />
+                                    Apply Store Credit (${availableCredit.toFixed(2)} available)
                                 </label>
                             )}
                         </GlassCard>
 
                         <GlassCard className="p-6 space-y-4">
-                            <h2 className="font-serif text-xl text-[#F6F2EB]">LTJ Delivery · My Fashion Day</h2>
+                            <h2 className="font-serif text-xl text-[#161618]">Delivery Method</h2>
                             <select
                                 value={data.delivery_mode}
                                 onChange={(e) => setData('delivery_mode', e.target.value)}
@@ -100,7 +100,7 @@ export default function Checkout({ items = [], subtotal = 0, maxPointsRedeemable
                             </select>
                             {data.delivery_mode === 'my_fashion_day' && (
                                 <div>
-                                    <label className="block text-xs text-white/60 mb-1.5">
+                                    <label className="block text-xs text-[#5E5B55] mb-1.5">
                                         Preferred Delivery Date
                                     </label>
                                     <input
@@ -116,36 +116,36 @@ export default function Checkout({ items = [], subtotal = 0, maxPointsRedeemable
                     </div>
 
                     <GlassCard variant="elevated" className="p-6 h-fit space-y-4">
-                        <h2 className="font-serif text-2xl text-[#F6F2EB]">Payment Summary</h2>
-                        <div className="space-y-2 text-sm border-b border-white/10 pb-4">
-                            <div className="flex justify-between text-white/75">
+                        <h2 className="font-serif text-2xl text-[#161618]">Payment Summary</h2>
+                        <div className="space-y-2 text-sm border-b border-[#161618]/10 pb-4">
+                            <div className="flex justify-between text-[#5E5B55]">
                                 <span>Subtotal</span>
-                                <span className="font-mono">${subtotal.toFixed(2)}</span>
+                                <span className="font-mono text-[#161618]">${subtotal.toFixed(2)}</span>
                             </div>
                             {pointsDiscount > 0 && (
-                                <div className="flex justify-between text-[#DFC38D]">
+                                <div className="flex justify-between text-[#72532B]">
                                     <span>LTJ Points ({data.points_to_redeem} pts)</span>
                                     <span className="font-mono">-${pointsDiscount.toFixed(2)}</span>
                                 </div>
                             )}
                             {creditUsed > 0 && (
-                                <div className="flex justify-between text-sky-300">
-                                    <span>LTJ 365 Credit</span>
+                                <div className="flex justify-between text-[#1E4D3B]">
+                                    <span>Store Credit</span>
                                     <span className="font-mono">-${creditUsed.toFixed(2)}</span>
                                 </div>
                             )}
                         </div>
-                        <div className="flex justify-between text-xl font-semibold text-[#F6F2EB]">
+                        <div className="flex justify-between text-xl font-semibold text-[#161618]">
                             <span>Total</span>
-                            <span className="font-mono text-[#DFC38D]">${total.toFixed(2)}</span>
+                            <span className="font-mono">${total.toFixed(2)}</span>
                         </div>
-                        <div className="ltj-glass-emerald flex items-start gap-2 rounded-xl p-3.5 text-xs text-emerald-200">
+                        <div className="ltj-glass-emerald flex items-start gap-2 rounded-xl p-3.5 text-xs text-[#1E4D3B]">
                             <HeartHandshake className="w-4 h-4 flex-shrink-0 mt-0.5" />
                             <span>
-                                A unique Buy One, Give One contribution ID will be generated immediately for this order.
+                                A verified Buy One, Give One contribution ID is generated with your order.
                             </span>
                         </div>
-                        <GlassButton type="submit" variant="gold" size="lg" disabled={processing} className="w-full">
+                        <GlassButton type="submit" variant="primary" size="lg" disabled={processing} className="w-full">
                             {processing ? 'Processing...' : `Place Order ($${total.toFixed(2)})`}
                         </GlassButton>
                     </GlassCard>
