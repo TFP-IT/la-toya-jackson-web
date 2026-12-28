@@ -4,6 +4,7 @@ import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import MemberPassCard from '@/Components/shop/MemberPassCard';
 import EditorialProductCard from '@/Components/home/EditorialProductCard';
+import { EditorialTabs } from '@/Components/ui';
 import AnimatedCounter from '@/Components/ui/AnimatedCounter';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
@@ -250,32 +251,12 @@ export default function Dashboard({
                         </div>
 
                         {/* Sub-Navigation Underline Tabs */}
-                        <div className="flex flex-wrap items-center gap-6 border-b border-[#383115]/15">
-                            {tabs.map((tab) => {
-                                const Icon = tab.icon;
-                                const active = activeTab === tab.key;
-                                return (
-                                    <button
-                                        key={tab.key}
-                                        type="button"
-                                        onClick={() => setActiveTab(tab.key)}
-                                        className={`inline-flex items-center gap-2 pb-3 -mb-px border-b-2 text-xs uppercase tracking-[0.14em] transition cursor-pointer whitespace-nowrap ${
-                                            active
-                                                ? 'border-[#383115] ltj-ink font-semibold'
-                                                : 'border-transparent ltj-muted hover:ltj-ink'
-                                        }`}
-                                    >
-                                        <Icon className="w-3.5 h-3.5" />
-                                        <span>{tab.label}</span>
-                                        {tab.count !== undefined && (
-                                            <span className="px-1.5 py-0.5 rounded-sm bg-[#383115]/8 text-[10px] ltj-ink tabular-nums">
-                                                {tab.count}
-                                            </span>
-                                        )}
-                                    </button>
-                                );
-                            })}
-                        </div>
+                        <EditorialTabs
+                            items={tabs}
+                            activeKey={activeTab}
+                            onChange={setActiveTab}
+                            ariaLabel="Account sections"
+                        />
 
                         {/* KPI Summary Cards */}
                         <div className="grid sm:grid-cols-3 gap-4">

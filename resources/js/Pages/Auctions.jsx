@@ -4,7 +4,8 @@ import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import GarmentShowcase3DModal from '@/Components/3d/GarmentShowcase3DModal';
 import EditorialProductCard from '@/Components/home/EditorialProductCard';
-import AnimatedCounter from '@/Components/ui/AnimatedCounter';
+import { AnimatedCounter, EditorialPageHeader } from '@/Components/ui';
+import { formatCurrency } from '@/lib/formatCurrency';
 
 export default function Auctions({ auctions = [] }) {
     const { auth, currency } = usePage().props;
@@ -13,11 +14,7 @@ export default function Auctions({ auctions = [] }) {
     const [bids, setBids] = useState({});
     const [showcaseLot, setShowcaseLot] = useState(null);
 
-    const fmt = (val) =>
-        `${symbol}${(Number(val || 0) * rate).toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })}`;
+    const fmt = (val) => formatCurrency(val, currency);
 
     const placeBid = (auction) => {
         if (!auth?.user) {
@@ -34,22 +31,16 @@ export default function Auctions({ auctions = [] }) {
             <Head title="Archive Auctions" />
 
             <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
-                <div className="border-b border-[#383115]/15 pb-6 mb-12 flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <span className="text-[11px] uppercase tracking-[0.2em] ltj-gold-ink font-medium">
-                            Private Archive
+                <EditorialPageHeader
+                    eyebrow="Private Archive"
+                    title="Archive Auctions"
+                    subtitle="Place bids on numbered couture pieces and one-of-one archival runway garments."
+                    actions={
+                        <span className="text-xs ltj-muted tabular-nums">
+                            {auctions.length} {auctions.length === 1 ? 'lot' : 'lots'}
                         </span>
-                        <h1 className="mt-1.5 font-serif text-4xl md:text-5xl font-normal ltj-ink">
-                            Archive Auctions
-                        </h1>
-                        <p className="mt-2 text-sm ltj-muted max-w-xl">
-                            Place bids on numbered couture pieces and one-of-one archival runway garments.
-                        </p>
-                    </div>
-                    <span className="text-xs ltj-muted tabular-nums">
-                        {auctions.length} {auctions.length === 1 ? 'lot' : 'lots'}
-                    </span>
-                </div>
+                    }
+                />
 
                 <div className="grid md:grid-cols-2 gap-x-10 gap-y-14">
                     {auctions.map((auction) => {

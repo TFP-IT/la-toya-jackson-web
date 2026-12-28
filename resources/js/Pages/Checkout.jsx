@@ -2,6 +2,7 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, HeartHandshake, Plus } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
+import { formatCurrency } from '@/lib/formatCurrency';
 
 export default function Checkout({
     items = [],
@@ -12,13 +13,7 @@ export default function Checkout({
     availableCredit = 0,
 }) {
     const { currency } = usePage().props;
-    const rate = currency?.rate || 1;
-    const symbol = currency?.symbol || '$';
-    const fmt = (val) =>
-        `${symbol}${(Number(val || 0) * rate).toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })}`;
+    const fmt = (val) => formatCurrency(val, currency);
 
     const defaultAddress = addresses.find((a) => a.is_default) || addresses[0] || null;
     const [showNewAddress, setShowNewAddress] = useState(false);

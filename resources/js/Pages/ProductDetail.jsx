@@ -4,12 +4,13 @@ import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import GarmentShowcase3DModal from '@/Components/3d/GarmentShowcase3DModal';
 import EditorialProductCard from '@/Components/home/EditorialProductCard';
+import CouponTicket from '@/Components/shop/CouponTicket';
 import Product360Viewer from '@/Components/shop/Product360Viewer';
+import { EditorialSectionHeader } from '@/Components/ui';
+import { formatCurrency } from '@/lib/formatCurrency';
 
 export default function ProductDetail({ product, availableCoupons = [], relatedProducts = [] }) {
     const { auth, currency, wishlistProductIds = [] } = usePage().props;
-    const rate = currency?.rate || 1;
-    const symbol = currency?.symbol || '$';
 
     const variants = product?.variants || [];
     const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id ?? null);
@@ -29,11 +30,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
     const unitPrice = Math.max(0, basePrice + Number(selectedVariant?.price_adjustment || 0));
     const isWishlisted = wishlistProductIds.includes(product.id);
 
-    const fmt = (val) =>
-        `${symbol}${(Number(val || 0) * rate).toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })}`;
+    const fmt = (val) => formatCurrency(val, currency);
 
     const submitToCart = (buyNow = false) => {
         router.post(
@@ -304,26 +301,12 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                                 </div>
                                 <div className="grid sm:grid-cols-2 gap-2.5">
                                     {availableCoupons.slice(0, 4).map((coupon) => (
-                                        <button
+                                        <CouponTicket
                                             key={coupon.id}
-                                            type="button"
+                                            coupon={coupon}
+                                            compact
                                             onClick={() => applyCoupon(coupon.id)}
-                                            className="group rounded-sm border border-[#383115]/16 bg-white/80 hover:border-[#383115]/45 text-left transition cursor-pointer flex items-stretch overflow-hidden"
-                                        >
-                                            <div className="w-20 shrink-0 px-2 py-2.5 flex items-center justify-center text-center bg-[#F1ECE2] border-r border-dashed border-[#383115]/20 group-hover:bg-[#383115] group-hover:text-[#F6E3A6] transition-colors">
-                                                <span className="font-serif text-xs font-semibold leading-tight">
-                                                    {coupon.badge_text || coupon.code}
-                                                </span>
-                                            </div>
-                                            <div className="flex-1 min-w-0 px-3 py-2 flex flex-col justify-center">
-                                                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#383115] truncate">
-                                                    {coupon.code}
-                                                </div>
-                                                <div className="text-[11px] ltj-muted truncate">
-                                                    {coupon.subtitle || coupon.title}
-                                                </div>
-                                            </div>
-                                        </button>
+                                        />
                                     ))}
                                 </div>
                             </div>
@@ -425,15 +408,12 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                 {/* Related Pieces using EditorialProductCard */}
                 {relatedProducts.length > 0 && (
                     <section className="border-t border-[#383115]/15 pt-14">
-                        <div className="flex items-baseline justify-between mb-8">
-                            <h2 className="font-serif text-3xl ltj-ink">Pair With</h2>
-                            <Link
-                                href="/shop"
-                                className="text-xs ltj-ink font-medium underline underline-offset-4"
-                            >
-                                View catalog
-                            </Link>
-                        </div>
+                        <EditorialSectionHeader
+                            title="Pair With"
+                            href="/shop"
+                            actionLabel="View catalog"
+                            className="mb-8"
+                        />
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
                             {relatedProducts.map((rel) => (
                                 <EditorialProductCard

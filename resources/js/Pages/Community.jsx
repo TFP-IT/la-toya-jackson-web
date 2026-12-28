@@ -2,7 +2,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { MessageSquare, Send, UserCheck, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
-import AnimatedCounter from '@/Components/ui/AnimatedCounter';
+import { AnimatedCounter, EditorialPageHeader, EditorialSectionHeader } from '@/Components/ui';
 
 export default function Community({ posts = [], polls = [], campaigns = [] }) {
     const { auth } = usePage().props;
@@ -50,26 +50,20 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
             <Head title="Community & Polls" />
 
             <div className="max-w-7xl mx-auto px-6 py-12 md:py-16 space-y-16">
-                {/* Editorial Header */}
-                <div className="border-b border-[#383115]/15 pb-6">
-                    <span className="text-[11px] uppercase tracking-[0.2em] ltj-gold-ink font-medium">
-                        Member Forum
-                    </span>
-                    <h1 className="mt-1.5 font-serif text-4xl md:text-5xl font-normal ltj-ink">
-                        Community & Advisory Polls
-                    </h1>
-                    <p className="mt-2 text-sm ltj-muted max-w-2xl">
-                        Shape upcoming seasonal directions, share styling notes, and connect with fellow house members.
-                    </p>
-                </div>
+                <EditorialPageHeader
+                    eyebrow="Member Forum"
+                    title="Community & Advisory Polls"
+                    subtitle="Shape upcoming seasonal directions, share styling notes, and connect with fellow house members."
+                    className="mb-0"
+                />
 
                 {/* Advisory Polls */}
                 {polls.length > 0 && (
                     <section className="space-y-7">
-                        <div className="flex items-baseline justify-between border-b border-[#383115]/15 pb-3">
-                            <h2 className="font-serif text-2xl sm:text-3xl ltj-ink">Advisory Polls</h2>
-                            <span className="text-xs ltj-muted tabular-nums">{polls.length} active</span>
-                        </div>
+                        <EditorialSectionHeader
+                            title="Advisory Polls"
+                            meta={`${polls.length} active`}
+                        />
 
                         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
                             {polls.map((poll) => (
@@ -191,10 +185,10 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                     </div>
 
                     <div className="lg:col-span-7 space-y-6">
-                        <div className="flex items-baseline justify-between border-b border-[#383115]/15 pb-3">
-                            <h2 className="font-serif text-2xl sm:text-3xl ltj-ink">Recent Discussions</h2>
-                            <span className="text-xs ltj-muted tabular-nums">{posts.length} posts</span>
-                        </div>
+                        <EditorialSectionHeader
+                            title="Recent Discussions"
+                            meta={`${posts.length} posts`}
+                        />
 
                         {posts.length > 0 ? (
                             <div className="divide-y divide-[#383115]/14 border-b border-[#383115]/14">

@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { CheckCircle2 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
-import AnimatedCounter from '@/Components/ui/AnimatedCounter';
+import { AnimatedCounter, EditorialPageHeader, EditorialSectionHeader } from '@/Components/ui';
 
 export default function HumanityWall({ totals = {}, territories = [], rules = [] }) {
     return (
@@ -9,18 +9,12 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
             <Head title="Humanity Ledger" />
 
             <div className="max-w-7xl mx-auto px-6 py-12 md:py-16 space-y-16">
-                {/* Editorial Header */}
-                <div className="border-b border-[#383115]/15 pb-8 max-w-3xl">
-                    <span className="text-[11px] uppercase tracking-[0.2em] text-emerald-800 font-medium">
-                        Buy One, Give One Ledger
-                    </span>
-                    <h1 className="mt-1.5 font-serif text-4xl md:text-5xl font-normal ltj-ink">
-                        Verified Order-Matched Giving
-                    </h1>
-                    <p className="mt-3 text-sm ltj-muted leading-relaxed">
-                        Every eligible purchase funds a new, locally procured essential garment through audited regional partners. To protect beneficiary dignity and privacy, no photographs or personal beneficiary data are ever collected.
-                    </p>
-                </div>
+                <EditorialPageHeader
+                    eyebrow="Buy One, Give One Ledger"
+                    title="Verified Order-Matched Giving"
+                    subtitle="Every eligible purchase funds a new, locally procured essential garment through audited regional partners. To protect beneficiary dignity and privacy, no photographs or personal beneficiary data are ever collected."
+                    className="mb-0"
+                />
 
                 {/* Quiet Hairline Key Metrics Row */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8 border-b border-[#383115]/15 pb-12">
@@ -56,10 +50,10 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
 
                 {/* Regional Procurement Partners */}
                 <section className="space-y-7">
-                    <div className="flex items-baseline justify-between border-b border-[#383115]/15 pb-3">
-                        <h2 className="font-serif text-2xl sm:text-3xl ltj-ink">Regional Procurement Partners</h2>
-                        <span className="text-xs ltj-muted tabular-nums">{territories.length} territories</span>
-                    </div>
+                    <EditorialSectionHeader
+                        title="Regional Procurement Partners"
+                        meta={`${territories.length} territories`}
+                    />
 
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8">
                         {territories.map((t) => (
@@ -85,12 +79,10 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
 
                 {/* Allocation Category Matrix Ledger Table */}
                 <section className="space-y-5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#383115]/15 pb-3">
-                        <h2 className="font-serif text-2xl sm:text-3xl ltj-ink">Allocation Category Matrix</h2>
-                        <span className="text-[11px] uppercase tracking-[0.16em] ltj-muted">
-                            Procurement Reference
-                        </span>
-                    </div>
+                    <EditorialSectionHeader
+                        title="Allocation Category Matrix"
+                        meta="Procurement Reference"
+                    />
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left">

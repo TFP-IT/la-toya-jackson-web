@@ -1,19 +1,16 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowRight, CheckCircle2, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowRight, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
+import CouponTicket from '@/Components/shop/CouponTicket';
+import { EditorialPageHeader, EditorialSectionHeader } from '@/Components/ui';
+import { formatCurrency } from '@/lib/formatCurrency';
 
 export default function Cart({ items = [], subtotal = 0, pricing = {}, availableCoupons = [] }) {
     const { auth, currency } = usePage().props;
-    const rate = currency?.rate || 1;
-    const symbol = currency?.symbol || '$';
     const [manualCode, setManualCode] = useState('');
 
-    const fmt = (val) =>
-        `${symbol}${(Number(val || 0) * rate).toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })}`;
+    const fmt = (val) => formatCurrency(val, currency);
 
     const displaySubtotal = Number(pricing?.subtotal ?? subtotal ?? 0);
     const discountAmount = Number(pricing?.discount_amount ?? 0);
@@ -53,21 +50,17 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
             <Head title="Shopping Bag" />
 
             <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
-                {/* Editorial Header */}
-                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#383115]/15 pb-6 mb-10">
-                    <div>
-                        <span className="text-[11px] uppercase tracking-[0.2em] ltj-gold-ink font-medium">
-                            Order Preparation · {items.length} {items.length === 1 ? 'Piece' : 'Pieces'}
-                        </span>
-                        <h1 className="mt-1.5 font-serif text-4xl md:text-5xl font-normal ltj-ink">My Bag</h1>
-                    </div>
-
-                    {items.length > 0 && (
-                        <div className="text-xs text-emerald-800 font-medium">
-                            {freeDeliveryReason || `${fmt(remainingForFreeShipping)} away from complimentary delivery`}
-                        </div>
-                    )}
-                </div>
+                <EditorialPageHeader
+                    eyebrow={`Order Preparation · ${items.length} ${items.length === 1 ? 'Piece' : 'Pieces'}`}
+                    title="My Bag"
+                    actions={
+                        items.length > 0 && (
+                            <div className="text-xs text-emerald-800 font-medium">
+                                {freeDeliveryReason || `${fmt(remainingForFreeShipping)} away from complimentary delivery`}
+                            </div>
+                        )
+                    }
+                />
 
                 {items.length === 0 ? (
                     <div className="py-20 text-center border-b border-[#383115]/15">
@@ -190,65 +183,33 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                             {/* Editorial Promo Codes Section */}
                             {availableCoupons.length > 0 && (
                                 <div className="space-y-5">
-                                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#383115]/15 pb-3">
-                                        <h2 className="font-serif text-2xl ltj-ink">Available Codes</h2>
-                                        {appliedCoupon && (
-                                            <button
-                                                type="button"
-                                                onClick={removeCoupon}
-                                                className="inline-flex items-center gap-1 text-xs text-[#C40A20] hover:underline cursor-pointer"
-                                            >
-                                                <X className="w-3.5 h-3.5" /> Remove {appliedCoupon.code}
-                                            </button>
-                                        )}
-                                    </div>
+                                    <EditorialSectionHeader
+                                        title="Available Codes"
+                                        action={
+                                            appliedCoupon && (
+                                                <button
+                                                    type="button"
+                                                    onClick={removeCoupon}
+                                                    className="inline-flex items-center gap-1 text-xs text-[#C40A20] hover:underline cursor-pointer"
+                                                >
+                                                    <X className="w-3.5 h-3.5" /> Remove {appliedCoupon.code}
+                                                </button>
+                                            )
+                                        }
+                                    />
 
                                     <div className="grid sm:grid-cols-2 gap-3.5">
                                         {availableCoupons.map((coupon) => {
                                             const isApplied = appliedCoupon?.id === coupon.id;
                                             return (
-                                                <button
+                                                <CouponTicket
                                                     key={coupon.id}
-                                                    type="button"
+                                                    coupon={coupon}
+                                                    isApplied={isApplied}
                                                     onClick={() =>
                                                         isApplied ? removeCoupon() : applyCouponById(coupon.id)
                                                     }
-                                                    className={`group rounded-sm border text-left transition cursor-pointer flex items-stretch overflow-hidden ${
-                                                        isApplied
-                                                            ? 'border-[#383115] bg-[#F6EFE0]'
-                                                            : 'border-[#383115]/16 bg-white/80 hover:border-[#383115]/45'
-                                                    }`}
-                                                >
-                                                    <div
-                                                        className={`w-24 shrink-0 px-2.5 py-3 flex flex-col items-center justify-center text-center border-r border-dashed transition-colors ${
-                                                            isApplied
-                                                                ? 'bg-[#383115] text-[#F6E3A6] border-[#383115]/40'
-                                                                : 'bg-[#F1ECE2] text-[#2C2611] border-[#383115]/20 group-hover:bg-[#383115] group-hover:text-[#F6E3A6]'
-                                                        }`}
-                                                    >
-                                                        <span className="font-serif text-sm font-semibold leading-tight">
-                                                            {coupon.badge_text || coupon.code}
-                                                        </span>
-                                                    </div>
-
-                                                    <div className="flex-1 min-w-0 px-3.5 py-3 flex items-center justify-between gap-2">
-                                                        <div className="min-w-0">
-                                                            <div className="font-mono text-[10px] font-semibold tracking-wider text-[#383115] uppercase truncate">
-                                                                {coupon.code}
-                                                            </div>
-                                                            <div className="text-[11px] ltj-muted line-clamp-2 mt-0.5 leading-snug">
-                                                                {coupon.subtitle || coupon.title}
-                                                            </div>
-                                                        </div>
-                                                        {isApplied ? (
-                                                            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                                                        ) : (
-                                                            <span className="text-[10px] uppercase tracking-[0.14em] font-semibold ltj-gold-ink shrink-0">
-                                                                Apply
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </button>
+                                                />
                                             );
                                         })}
                                     </div>
