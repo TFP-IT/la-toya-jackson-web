@@ -13,12 +13,51 @@ use Inertia\Response;
 
 class AuctionController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $auctions = Auction::with(['product:id,sku,name,tier,base_price', 'bids' => fn ($q) => $q->latest()->take(5)])
             ->orderByDesc('status')
             ->orderBy('ends_at')
             ->get();
+
+        $auctionElements = $auctions->take(12)->values()->map(function (Auction $auction, int $index): array {
+            $currentBid = max((float) $auction->starting_bid, (float) $auction->current_bid);
+
+            return [
+                '@type' => 'ListItem',
+                'position' => $index + 1,
+                'item' => [
+                    '@type' => 'Product',
+                    'name' => $auction->title,
+                    'sku' => $auction->product?->sku,
+                    'brand' => [
+                        '@type' => 'Brand',
+                        'name' => 'La Toya FAST',
+                    ],
+                    'offers' => [
+                        '@type' => 'Offer',
+                        'priceCurrency' => 'USD',
+                        'price' => number_format($currentBid, 2, '.', ''),
+                        'availability' => $auction->status === 'active'
+                            ? 'https://schema.org/InStock'
+                            : 'https://schema.org/SoldOut',
+                        'url' => url('/auctions'),
+                    ],
+                ],
+            ];
+        })->all();
+
+        $request->attributes->set('ltj_seo_override', [
+            'jsonLd' => [
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'ItemList',
+                    'name' => 'La Toya FAST Archive Auctions',
+                    'numberOfItems' => count($auctionElements),
+                    'itemListElement' => $auctionElements,
+                ],
+            ],
+        ]);
 
         return Inertia::render('Auctions', [
             'auctions' => $auctions,

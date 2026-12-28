@@ -1,6 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import AnimatedCounter from '@/Components/ui/AnimatedCounter';
+
+const HeroArtifact3D = lazy(() => import('@/Components/3d/HeroArtifact3D'));
+
+function ArtifactFallbackSVG() {
+    return (
+        <div className="h-48 sm:h-52 flex items-center justify-center">
+            <svg viewBox="0 0 120 120" className="w-28 h-28" fill="none" aria-hidden="true">
+                <polygon
+                    points="60,12 96,46 60,108 24,46"
+                    stroke="rgba(231, 200, 136, 0.88)"
+                    strokeWidth="1.5"
+                    fill="rgba(231, 200, 136, 0.10)"
+                />
+                <circle cx="60" cy="54" r="38" stroke="rgba(231, 200, 136, 0.4)" strokeWidth="1" />
+                <circle cx="60" cy="54" r="24" stroke="rgba(196, 10, 32, 0.45)" strokeWidth="1" />
+            </svg>
+        </div>
+    );
+}
 
 function CountdownCells({ launchDate, fallbackCountdown }) {
     const target = useMemo(
@@ -33,20 +52,20 @@ function CountdownCells({ launchDate, fallbackCountdown }) {
     ];
 
     return (
-        <div className="mt-6 grid grid-cols-4 gap-2.5">
+        <div className="mt-5 grid grid-cols-4 gap-2.5">
             {items.map(([label, val, isTick]) => {
                 const padded = String(val).padStart(2, '0');
                 return (
-                    <div key={label} className="ltj-glass-well rounded-xl py-3 px-2 text-center overflow-hidden">
+                    <div key={label} className="ltj-glass-well rounded-xl py-2.5 px-2 text-center overflow-hidden">
                         <div
                             key={isTick ? padded : label}
-                            className={`font-mono text-xl sm:text-2xl font-medium text-[#E7C888] tabular-nums ${
+                            className={`font-mono text-lg sm:text-xl font-semibold ltj-gold-ink tabular-nums ${
                                 isTick ? 'ltj-tick-in' : ''
                             }`}
                         >
                             {padded}
                         </div>
-                        <div className="text-[9px] uppercase tracking-[0.18em] text-[#B4ADA2] mt-0.5">
+                        <div className="text-[9px] uppercase tracking-[0.18em] ltj-muted mt-0.5">
                             {label}
                         </div>
                     </div>
@@ -61,6 +80,7 @@ export default function HeroPrism3D({ every45Drop, countdown, humanityCount = 0 
     const cardRef = useRef(null);
     const backPlateRef = useRef(null);
     const tagCardRef = useRef(null);
+    const [webglReady, setWebglReady] = useState(true);
 
     const handleMouseMove = (e) => {
         if (
@@ -79,25 +99,25 @@ export default function HeroPrism3D({ every45Drop, countdown, humanityCount = 0 
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
         const ny = (e.clientY - rect.top) / rect.height - 0.5;
 
-        const rx = (-ny * 8 + 1.5).toFixed(2);
-        const ry = (nx * 10 - 2.5).toFixed(2);
-        const px = nx * 12;
-        const py = ny * 9;
+        const rx = (-ny * 6 + 1.2).toFixed(2);
+        const ry = (nx * 8 - 2.0).toFixed(2);
+        const px = nx * 10;
+        const py = ny * 8;
 
         if (cardRef.current) {
             cardRef.current.style.transform = `perspective(1200px) rotateY(${ry}deg) rotateX(${rx}deg)`;
         }
         if (backPlateRef.current) {
-            backPlateRef.current.style.transform = `translate3d(${(-12 - px * 0.45).toFixed(1)}px, ${(12 - py * 0.45).toFixed(1)}px, 0)`;
+            backPlateRef.current.style.transform = `translate3d(${(-12 - px * 0.4).toFixed(1)}px, ${(12 - py * 0.4).toFixed(1)}px, 0)`;
         }
         if (tagCardRef.current) {
-            tagCardRef.current.style.transform = `translate3d(${(px * 0.65).toFixed(1)}px, ${(py * 0.65).toFixed(1)}px, 0)`;
+            tagCardRef.current.style.transform = `translate3d(${(px * 0.6).toFixed(1)}px, ${(py * 0.6).toFixed(1)}px, 0)`;
         }
     };
 
     const handleMouseLeave = () => {
         if (cardRef.current) {
-            cardRef.current.style.transform = 'perspective(1200px) rotateY(-2.5deg) rotateX(1.5deg)';
+            cardRef.current.style.transform = 'perspective(1200px) rotateY(-2deg) rotateX(1.2deg)';
         }
         if (backPlateRef.current) {
             backPlateRef.current.style.transform = 'translate3d(-12px, 12px, 0)';
@@ -112,57 +132,68 @@ export default function HeroPrism3D({ every45Drop, countdown, humanityCount = 0 
             ref={stageRef}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className="relative mx-auto w-full max-w-[460px] py-4 sm:pt-8 sm:pb-12 select-none"
+            className="relative mx-auto w-full max-w-[460px] py-4 sm:pt-4 sm:pb-12 select-none"
         >
             <div className="relative">
-                {/* Back Champagne-Framed Obsidian Filigree Plate */}
+                {/* Back Champagne-Framed Filigree Plate */}
                 <div
                     ref={backPlateRef}
-                    className="hidden sm:block absolute inset-3 rounded-3xl border border-[#E7C888]/30 bg-gradient-to-br from-[#231C11]/90 to-[#0B0A08]/95"
+                    className="hidden sm:block absolute inset-3 rounded-3xl border border-[#C99838]/35 bg-gradient-to-br from-[#FBF2E4]/95 to-[#F2DFC6]/90"
                     style={{
                         transform: 'translate3d(-12px, 12px, 0)',
-                        boxShadow: '0 24px 48px -20px rgba(0, 0, 0, 0.75)',
+                        boxShadow: '0 24px 48px -20px rgba(42, 24, 16, 0.22)',
                         transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
                     aria-hidden="true"
                 />
 
-                {/* Center Smoked Crystal Release Card */}
+                {/* Center Frosted Crystal Release Card + Espresso Three.js Specimen Stage */}
                 <div
                     ref={cardRef}
-                    className="ltj-glass-elevated rounded-3xl p-7 sm:px-8 sm:pt-8 sm:pb-12 relative"
+                    className="ltj-glass-elevated rounded-3xl p-6 sm:px-7 sm:pt-6 sm:pb-11 relative"
                     style={{
-                        transform: 'perspective(1200px) rotateY(-2.5deg) rotateX(1.5deg)',
+                        transform: 'perspective(1200px) rotateY(-2deg) rotateX(1.2deg)',
                         transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
                 >
-                    <div className="flex items-center justify-between border-b border-[#E7C888]/20 pb-4">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#E7C888]">
+                    <div className="flex items-center justify-between border-b ltj-divider pb-3.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.22em] ltj-gold-ink font-semibold">
                             Season 01 · 45-Day Release
                         </span>
-                        <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">
-                            <span className="inline-flex rounded-full h-2 w-2 bg-emerald-400 ltj-pulse-ring" />
+                        <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-medium ltj-badge-emerald">
+                            <span className="inline-flex rounded-full h-2 w-2 bg-emerald-500 ltj-pulse-ring" />
                             Active
                         </span>
                     </div>
 
-                    <div className="mt-6">
-                        <div className="text-[11px] uppercase tracking-[0.18em] text-[#B4ADA2]">
+                    {/* Espresso-Obsidian Museum Stage for Interactive Three.js Glass Crystal & Gold Gimbal */}
+                    <div className="mt-4 rounded-2xl ltj-glass-dark overflow-hidden border border-[#C99838]/40">
+                        {webglReady ? (
+                            <Suspense fallback={<ArtifactFallbackSVG />}>
+                                <HeroArtifact3D onUnavailable={() => setWebglReady(false)} />
+                            </Suspense>
+                        ) : (
+                            <ArtifactFallbackSVG />
+                        )}
+                    </div>
+
+                    <div className="mt-4">
+                        <div className="text-[11px] uppercase tracking-[0.18em] ltj-muted">
                             Current Capsule
                         </div>
-                        <h2 className="font-serif text-2xl sm:text-3xl text-[#F5EFE6] mt-1">
+                        <h2 className="font-serif text-2xl sm:text-3xl ltj-ink mt-0.5">
                             {every45Drop?.name || 'Every 45 - Drop 01'}
                         </h2>
                     </div>
 
                     <CountdownCells launchDate={every45Drop?.launch_date} fallbackCountdown={countdown} />
 
-                    <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-2 text-[#F5EFE6]">
-                            <ShieldCheck className="w-4 h-4 text-[#E7C888]" />
+                    <div className="mt-5 pt-4 border-t ltj-divider flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-2 ltj-ink font-medium">
+                            <ShieldCheck className="w-4 h-4 text-[#C40A20]" />
                             <span>Serialized NFC Tag</span>
                         </div>
-                        <span className="font-mono text-[10px] text-[#B4ADA2]">
+                        <span className="font-mono text-[10px] ltj-muted">
                             90% FAST · 10% PRESTIGE
                         </span>
                     </div>
@@ -171,7 +202,7 @@ export default function HeroPrism3D({ every45Drop, countdown, humanityCount = 0 
                 {/* Overlapping Bottom-Right Collector Impact Tag Card */}
                 <div
                     ref={tagCardRef}
-                    className="ltj-glass-prestige rounded-2xl px-4 py-3 mt-4 sm:mt-0 sm:absolute sm:-bottom-8 sm:-right-4 flex items-center gap-3 max-w-[260px]"
+                    className="ltj-glass-dark rounded-2xl px-4 py-3 mt-4 sm:mt-0 sm:absolute sm:-bottom-8 sm:-right-4 flex items-center gap-3 max-w-[260px]"
                     style={{
                         transform: 'translate3d(0px, 0px, 0)',
                         transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',

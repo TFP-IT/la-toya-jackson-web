@@ -22,7 +22,7 @@ class CreatorController extends Controller
             ->orderByDesc('votes_count')
             ->latest()
             ->get()
-            ->map(function (CommunityDesign $design) use ($votedIds) {
+            ->map(function (CommunityDesign $design) use ($votedIds): array {
                 return [
                     'id' => $design->id,
                     'design_code' => $design->design_code,
@@ -36,8 +36,14 @@ class CreatorController extends Controller
                 ];
             });
 
+        $podium = $designs->take(3)->values()->map(fn (array $design, int $idx): array => [
+            ...$design,
+            'rank' => $idx + 1,
+        ]);
+
         return Inertia::render('Creators', [
             'designs' => $designs,
+            'podium' => $podium,
         ]);
     }
 

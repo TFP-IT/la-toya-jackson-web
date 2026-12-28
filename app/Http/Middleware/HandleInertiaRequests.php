@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\Commerce\Models\CartItem;
+use App\Support\LoyaltyTierResolver;
+use App\Support\SeoMetaBuilder;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,13 +43,20 @@ class HandleInertiaRequests extends Middleware
                     'anniversary_credit_balance' => (float) $request->user()->anniversary_credit_balance,
                 ] : null,
             ],
+            'loyalty' => fn () => LoyaltyTierResolver::resolveForUser($request->user()),
+            'wishlistProductIds' => fn () => $request->user()
+                ? $request->user()->wishlists()->pluck('product_id')->all()
+                : [],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
+                'otp_sent_email' => fn () => $request->session()->get('otp_sent_email'),
+                'demo_otp_preview' => fn () => $request->session()->get('demo_otp_preview'),
             ],
             'cartCount' => fn () => $request->user()
-                ? \App\Modules\Commerce\Models\CartItem::where('user_id', $request->user()->id)->sum('quantity')
-                : \App\Modules\Commerce\Models\CartItem::where('session_id', $request->session()->getId())->sum('quantity'),
+                ? CartItem::where('user_id', $request->user()->id)->sum('quantity')
+                : CartItem::where('session_id', $request->session()->getId())->sum('quantity'),
+            'activeCouponId' => fn () => $request->session()->get('ltj_cart_coupon_id'),
             'currency' => function () use ($request) {
                 $code = $request->session()->get('ltj_currency', config('ltj_commerce.default_currency', 'USD'));
                 $currencies = config('ltj_commerce.currencies', []);
@@ -59,6 +69,7 @@ class HandleInertiaRequests extends Middleware
                     'available' => array_keys($currencies),
                 ];
             },
+            'seo' => fn () => app(SeoMetaBuilder::class)->forRequest($request),
         ];
     }
 }

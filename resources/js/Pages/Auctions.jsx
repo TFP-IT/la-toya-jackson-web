@@ -1,16 +1,18 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
+import GarmentShowcase3DModal from '@/Components/3d/GarmentShowcase3DModal';
 import AnimatedCounter from '@/Components/ui/AnimatedCounter';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import MotionReveal from '@/Components/ui/MotionReveal';
 import ProductVisualStage from '@/Components/ui/ProductVisualStage';
-import { Clock, Gavel } from 'lucide-react';
+import { Box, Clock, Gavel } from 'lucide-react';
 
 export default function Auctions({ auctions = [] }) {
     const { auth } = usePage().props;
     const [bids, setBids] = useState({});
+    const [showcaseLot, setShowcaseLot] = useState(null);
 
     const placeBid = (auction) => {
         if (!auth?.user) {
@@ -49,14 +51,36 @@ export default function Auctions({ auctions = [] }) {
                                     className="p-7 md:p-8 h-full flex flex-col justify-between gap-6"
                                 >
                                     <div className="space-y-5">
-                                        <div className="flex items-center justify-between">
+                                        <div className="flex items-center justify-between gap-2">
                                             <span className="font-mono text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-[#E7C888] text-[#111114] font-semibold">
                                                 {auction.status}
                                             </span>
-                                            <span className="font-mono text-xs text-[#B4ADA2] flex items-center gap-1.5">
-                                                <Clock className="w-3.5 h-3.5 text-[#E7C888]" />
-                                                Ends {auction.ends_at ? new Date(auction.ends_at).toLocaleDateString() : 'TBD'}
-                                            </span>
+                                            <div className="flex items-center gap-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setShowcaseLot({
+                                                            badge: '3D Archive Lot Inspect',
+                                                            title: auction.title,
+                                                            subtitle: `${auction.product?.sku || ''} · ${auction.product?.name || 'Archive Piece'}`,
+                                                            tier: 'prestige',
+                                                            specs: [
+                                                                ['Current Bid', `$${current.toLocaleString()} USD`],
+                                                                ['Starting Bid', `$${Number(auction.starting_bid).toLocaleString()} USD`],
+                                                                ['Status', String(auction.status).toUpperCase()],
+                                                                ['Provenance', 'One-of-One NFC Registry'],
+                                                            ],
+                                                        })
+                                                    }
+                                                    className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#E7C888] border border-[#E7C888]/30 bg-white/5 hover:bg-white/10 px-2.5 py-1 rounded-full transition cursor-pointer"
+                                                >
+                                                    <Box className="w-3 h-3" /> 3D Inspect
+                                                </button>
+                                                <span className="font-mono text-xs text-[#B4ADA2] flex items-center gap-1.5">
+                                                    <Clock className="w-3.5 h-3.5 text-[#E7C888]" />
+                                                    Ends {auction.ends_at ? new Date(auction.ends_at).toLocaleDateString() : 'TBD'}
+                                                </span>
+                                            </div>
                                         </div>
 
                                         {auction.product && (
@@ -117,6 +141,12 @@ export default function Auctions({ auctions = [] }) {
                     })}
                 </div>
             </div>
+
+            <GarmentShowcase3DModal
+                open={Boolean(showcaseLot)}
+                onClose={() => setShowcaseLot(null)}
+                item={showcaseLot}
+            />
         </AppLayout>
     );
 }

@@ -3,11 +3,12 @@ import { Link } from '@inertiajs/react';
 const VARIANTS = {
     primary: 'ltj-btn-primary ltj-btn-sheen',
     gold: 'ltj-btn-primary ltj-btn-sheen',
+    crimson: 'ltj-btn-crimson ltj-btn-sheen',
     bronze: 'ltj-btn-bronze ltj-btn-sheen',
     ivory: 'ltj-btn-ivory ltj-btn-sheen',
     glass: 'ltj-btn-glass',
     emerald: 'ltj-btn-emerald ltj-btn-sheen',
-    danger: 'border border-rose-400/30 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25',
+    danger: 'ltj-badge-rose hover:brightness-95',
 };
 
 const SIZES = {

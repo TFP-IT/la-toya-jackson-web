@@ -1,12 +1,14 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
+import GarmentShowcase3DModal from '@/Components/3d/GarmentShowcase3DModal';
+import LookRulerExplorer from '@/Components/shop/LookRulerExplorer';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import GlassModal from '@/Components/ui/GlassModal';
 import MotionReveal from '@/Components/ui/MotionReveal';
 import ProductVisualStage from '@/Components/ui/ProductVisualStage';
-import { Check, CheckCircle2, Palette, RefreshCw, Repeat, ShieldCheck, ShoppingBag, Tag } from 'lucide-react';
+import { Box, Check, CheckCircle2, Heart, LayoutGrid, Palette, RefreshCw, Repeat, Ruler, Search, ShieldCheck, ShoppingBag, Star, Tag } from 'lucide-react';
 
 const CONDITION_MULTIPLIERS = {
     mint: 1.0,
@@ -15,12 +17,24 @@ const CONDITION_MULTIPLIERS = {
     needs_repair: 0.4,
 };
 
-export default function Shop({ products = [], activeTier = 'all', userBargains = {}, exchangeableProducts = [] }) {
-    const { auth, currency, errors } = usePage().props;
+export default function Shop({
+    products = [],
+    activeTier = 'all',
+    searchQuery = '',
+    activeCategory = 'all',
+    onlyBargain = false,
+    userBargains = {},
+    exchangeableProducts = [],
+}) {
+    const { auth, currency, errors, wishlistProductIds = [] } = usePage().props;
     const rate = currency?.rate || 1;
     const symbol = currency?.symbol || '$';
 
     const [justAddedId, setJustAddedId] = useState(null);
+    const [searchInput, setSearchInput] = useState(searchQuery || '');
+    const [showLookRuler, setShowLookRuler] = useState(
+        ['glasses', 'clothes', 'bags', 'pants', 'shoes'].includes(activeCategory)
+    );
     const [bargainProduct, setBargainProduct] = useState(null);
     const [loadingOptions, setLoadingOptions] = useState(false);
     const [modalData, setModalData] = useState(null);
@@ -28,6 +42,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
     const [customPrice, setCustomPrice] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [modalError, setModalError] = useState('');
+    const [showcaseItem, setShowcaseItem] = useState(null);
 
     const [exchangeProduct, setExchangeProduct] = useState(null);
     const [exchangeForm, setExchangeForm] = useState({
@@ -44,6 +59,33 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
         { key: 'fast', label: 'FAST (Every 45)', href: '/shop?tier=fast' },
         { key: 'prestige', label: 'PRESTIGE Legacy', href: '/shop?tier=prestige' },
     ];
+
+    const categoryPills = [
+        { key: 'all', label: 'All Looks' },
+        { key: 'glasses', label: 'Glasses' },
+        { key: 'clothes', label: 'Clothes' },
+        { key: 'bags', label: 'Bags' },
+        { key: 'pants', label: 'Pants' },
+        { key: 'shoes', label: 'Shoes' },
+    ];
+
+    const submitSearch = (e) => {
+        e.preventDefault();
+        const params = new URLSearchParams();
+        if (searchInput.trim()) params.set('q', searchInput.trim());
+        if (activeTier && activeTier !== 'all') params.set('tier', activeTier);
+        if (activeCategory && activeCategory !== 'all') params.set('category', activeCategory);
+        const qs = params.toString();
+        router.visit(qs ? `/shop?${qs}` : '/shop', { preserveScroll: true });
+    };
+
+    const toggleWishlist = (productId) => {
+        if (!auth?.user) {
+            router.visit('/login');
+            return;
+        }
+        router.post(`/wishlist/${productId}/toggle`, {}, { preserveScroll: true });
+    };
 
     const addToCart = (productId) => {
         router.post(
@@ -272,7 +314,7 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
             <Head title="Catalog" />
 
             <div className="max-w-7xl mx-auto px-6 py-16">
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
                     <div>
                         <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
                             Ready-to-Wear & Couture
@@ -283,26 +325,90 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                         </p>
                     </div>
 
-                    <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full ltj-glass-well p-1.5">
-                        {filters.map((filter) => (
-                            <Link
-                                key={filter.key}
-                                href={filter.href}
-                                className={`px-4 py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition ${
-                                    activeTier === filter.key
-                                        ? 'ltj-btn-primary font-semibold'
-                                        : 'text-[#B4ADA2] hover:text-[#F5EFE6]'
-                                }`}
-                            >
-                                {filter.label}
-                            </Link>
-                        ))}
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full ltj-glass-well p-1.5">
+                            {filters.map((filter) => (
+                                <Link
+                                    key={filter.key}
+                                    href={filter.href}
+                                    className={`px-4 py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition ${
+                                        activeTier === filter.key && !onlyBargain
+                                            ? 'ltj-btn-primary font-semibold'
+                                            : 'text-[#B4ADA2] hover:text-[#F5EFE6]'
+                                    }`}
+                                >
+                                    {filter.label}
+                                </Link>
+                            ))}
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setShowLookRuler((s) => !s)}
+                            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[11px] font-mono uppercase tracking-[0.14em] border transition cursor-pointer ${
+                                showLookRuler
+                                    ? 'ltj-glass-prestige border-[#E7C888] text-[#F4DCA7]'
+                                    : 'ltj-glass-panel border-white/15 text-[#F5EFE6] hover:border-[#E7C888]/50'
+                            }`}
+                        >
+                            {showLookRuler ? <LayoutGrid className="w-3.5 h-3.5" /> : <Ruler className="w-3.5 h-3.5 text-[#E7C888]" />}
+                            {showLookRuler ? 'Hide Look Ruler' : 'Look Ruler Explorer'}
+                        </button>
                     </div>
                 </div>
+
+                {/* Search + Look Category Pills Bar */}
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10">
+                    <form onSubmit={submitSearch} className="flex items-center gap-2 w-full lg:max-w-md">
+                        <div className="relative flex-1">
+                            <Search className="w-4 h-4 text-[#E7C888] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                            <input
+                                type="search"
+                                value={searchInput}
+                                onChange={(e) => setSearchInput(e.target.value)}
+                                placeholder="Search silhouettes, SKUs, eyewear, bags..."
+                                className="w-full rounded-full ltj-input-glass pl-10 pr-4 py-2 text-xs"
+                            />
+                        </div>
+                        <GlassButton type="submit" variant="glass" size="sm">
+                            Filter
+                        </GlassButton>
+                    </form>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                        {categoryPills.map((pill) => {
+                            const active = activeCategory === pill.key;
+                            const href = pill.key === 'all' ? '/shop' : `/shop?category=${pill.key}`;
+                            return (
+                                <Link
+                                    key={pill.key}
+                                    href={href}
+                                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-[0.14em] border transition ${
+                                        active
+                                            ? 'bg-[#E7C888]/20 border-[#E7C888] text-[#F4DCA7]'
+                                            : 'ltj-glass-well border-white/10 text-[#B4ADA2] hover:text-[#F5EFE6]'
+                                    }`}
+                                >
+                                    {pill.label}
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {showLookRuler && (
+                    <LookRulerExplorer
+                        products={products}
+                        activeCategory={activeCategory}
+                        symbol={symbol}
+                        rate={rate}
+                    />
+                )}
 
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
                     {products.map((product, idx) => {
                         const isAdded = justAddedId === product.id;
+                        const isWishlisted = wishlistProductIds.includes(product.id);
                         return (
                             <MotionReveal key={product.id} delayMs={Math.min(idx * 55, 330)} className="h-full">
                                 <GlassCard
@@ -312,17 +418,43 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                     className="p-6 h-full flex flex-col justify-between"
                                 >
                                     <div className="space-y-4">
-                                        <ProductVisualStage
-                                            product={product}
-                                            heightClass="h-44"
-                                            badge={product.tier === 'prestige' ? 'PRESTIGE' : 'FAST'}
-                                        />
+                                        <div className="relative">
+                                            <Link href={`/products/${product.slug}`} className="block">
+                                                <ProductVisualStage
+                                                    product={product}
+                                                    heightClass="h-44"
+                                                    badge={product.tier === 'prestige' ? 'PRESTIGE' : 'FAST'}
+                                                />
+                                            </Link>
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleWishlist(product.id)}
+                                                className={`absolute top-3 right-3 z-20 w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer ${
+                                                    isWishlisted
+                                                        ? 'bg-rose-500/25 border-rose-400 text-rose-300'
+                                                        : 'bg-black/60 border-white/15 text-[#F5EFE6]/80 hover:text-rose-300'
+                                                }`}
+                                                aria-label={`Wishlist ${product.name}`}
+                                            >
+                                                <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-current' : ''}`} />
+                                            </button>
+                                        </div>
 
                                         <div>
-                                            <h2 className="font-serif text-xl text-[#F5EFE6]">{product.name}</h2>
-                                            <p className="mt-0.5 font-mono text-xs text-[#E7C888]">
-                                                {product.collection?.name || 'LTJ Collection'}
-                                            </p>
+                                            <div className="flex items-center justify-between gap-2">
+                                                <p className="font-mono text-xs text-[#E7C888]">
+                                                    {product.collection?.name || 'LTJ Collection'}
+                                                </p>
+                                                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#E7C888]">
+                                                    <Star className="w-3 h-3 fill-current" />
+                                                    {Number(product.avg_rating || 5).toFixed(1)}
+                                                </span>
+                                            </div>
+                                            <Link href={`/products/${product.slug}`} className="block group">
+                                                <h2 className="font-serif text-xl text-[#F5EFE6] group-hover:text-[#E7C888] transition mt-0.5">
+                                                    {product.name}
+                                                </h2>
+                                            </Link>
                                             <p className="mt-2.5 text-sm text-[#B4ADA2] leading-relaxed">
                                                 {product.description}
                                             </p>
@@ -347,6 +479,28 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                                                 >
                                                     {product.active_exchange_count} on Exchange
                                                 </Link>
+                                            )}
+                                            {product.tier === 'prestige' && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setShowcaseItem({
+                                                            badge: '3D Couture Inspect',
+                                                            title: product.name,
+                                                            subtitle: `${product.sku} · ${product.collection?.name || 'LTJ Prestige'}`,
+                                                            tier: product.tier,
+                                                            specs: [
+                                                                ['Edition Tier', 'Prestige Couture'],
+                                                                ['List Valuation', `$${Number(product.base_price).toFixed(2)} USD`],
+                                                                ['Authentication', 'Serialized NFC Chip'],
+                                                                ['Allocation', `${product.stock_qty} remaining`],
+                                                            ],
+                                                        })
+                                                    }
+                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#E7C888] bg-white/5 border border-white/15 hover:border-[#E7C888]/45 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                                                >
+                                                    <Box className="w-3.5 h-3.5" /> 3D View
+                                                </button>
                                             )}
                                         </div>
                                     </div>
@@ -694,6 +848,12 @@ export default function Shop({ products = [], activeTier = 'all', userBargains =
                     </div>
                 )}
             </GlassModal>
+
+            <GarmentShowcase3DModal
+                open={Boolean(showcaseItem)}
+                onClose={() => setShowcaseItem(null)}
+                item={showcaseItem}
+            />
         </AppLayout>
     );
 }

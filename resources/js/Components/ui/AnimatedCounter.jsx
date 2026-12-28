@@ -1,54 +1,52 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsapSetup';
 
 export default function AnimatedCounter({
     value = 0,
     decimals = 0,
     prefix = '',
     suffix = '',
-    durationMs = 640,
+    durationMs = 760,
 }) {
     const target = Number(value) || 0;
     const [displayValue, setDisplayValue] = useState(target);
-    const hasAnimatedRef = useRef(false);
+    const elRef = useRef(null);
     const prevValueRef = useRef(0);
+    const hasAnimatedRef = useRef(false);
 
-    useEffect(() => {
-        if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setDisplayValue(target);
-            prevValueRef.current = target;
-            return undefined;
-        }
-
-        const startVal = hasAnimatedRef.current ? prevValueRef.current : 0;
-        hasAnimatedRef.current = true;
-        prevValueRef.current = target;
-
-        if (startVal === target) {
-            setDisplayValue(target);
-            return undefined;
-        }
-
-        let rafId = 0;
-        const startTime = performance.now();
-
-        const step = (now) => {
-            const elapsed = now - startTime;
-            const t = Math.min(1, elapsed / durationMs);
-            const eased = 1 - Math.pow(1 - t, 3);
-            const current = startVal + (target - startVal) * eased;
-
-            setDisplayValue(current);
-
-            if (t < 1) {
-                rafId = requestAnimationFrame(step);
-            } else {
+    useGSAP(
+        () => {
+            if (prefersReducedMotion() || !elRef.current) {
                 setDisplayValue(target);
+                prevValueRef.current = target;
+                return;
             }
-        };
 
-        rafId = requestAnimationFrame(step);
-        return () => cancelAnimationFrame(rafId);
-    }, [target, durationMs]);
+            const startVal = hasAnimatedRef.current ? prevValueRef.current : 0;
+            hasAnimatedRef.current = true;
+            prevValueRef.current = target;
+
+            if (startVal === target) {
+                setDisplayValue(target);
+                return;
+            }
+
+            const tracker = { val: startVal };
+            gsap.to(tracker, {
+                val: target,
+                duration: durationMs / 1000,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: elRef.current,
+                    start: 'top 96%',
+                    once: true,
+                },
+                onUpdate: () => setDisplayValue(tracker.val),
+                onComplete: () => setDisplayValue(target),
+            });
+        },
+        { scope: elRef, dependencies: [target, durationMs] }
+    );
 
     const formatted =
         decimals > 0
@@ -59,7 +57,7 @@ export default function AnimatedCounter({
             : Math.round(displayValue).toLocaleString();
 
     return (
-        <span className="tabular-nums">
+        <span ref={elRef} className="tabular-nums">
             {prefix}
             {formatted}
             {suffix}

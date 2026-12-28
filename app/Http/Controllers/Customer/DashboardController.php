@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Commerce\Models\Coupon;
 use App\Modules\Commerce\Models\Product;
 use App\Modules\CommercialEngines\Models\BargainOffer;
 use App\Modules\CommercialEngines\Services\BargainPricingService;
 use App\Modules\Exchange\Models\ExchangeListing;
+use App\Support\LoyaltyTierResolver;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -60,7 +62,7 @@ class DashboardController extends Controller
         $orders = $user->orders()
             ->with(['items.product:id,sku,name,base_price,is_exchangeable,exchange_credit_pct'])
             ->latest()
-            ->take(10)
+            ->take(15)
             ->get()
             ->map(function ($order) use ($lockedOrderItemIds): array {
                 $isOrderEligible = $order->payment_status === 'paid'
@@ -68,6 +70,7 @@ class DashboardController extends Controller
 
                 return [
                     ...$order->toArray(),
+                    'order_stage' => LoyaltyTierResolver::orderStage((string) $order->fulfillment_status),
                     'items' => $order->items->map(function ($item) use ($isOrderEligible, $lockedOrderItemIds): array {
                         $hasExchange = $lockedOrderItemIds->has($item->id);
                         $productEligible = (bool) $item->product?->is_exchangeable;
@@ -109,6 +112,28 @@ class DashboardController extends Controller
                 'product' => $offer->product,
             ]);
 
+        $wishlists = $user->wishlists()
+            ->with([
+                'product' => fn ($q) => $q->where('status', 'active')
+                    ->select(['id', 'sku', 'name', 'slug', 'tier', 'base_price', 'discount', 'discount_type', 'discount_starts_at', 'discount_ends_at', 'image_url', 'thumbnail_path', 'stock_qty']),
+            ])
+            ->latest()
+            ->get()
+            ->filter(fn ($wish): bool => $wish->product !== null)
+            ->values();
+
+        $addresses = $user->addresses()
+            ->orderByDesc('is_default')
+            ->latest()
+            ->get();
+
+        $activeCoupons = Coupon::query()
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (Coupon $coupon): bool => $coupon->isCurrentlyValid())
+            ->values();
+
         return Inertia::render('Dashboard', [
             'transactions' => $transactions,
             'humanityImpacts' => $humanityImpacts,
@@ -117,6 +142,10 @@ class DashboardController extends Controller
             'bargainOffers' => $bargainOffers,
             'exchangeRequests' => $exchangeRequests,
             'exchangeableProducts' => $exchangeableProducts,
+            'wishlists' => $wishlists,
+            'addresses' => $addresses,
+            'activeCoupons' => $activeCoupons,
+            'initialTab' => $request->query('tab', 'overview'),
         ]);
     }
 }
