@@ -184,7 +184,7 @@ export default function ProductVisualStage({
 
     return (
         <div
-            className={`relative w-full ${heightClass} rounded-xl overflow-hidden flex items-center justify-center group ltj-glass-well`}
+            className={`relative w-full ${heightClass} rounded-sm overflow-hidden flex items-center justify-center group ltj-glass-well`}
         >
             {/* Warm Blush & Champagne Studio Overhead Light Cone */}
             <div
@@ -197,10 +197,12 @@ export default function ProductVisualStage({
             />
 
             {/* Corner Atelier Grid Details */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-3 border border-dashed border-[#C99838]/30 rounded-lg transition-colors duration-300 group-hover:border-[#C99838]/60"
-            />
+            {!photoUrl && (
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-3 border border-dashed border-[#C99838]/30 rounded-sm transition-colors duration-300 group-hover:border-[#C99838]/60"
+                />
+            )}
 
             {/* Reflection Sweep on Hover */}
             <div
@@ -223,13 +225,13 @@ export default function ProductVisualStage({
 
             {/* Tier / Custom Badge */}
             {badge && (
-                <span className="absolute top-3 left-3 z-20 rounded-full bg-[#383115]/84 border border-[#E7C888]/55 px-2.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-[#F6E3A6] shadow-[0_0_12px_rgba(213,170,82,0.22)]">
+                <span className="absolute top-3 left-3 z-20 rounded-sm bg-[#383115]/86 px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.18em] text-[#FAF5E4]">
                     {badge}
                 </span>
             )}
 
-            {/* SKU Tag */}
-            {product?.sku && (
+            {/* SKU Tag (only for sketch placeholders without photography) */}
+            {!photoUrl && product?.sku && (
                 <span className="absolute bottom-2.5 right-3 z-20 font-mono text-[9px] uppercase tracking-[0.18em] ltj-muted">
                     {product.sku}
                 </span>

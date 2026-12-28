@@ -80,7 +80,7 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                                             {t.region}
                                         </span>
                                     </div>
-                                    <div className="text-xs ltj-muted flex items-center justify-between pt-3 border-t border-white/10">
+                                    <div className="text-xs ltj-muted flex items-center justify-between pt-3 border-t border-[#383115]/12">
                                         <span>
                                             {t.impact_count} contributions ({t.verified_count} verified)
                                         </span>
@@ -106,7 +106,7 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                         </div>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm text-left">
-                                <thead className="font-mono text-xs uppercase tracking-wider ltj-muted border-b border-white/10">
+                                <thead className="font-mono text-xs uppercase tracking-wider ltj-muted border-b border-[#383115]/12">
                                     <tr>
                                         <th className="py-3 pr-4">Customer Purchases</th>
                                         <th className="py-3 pr-4">Allocated Donation</th>

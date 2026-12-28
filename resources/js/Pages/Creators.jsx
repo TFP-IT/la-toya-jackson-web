@@ -64,7 +64,7 @@ export default function Creators({ designs = [], podium = [] }) {
                                         variant={isFirst ? 'prestige' : 'elevated'}
                                         tilt
                                         className={`p-6 border ${
-                                            isFirst ? 'border-[#E7C888] md:pb-8' : 'border-white/15'
+                                            isFirst ? 'border-[#E7C888] md:pb-8' : 'border-[#383115]/15'
                                         }`}
                                     >
                                         <div className="flex items-center justify-between mb-3">
@@ -120,7 +120,7 @@ export default function Creators({ designs = [], podium = [] }) {
                                     )}
                                 </div>
 
-                                <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+                                <div className="mt-6 pt-4 border-t border-[#383115]/12 flex items-center justify-between">
                                     <span className="font-mono text-sm font-semibold ltj-ink flex items-center gap-1.5">
                                         <Award className="w-4 h-4 ltj-gold-ink" />{' '}
                                         <AnimatedCounter value={design.votes_count} /> votes

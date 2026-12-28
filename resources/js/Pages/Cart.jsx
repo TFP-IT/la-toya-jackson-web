@@ -70,14 +70,8 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
 
                     {/* Signature Espresso Leather + Gold Arched Handles Tote Graphic */}
                     {items.length > 0 && (
-                        <div className="flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-[#383115] text-[#F6E3A6] border border-[#E7C888]/50 shadow-[0_12px_28px_rgba(42,36,14,0.28),0_0_20px_rgba(213,170,82,0.18)]">
-                            <svg viewBox="0 0 40 40" className="w-9 h-9 shrink-0" fill="none" aria-hidden="true">
-                                <path d="M13 15 C13 7, 27 7, 27 15" stroke="#D5AA52" strokeWidth="2.4" strokeLinecap="round" />
-                                <rect x="6" y="15" width="28" height="20" rx="4" fill="#1F1E22" stroke="#E7C888" strokeWidth="1.4" />
-                                <text x="20" y="28" textAnchor="middle" fill="#F4DCA7" fontSize="6" fontWeight="700" fontFamily="serif">
-                                    LTJ
-                                </text>
-                            </svg>
+                        <div className="flex items-center gap-3 px-4 py-2.5 rounded-sm bg-[#383115] text-[#FAF5E4] border border-[#E7C888]/35">
+                            <ShoppingBag className="w-4 h-4 text-[#F6E3A6] shrink-0" />
                             <div>
                                 <div className="font-serif text-xs uppercase tracking-[0.2em] text-[#F4DCA7]">
                                     La Toya Jackson
@@ -141,14 +135,14 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                                 </div>
                                                 <div className="flex items-center gap-3 self-end sm:self-center">
                                                     {item.bargain_offer_id ? (
-                                                        <span className="rounded-xl ltj-glass-well px-3 py-1.5 font-mono text-xs ltj-ink">
+                                                        <span className="rounded-sm ltj-glass-well px-3 py-1.5 font-mono text-xs ltj-ink">
                                                             Qty: 1
                                                         </span>
                                                     ) : (
                                                         <select
                                                             value={item.quantity}
                                                             onChange={(e) => updateQty(item.id, Number(e.target.value))}
-                                                            className="rounded-xl ltj-input-glass px-3 py-1.5 text-sm font-mono"
+                                                            className="rounded-sm ltj-input-glass px-3 py-1.5 text-sm font-mono"
                                                         >
                                                             {[1, 2, 3, 4, 5, 10].map((n) => (
                                                                 <option key={n} value={n}>
@@ -163,7 +157,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                                     <button
                                                         type="button"
                                                         onClick={() => removeItem(item.id)}
-                                                        className="p-2 rounded-lg ltj-muted hover:text-[#C40A20] hover:bg-black/5 transition cursor-pointer"
+                                                        className="p-2 rounded-lg ltj-muted hover:text-[#C40A20] hover:bg-[#383115]/8 transition cursor-pointer"
                                                         aria-label="Remove item"
                                                     >
                                                         <Trash2 className="w-4 h-4" />
@@ -203,7 +197,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                                     onClick={() =>
                                                         isApplied ? removeCoupon() : applyCouponById(coupon.id)
                                                     }
-                                                    className={`rounded-xl border-2 border-dashed p-3 text-left transition cursor-pointer flex items-center justify-between gap-2 ${couponTicketCls(coupon, isApplied)}`}
+                                                    className={`rounded-sm border-2 border-dashed p-3 text-left transition cursor-pointer flex items-center justify-between gap-2 ${couponTicketCls(coupon, isApplied)}`}
                                                 >
                                                     <div>
                                                         <div className="font-mono text-xs font-bold">
@@ -231,7 +225,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                             value={manualCode}
                                             onChange={(e) => setManualCode(e.target.value)}
                                             placeholder="Have a promo code? (e.g., BAG20)"
-                                            className="flex-1 rounded-xl ltj-input-glass px-3.5 py-2 text-xs font-mono uppercase"
+                                            className="flex-1 rounded-sm ltj-input-glass px-3.5 py-2 text-xs font-mono uppercase"
                                         />
                                         <GlassButton type="submit" variant="ivory" size="sm">
                                             Apply Code
@@ -282,7 +276,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                     </span>
                                 </div>
 
-                                <div className="ltj-badge-emerald rounded-xl p-3 text-xs">
+                                <div className="ltj-badge-emerald rounded-sm p-3 text-xs">
                                     Includes 1 verified Buy One, Give One garment allocation at checkout.
                                 </div>
 

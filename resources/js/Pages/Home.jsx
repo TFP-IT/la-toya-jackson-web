@@ -1,28 +1,38 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsapSetup';
 import AppLayout from '@/Layouts/AppLayout';
-import ExperienceRibbon from '@/Components/shop/ExperienceRibbon';
+import EditorialHeroStage from '@/Components/home/EditorialHeroStage';
+import EditorialProductCard from '@/Components/home/EditorialProductCard';
+import {
+    CategoryVisualRail,
+    CreatorVotingBand,
+    DropAlertBand,
+    ExchangePreviewBand,
+    LiveAuctionsBand,
+} from '@/Components/home/HomeEcosystemBands';
 import OfferDeckSlider from '@/Components/shop/OfferDeckSlider';
 import RunwayStoryModal from '@/Components/shop/RunwayStoryModal';
 import AnimatedCounter from '@/Components/ui/AnimatedCounter';
-import GlassButton from '@/Components/ui/GlassButton';
-import GlassCard from '@/Components/ui/GlassCard';
-import HeroPrism3D from '@/Components/ui/HeroPrism3D';
 import MotionReveal from '@/Components/ui/MotionReveal';
-import ProductVisualStage from '@/Components/ui/ProductVisualStage';
-import { ArrowUpRight, Film, Heart, HeartHandshake, Palette, Play, ShieldCheck, Star } from 'lucide-react';
 
 export default function Home({
     every45Drop,
+    heroSlides = [],
+    categories = [],
     featuredFast = [],
     featuredPrestige = [],
-    recommendedProducts = [],
     offerDeck = [],
     runwayLooks = [],
+    topDesigns = [],
+    liveAuctions = [],
+    featuredExchanges = [],
     metrics = {},
 }) {
-    const { auth, wishlistProductIds = [] } = usePage().props;
+    const { auth, currency, wishlistProductIds = [] } = usePage().props;
+    const rate = currency?.rate || 1;
+    const symbol = currency?.symbol || '$';
     const impactCount = metrics.humanityImpacts || 0;
     const heroScopeRef = useRef(null);
     const [activeRunwayIdx, setActiveRunwayIdx] = useState(null);
@@ -34,9 +44,9 @@ export default function Home({
             }
             gsap.from('.ltj-hero-stagger', {
                 autoAlpha: 0,
-                y: 22,
-                duration: 0.72,
-                stagger: 0.09,
+                y: 18,
+                duration: 0.68,
+                stagger: 0.08,
                 ease: 'power3.out',
                 clearProps: 'transform,opacity,visibility',
             });
@@ -54,374 +64,290 @@ export default function Home({
         router.post(`/wishlist/${productId}/toggle`, {}, { preserveScroll: true });
     };
 
+    const resolveRunwayPoster = (look) => {
+        if (look?.media_url && !look.media_url.startsWith('look://')) {
+            return look.media_url;
+        }
+        return null;
+    };
+
     return (
         <AppLayout>
             <Head title="Collection & Atelier" />
 
-            {/* Editorial Split Hero */}
-            <section ref={heroScopeRef} className="relative overflow-hidden border-b ltj-divider">
+            {/* 1. Editorial Split Hero — Restrained Luxury Typography + Real Photography */}
+            <section ref={heroScopeRef} className="border-b border-[#383115]/15">
                 <div className="max-w-[1440px] mx-auto px-6 py-12 md:py-16 lg:py-20">
-                    <div className="grid lg:grid-cols-12 items-center gap-12 lg:gap-10">
-                        <div className="lg:col-span-7 text-center lg:text-left">
-                            <span className="ltj-hero-stagger inline-flex items-center gap-2 px-4 py-1.5 rounded-full ltj-btn-crimson font-mono text-[10px] uppercase tracking-[0.24em] mb-5">
-                                La Toya Jackson · The Fashion Democracy
-                            </span>
+                    <div className="grid lg:grid-cols-12 items-center gap-12 lg:gap-14">
+                        <div className="lg:col-span-7">
+                            <p className="ltj-hero-stagger text-xs uppercase tracking-[0.22em] ltj-gold-ink font-medium mb-4">
+                                La Toya Jackson · New York & Milan
+                            </p>
 
-                            <h1 className="ltj-hero-stagger font-serif text-5xl sm:text-6xl md:text-7xl font-normal tracking-tight leading-[1.02] ltj-ink">
-                                Co-Created Tailoring.{' '}
-                                <span className="italic ltj-text-shimmer block sm:inline pr-1">
+                            <h1 className="ltj-hero-stagger font-serif text-5xl sm:text-6xl xl:text-7xl font-normal tracking-tight leading-[1.03] ltj-ink">
+                                Co-Created Tailoring.
+                                <span className="block italic font-normal text-[#383115]/85">
                                     Built to Endure.
                                 </span>
                             </h1>
 
-                            <p className="ltj-hero-stagger mt-6 text-sm md:text-base ltj-muted max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                                Ready-to-wear capsules released every 45 days, customizable atelier garments, NFC-verified couture editions, and direct order-matched giving.
+                            <p className="ltj-hero-stagger mt-6 text-sm md:text-base ltj-muted max-w-lg leading-relaxed">
+                                Ready-to-wear capsules released every 45 days, customizable atelier pieces, authenticated archive auctions, and one garment donated for every qualifying order.
                             </p>
 
-                            <div className="ltj-hero-stagger mt-9 flex flex-wrap items-center justify-center lg:justify-start gap-4">
-                                <GlassButton href="/shop" variant="primary" size="lg" rounded="xl">
-                                    Explore Catalog{' '}
-                                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-                                </GlassButton>
-                                <GlassButton href="/studio" variant="ivory" size="lg" rounded="xl">
-                                    <Palette className="w-3.5 h-3.5 ltj-gold-ink" /> Open Atelier
-                                </GlassButton>
+                            <div className="ltj-hero-stagger mt-9 flex flex-wrap items-center gap-4">
+                                <Link
+                                    href="/shop"
+                                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-sm bg-[#383115] text-[#FAF5E4] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#4F451D] transition"
+                                >
+                                    Shop Collection <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                                <Link
+                                    href="/studio"
+                                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-sm border border-[#383115]/30 ltj-ink text-xs uppercase tracking-[0.18em] font-medium hover:border-[#383115] transition"
+                                >
+                                    Open Atelier
+                                </Link>
                             </div>
 
-                            {/* Live House Summary */}
-                            <div className="ltj-hero-stagger mt-12 grid grid-cols-3 gap-3.5 max-w-lg mx-auto lg:mx-0">
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#C99838]/50">
-                                    <div className="font-mono text-lg sm:text-xl font-bold ltj-ink">
+                            {/* Quiet Hairline House Figures (No SaaS Boxes) */}
+                            <div className="ltj-hero-stagger mt-12 pt-6 border-t border-[#383115]/15 grid grid-cols-3 gap-6 max-w-md">
+                                <Link href="/creators" className="group">
+                                    <div className="font-serif text-2xl sm:text-3xl ltj-ink tabular-nums">
                                         <AnimatedCounter value={metrics.communityDesigns || 0} />
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.14em] ltj-muted mt-0.5">
-                                        Community Designs
+                                    <div className="text-[11px] ltj-muted mt-0.5 group-hover:ltj-ink transition">
+                                        Creator designs
                                     </div>
-                                </div>
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#C99838]/50">
-                                    <div className="font-mono text-lg sm:text-xl font-bold text-[#C40A20]">
+                                </Link>
+                                <Link href="/auctions" className="group">
+                                    <div className="font-serif text-2xl sm:text-3xl ltj-ink tabular-nums">
                                         <AnimatedCounter value={metrics.activeAuctions || 0} />
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.14em] ltj-muted mt-0.5">
-                                        Archive Lots
+                                    <div className="text-[11px] ltj-muted mt-0.5 group-hover:ltj-ink transition">
+                                        Live auctions
                                     </div>
-                                </div>
-                                <div className="ltj-glass-panel rounded-xl px-4 py-3.5 text-left transition-transform duration-300 hover:-translate-y-0.5 hover:border-emerald-500/45">
-                                    <div className="font-mono text-lg sm:text-xl font-bold text-emerald-700">
+                                </Link>
+                                <Link href="/humanity-wall" className="group">
+                                    <div className="font-serif text-2xl sm:text-3xl ltj-ink tabular-nums">
                                         <AnimatedCounter value={impactCount} />
                                     </div>
-                                    <div className="text-[10px] uppercase tracking-[0.14em] ltj-muted mt-0.5">
-                                        Verified Impacts
+                                    <div className="text-[11px] ltj-muted mt-0.5 group-hover:ltj-ink transition">
+                                        Garments donated
                                     </div>
-                                </div>
+                                </Link>
                             </div>
                         </div>
 
                         <div className="ltj-hero-stagger lg:col-span-5">
-                            <HeroPrism3D
-                                every45Drop={every45Drop}
-                                humanityCount={impactCount}
-                            />
+                            <EditorialHeroStage slides={heroSlides} every45Drop={every45Drop} />
                         </div>
-                    </div>
-                </div>
-
-                <div className="border-t ltj-band">
-                    <div className="max-w-[1440px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
-                        <div className="flex items-center gap-3">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.2em] ltj-gold-ink font-semibold">
-                                Current Release
-                            </span>
-                            <span className="ltj-ink font-semibold">
-                                {every45Drop?.name || 'Every 45 - Drop 01'}
-                            </span>
-                        </div>
-                        <Link
-                            href="/creators"
-                            className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C40A20] hover:underline inline-flex items-center gap-1.5 transition group"
-                        >
-                            Vote on Upcoming Pieces{' '}
-                            <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </Link>
                     </div>
                 </div>
             </section>
 
-            {/* Interactive 9-Pillar Experience Hub Ribbon */}
-            <ExperienceRibbon />
+            {/* 2. Departments / Visual Category Rail */}
+            <CategoryVisualRail categories={categories} />
 
-            {/* Exclusive Offers Stack + On the Runway Fullscreen Stories */}
-            {(offerDeck.length > 0 || runwayLooks.length > 0) && (
-                <section className="max-w-[1440px] mx-auto px-6 pt-14 pb-4">
-                    <div className="grid lg:grid-cols-12 gap-8 items-start">
-                        <div className="lg:col-span-5">
-                            <OfferDeckSlider offers={offerDeck} />
-                        </div>
+            {/* 3. On The Runway — Clean 4-Column Full-Bleed Campaign Strip */}
+            {runwayLooks.length > 0 && (
+                <section className="max-w-[1440px] mx-auto px-6 py-12">
+                    <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#383115]/15 pb-3 mb-7">
+                        <h2 className="font-serif text-2xl sm:text-3xl ltj-ink">On The Runway</h2>
+                        <span className="text-xs ltj-muted">Select a look to view fullscreen</span>
+                    </div>
 
-                        <div className="lg:col-span-7">
-                            <div className="flex items-center justify-between mb-3">
-                                <span className="font-mono text-[10px] uppercase tracking-[0.22em] ltj-gold-ink font-semibold flex items-center gap-1.5">
-                                    <Film className="w-3.5 h-3.5" /> On The Runway
-                                </span>
-                                <span className="font-mono text-[10px] ltj-muted">
-                                    Tap any look to watch fullscreen
-                                </span>
-                            </div>
-
-                            <div className="grid sm:grid-cols-3 gap-4">
-                                {runwayLooks.map((look, idx) => (
-                                    <button
-                                        key={look.id}
-                                        type="button"
-                                        onClick={() => setActiveRunwayIdx(idx)}
-                                        className={`group relative h-64 rounded-3xl overflow-hidden border text-left p-5 flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition-all duration-300 shadow-lg ${
-                                            idx === 0
-                                                ? 'bg-gradient-to-br from-[#231D2B] to-[#0E0C12] border-[#E7C888]/40'
-                                                : idx === 1
-                                                  ? 'bg-gradient-to-br from-[#101C2B] to-[#090B10] border-sky-300/35'
-                                                  : 'bg-gradient-to-br from-[#9F0B1C] to-[#3B060D] border-white/25'
-                                        }`}
-                                    >
-                                        <div className="relative z-10 flex items-center justify-between">
-                                            <span className="font-mono text-[9px] uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-[#383115]/78 border border-[#E7C888]/40 text-[#F6E3A6]">
-                                                Look 0{idx + 1}
-                                            </span>
-                                            <span className="w-9 h-9 rounded-full ltj-btn-primary flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                                                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        {runwayLooks.slice(0, 4).map((look, idx) => {
+                            const poster = resolveRunwayPoster(look);
+                            return (
+                                <button
+                                    key={look.id}
+                                    type="button"
+                                    onClick={() => setActiveRunwayIdx(idx)}
+                                    className="group relative aspect-[3/4] rounded-sm overflow-hidden bg-[#383115] text-left cursor-pointer"
+                                >
+                                    {poster && (
+                                        <img
+                                            src={poster}
+                                            alt={look.title}
+                                            loading="lazy"
+                                            className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-700"
+                                        />
+                                    )}
+                                    <div
+                                        className="absolute inset-0 bg-gradient-to-t from-[#2A240E]/82 via-transparent to-transparent"
+                                        aria-hidden="true"
+                                    />
+                                    <div className="relative z-10 h-full p-4 flex flex-col justify-between">
+                                        <div className="flex justify-end">
+                                            <span className="w-8 h-8 rounded-full bg-white/90 text-[#2C2611] flex items-center justify-center group-hover:scale-105 transition-transform">
+                                                <Play className="w-3 h-3 fill-current ml-0.5" />
                                             </span>
                                         </div>
-
-                                        <div className="relative z-10">
-                                            <div className="font-serif text-xl text-white group-hover:text-[#F4DCA7] transition-colors">
+                                        <div>
+                                            <div className="font-serif text-lg sm:text-xl text-white leading-tight">
                                                 {look.title}
                                             </div>
-                                            <p className="text-[11px] text-white/80 line-clamp-2 mt-1">
+                                            <p className="text-xs text-white/80 line-clamp-1 mt-1">
                                                 {look.subtitle}
                                             </p>
                                         </div>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            )}
-
-            {/* Editorial House Structure (3 Pillars) */}
-            <section className="max-w-[1440px] mx-auto px-6 pt-16 pb-4">
-                <div className="grid md:grid-cols-3 gap-5">
-                    {[
-                        ['01', 'Co-Design Atelier', 'Customize sleeves, panels, hardware finishes, and fabric palettes while preserving signature house tailoring.'],
-                        ['02', '45-Day Seasonal Cadence', 'Small-batch FAST ready-to-wear paired with numbered Prestige couture backed by digital NFC provenance.'],
-                        ['03', 'Buy One, Give One', 'Every qualifying purchase allocates a locally procured essential garment through audited regional partners.'],
-                    ].map(([num, title, desc], idx) => (
-                        <MotionReveal key={title} delayMs={idx * 90}>
-                            <GlassCard tilt interactive className="p-7 h-full">
-                                <div className="font-mono text-[10px] tracking-[0.22em] text-[#C40A20] font-bold mb-2">{num}</div>
-                                <h2 className="font-serif text-xl ltj-ink">{title}</h2>
-                                <p className="text-xs ltj-muted mt-2 leading-relaxed">{desc}</p>
-                            </GlassCard>
-                        </MotionReveal>
-                    ))}
-                </div>
-            </section>
-
-            {/* Personalized Recommendations Strip */}
-            {recommendedProducts.length > 0 && (
-                <section id="recommended" className="max-w-[1440px] mx-auto px-6 pt-16 pb-4">
-                    <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-                        <div>
-                            <span className="font-mono text-[10px] uppercase tracking-[0.24em] ltj-gold-ink font-semibold">
-                                Curated Matching Picks
-                            </span>
-                            <h2 className="mt-1 font-serif text-3xl ltj-ink">Recommended For You</h2>
-                        </div>
-                        <GlassButton href="/shop" variant="ivory" size="sm">
-                            Open Look Ruler <ArrowUpRight className="w-3.5 h-3.5" />
-                        </GlassButton>
-                    </div>
-
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                        {recommendedProducts.slice(0, 3).map((product, idx) => {
-                            const isWished = wishlistProductIds.includes(product.id);
-                            return (
-                                <MotionReveal key={product.id} delayMs={idx * 65}>
-                                    <Link href={`/products/${product.slug}`} className="group block">
-                                        <GlassCard interactive className="p-4 flex items-center gap-4">
-                                            <div className="w-24 h-24 shrink-0">
-                                                <ProductVisualStage product={product} heightClass="h-24" />
-                                            </div>
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <span className="font-mono text-[10px] ltj-gold-ink font-semibold">
-                                                        ★ {Number(product.reviews_avg_rating || 5).toFixed(1)}
-                                                    </span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => toggleWishlist(e, product.id)}
-                                                        className={`p-1 rounded-full transition cursor-pointer ${
-                                                            isWished ? 'text-[#C40A20]' : 'ltj-muted hover:text-[#C40A20]'
-                                                        }`}
-                                                        aria-label="Toggle wishlist"
-                                                    >
-                                                        <Heart className={`w-3.5 h-3.5 ${isWished ? 'fill-current' : ''}`} />
-                                                    </button>
-                                                </div>
-                                                <h3 className="font-serif text-lg ltj-ink truncate group-hover:text-[#C40A20] transition-colors mt-0.5">
-                                                    {product.name}
-                                                </h3>
-                                                <div className="font-mono text-sm font-bold ltj-ink mt-1">
-                                                    ${Number(product.base_price).toFixed(2)}
-                                                </div>
-                                            </div>
-                                        </GlassCard>
-                                    </Link>
-                                </MotionReveal>
+                                    </div>
+                                </button>
                             );
                         })}
                     </div>
                 </section>
             )}
 
-            {/* LTJ FAST Collection */}
-            <section className="max-w-[1440px] mx-auto px-6 py-20">
-                <MotionReveal className="flex flex-wrap items-end justify-between gap-4 mb-10 border-b ltj-divider pb-6">
+            {/* 4. LTJ FAST Collection — Clean 4-Column Boutique Grid */}
+            <section className="max-w-[1440px] mx-auto px-6 py-16">
+                <MotionReveal className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#383115]/15 pb-3 mb-8">
                     <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.26em] ltj-gold-ink font-semibold">
-                            90% Allocation · Ready-to-Wear
-                        </span>
-                        <h2 className="mt-2 font-serif text-3xl md:text-5xl ltj-ink">LTJ FAST Collection</h2>
+                        <h2 className="font-serif text-3xl md:text-4xl ltj-ink">Ready-to-Wear</h2>
+                        <p className="text-xs ltj-muted mt-1">Every 45 Days — small-batch silhouettes with multi-angle studio views.</p>
                     </div>
-                    <GlassButton href="/shop?tier=fast" variant="ivory" size="sm">
-                        View All <ArrowUpRight className="w-3.5 h-3.5" />
-                    </GlassButton>
+                    <Link
+                        href="/shop?tier=fast"
+                        className="text-xs ltj-ink font-medium underline underline-offset-4 inline-flex items-center gap-1"
+                    >
+                        Shop all {metrics.productCount ? `(${metrics.productCount})` : ''} <ArrowUpRight className="w-3.5 h-3.5" />
+                    </Link>
                 </MotionReveal>
 
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
                     {featuredFast.map((product, idx) => (
-                        <MotionReveal key={product.id} delayMs={idx * 70} className="h-full">
-                            <Link href={`/products/${product.slug}`} className="group block h-full">
-                                <GlassCard tilt interactive className="p-5 h-full flex flex-col justify-between gap-5">
-                                    <ProductVisualStage
-                                        product={product}
-                                        heightClass="h-44"
-                                        badge={product.is_customizable ? 'Customizable' : 'FAST'}
-                                    />
-
-                                    <div className="flex-1 flex flex-col justify-between">
-                                        <div>
-                                            <div className="flex items-center gap-1.5 font-mono text-[10px] ltj-gold-ink font-semibold mb-1">
-                                                <Star className="w-3 h-3 fill-current" />
-                                                <span>{Number(product.reviews_avg_rating || 5).toFixed(1)}</span>
-                                                <span className="ltj-muted">
-                                                    ({product.reviews_count || 1})
-                                                </span>
-                                            </div>
-                                            <h3 className="font-serif text-lg ltj-ink group-hover:text-[#C40A20] transition">
-                                                {product.name}
-                                            </h3>
-                                            <p className="text-xs ltj-muted mt-1">
-                                                {product.collection?.name || 'Every 45 Drop'}
-                                            </p>
-                                        </div>
-
-                                        <div className="mt-5 flex items-center justify-between border-t ltj-divider pt-3.5">
-                                            <span className="font-serif text-xl font-semibold ltj-ink">
-                                                ${Number(product.base_price).toFixed(2)}
-                                            </span>
-                                            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] ltj-gold-ink group-hover:text-[#C40A20] inline-flex items-center gap-1 transition">
-                                                {product.is_customizable ? 'Personalize' : 'Details'}{' '}
-                                                <ArrowUpRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                                            </span>
-                                        </div>
-                                    </div>
-                                </GlassCard>
-                            </Link>
+                        <MotionReveal key={product.id} delayMs={Math.min(idx * 45, 220)} className="h-full">
+                            <EditorialProductCard
+                                product={product}
+                                isWishlisted={wishlistProductIds.includes(product.id)}
+                                onToggleWishlist={toggleWishlist}
+                            />
                         </MotionReveal>
                     ))}
                 </div>
             </section>
 
-            {/* Velvet Champagne Couture Showcase Band */}
-            <section className="ltj-band border-y">
-                <div className="max-w-[1440px] mx-auto px-6 py-24">
-                    <MotionReveal className="text-center max-w-2xl mx-auto mb-14">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#C40A20] font-semibold">
-                            10% Limited Allocation
-                        </span>
-                        <h2 className="mt-3 font-serif text-4xl md:text-5xl ltj-ink">LTJ Prestige Editions</h2>
-                        <p className="mt-4 text-xs md:text-sm ltj-muted leading-relaxed">
-                            Numbered Italian atelier tailoring paired with cryptographic RFID and NFC digital ownership certificates.
-                        </p>
-                    </MotionReveal>
+            {/* 5. Prestige Editions — Unboxed Editorial Split */}
+            {featuredPrestige.length > 0 && (
+                <section className="border-y border-[#383115]/12 bg-white/32">
+                    <div className="max-w-[1440px] mx-auto px-6 py-20">
+                        <MotionReveal className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#383115]/15 pb-3 mb-10">
+                            <div>
+                                <h2 className="font-serif text-3xl md:text-4xl ltj-ink">Prestige Editions</h2>
+                                <p className="text-xs ltj-muted mt-1">Numbered Italian tailoring with embedded NFC provenance.</p>
+                            </div>
+                            <Link
+                                href="/shop?tier=prestige"
+                                className="text-xs ltj-ink font-medium underline underline-offset-4 inline-flex items-center gap-1"
+                            >
+                                Explore Prestige <ArrowUpRight className="w-3.5 h-3.5" />
+                            </Link>
+                        </MotionReveal>
 
-                    <div className="grid md:grid-cols-2 gap-8">
-                        {featuredPrestige.map((product, idx) => (
-                            <MotionReveal key={product.id} delayMs={idx * 100}>
-                                <GlassCard variant="prestige" tilt interactive className="p-7 md:p-9 h-full">
-                                    <div className="flex flex-col justify-between h-full gap-6">
-                                        <ProductVisualStage
-                                            product={product}
-                                            heightClass="h-48"
-                                            badge="NFC Authenticated"
-                                        />
+                        <div className="grid md:grid-cols-2 gap-12">
+                            {featuredPrestige.map((product, idx) => {
+                                const img = product.thumbnail_url || product.image_url;
+                                const price = Number(product.final_price || product.base_price || 0) * rate;
+                                return (
+                                    <MotionReveal key={product.id} delayMs={idx * 80}>
+                                        <div className="grid sm:grid-cols-12 gap-6 items-center">
+                                            <Link
+                                                href={`/products/${product.slug}`}
+                                                className="sm:col-span-6 block aspect-[4/5] rounded-sm overflow-hidden bg-[#EFE6DC]"
+                                            >
+                                                {img && (
+                                                    <img
+                                                        src={img}
+                                                        alt={product.name}
+                                                        loading="lazy"
+                                                        className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-700"
+                                                    />
+                                                )}
+                                            </Link>
 
-                                        <div>
-                                            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] ltj-gold-ink font-semibold mb-2">
-                                                <ShieldCheck className="w-3.5 h-3.5 text-[#C40A20]" /> Numbered Edition
+                                            <div className="sm:col-span-6 space-y-4">
+                                                <div className="text-[11px] uppercase tracking-[0.18em] ltj-gold-ink">
+                                                    Edition · NFC Verified
+                                                </div>
+                                                <h3 className="font-serif text-2xl md:text-3xl ltj-ink leading-snug">
+                                                    {product.name}
+                                                </h3>
+                                                <p className="text-sm ltj-muted leading-relaxed">
+                                                    {product.description}
+                                                </p>
+                                                <div className="pt-2 text-lg font-medium ltj-ink tabular-nums">
+                                                    {symbol}
+                                                    {price.toLocaleString(undefined, {
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    })}
+                                                </div>
+                                                <Link
+                                                    href={`/products/${product.slug}`}
+                                                    className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] font-semibold ltj-ink border-b border-[#383115] pb-1 hover:text-[#383115]/70 transition"
+                                                >
+                                                    View piece <ArrowRight className="w-3.5 h-3.5" />
+                                                </Link>
                                             </div>
-                                            <h3 className="font-serif text-2xl md:text-3xl ltj-ink">{product.name}</h3>
-                                            <p className="mt-2.5 text-xs md:text-sm ltj-muted leading-relaxed">
-                                                {product.description}
-                                            </p>
                                         </div>
-
-                                        <div className="flex items-center justify-between border-t ltj-divider pt-5">
-                                            <span className="font-serif text-2xl font-semibold ltj-ink">
-                                                ${Number(product.base_price).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                            </span>
-                                            <GlassButton href={`/products/${product.slug}`} variant="primary" size="sm">
-                                                Inspect Silhouette <ArrowUpRight className="w-3.5 h-3.5" />
-                                            </GlassButton>
-                                        </div>
-                                    </div>
-                                </GlassCard>
-                            </MotionReveal>
-                        ))}
+                                    </MotionReveal>
+                                );
+                            })}
+                        </div>
                     </div>
+                </section>
+            )}
+
+            {/* 6. Co-Design & Community Voting */}
+            <CreatorVotingBand designs={topDesigns} totalVotes={metrics.totalVotes || 0} />
+
+            {/* 7. Live Archive Auctions */}
+            <LiveAuctionsBand auctions={liveAuctions} />
+
+            {/* 8. Pre-Owned & Exchange */}
+            <ExchangePreviewBand listings={featuredExchanges} />
+
+            {/* 9. Member Offers + Humanity Impact Ledger (Clean Balanced Split) */}
+            <section className="max-w-[1440px] mx-auto px-6 py-16">
+                <div className="grid lg:grid-cols-12 gap-10 items-center border-t border-[#383115]/15 pt-14">
+                    <div className="lg:col-span-6 space-y-4">
+                        <div className="text-[11px] uppercase tracking-[0.2em] text-emerald-800 font-medium">
+                            Buy One, Give One
+                        </div>
+                        <h2 className="font-serif text-3xl sm:text-4xl ltj-ink leading-tight">
+                            {impactCount > 0 ? (
+                                <>
+                                    <AnimatedCounter value={impactCount} /> essential garments funded directly from orders.
+                                </>
+                            ) : (
+                                'One essential garment funded with every order.'
+                            )}
+                        </h2>
+                        <p className="text-sm ltj-muted max-w-lg leading-relaxed">
+                            Each qualifying purchase generates an audited contribution ID for locally procured clothing—verified strictly without beneficiary photography.
+                        </p>
+                        <div className="pt-2">
+                            <Link
+                                href="/humanity-wall"
+                                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] font-semibold text-emerald-900 border-b border-emerald-800 pb-1 hover:opacity-75 transition"
+                            >
+                                Inspect the ledger <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                        </div>
+                    </div>
+
+                    {offerDeck.length > 0 && (
+                        <div className="lg:col-span-6">
+                            <OfferDeckSlider offers={offerDeck} />
+                        </div>
+                    )}
                 </div>
             </section>
 
-            {/* Buy One, Give One Ledger Highlight */}
-            <section className="max-w-[1440px] mx-auto px-6 py-24">
-                <MotionReveal>
-                    <GlassCard variant="emerald" tilt className="p-10 md:p-14 text-center max-w-4xl mx-auto">
-                        <div className="w-11 h-11 rounded-2xl ltj-badge-emerald flex items-center justify-center mx-auto mb-5">
-                            <HeartHandshake className="w-5 h-5" />
-                        </div>
-                        <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-emerald-700 font-semibold">
-                            Verified Order-Matched Giving
-                        </div>
-                        <h2 className="mt-3 font-serif text-4xl md:text-5xl ltj-ink">
-                            {impactCount > 0 ? (
-                                <>
-                                    <AnimatedCounter value={impactCount} /> Garments Funded to Date
-                                </>
-                            ) : (
-                                'One Garment Funded With Every Order'
-                            )}
-                        </h2>
-                        <p className="mt-4 text-xs md:text-sm ltj-muted max-w-lg mx-auto leading-relaxed">
-                            Every qualifying LTJ order generates a traceable contribution ID for locally procured essential clothing—audited strictly without beneficiary photographs.
-                        </p>
-                        <div className="mt-8">
-                            <GlassButton href="/humanity-wall" variant="emerald" size="lg">
-                                View Humanity Ledger <ArrowUpRight className="w-3.5 h-3.5" />
-                            </GlassButton>
-                        </div>
-                    </GlassCard>
-                </MotionReveal>
-            </section>
+            {/* 10. Every 45 Days Drop Alert */}
+            <DropAlertBand dropName={every45Drop?.name} user={auth?.user} />
 
             <RunwayStoryModal
                 looks={runwayLooks}

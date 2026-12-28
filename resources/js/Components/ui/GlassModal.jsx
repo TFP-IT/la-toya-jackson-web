@@ -34,7 +34,7 @@ export default function GlassModal({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A240E]/42 backdrop-blur-[6px] p-4 sm:p-6 ltj-scrim-enter"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A240E]/48 backdrop-blur-[4px] p-4 sm:p-6 ltj-scrim-enter"
             role="dialog"
             aria-modal="true"
             onClick={(e) => {
@@ -44,12 +44,12 @@ export default function GlassModal({
             }}
         >
             <div
-                className={`w-full ${maxWidth} ltj-glass-elevated rounded-2xl p-6 sm:p-7 relative max-h-[90vh] overflow-y-auto ltj-ink ltj-modal-enter`}
+                className={`w-full ${maxWidth} ltj-glass-elevated rounded-sm p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto ltj-ink ltj-modal-enter`}
             >
                 <button
                     type="button"
                     onClick={onClose}
-                    className="absolute top-4 right-4 z-20 p-1.5 rounded-lg ltj-muted hover:ltj-ink hover:bg-black/5 active:scale-95 transition cursor-pointer"
+                    className="absolute top-4 right-4 z-20 p-1.5 rounded-sm ltj-muted hover:ltj-ink hover:bg-[#383115]/8 transition cursor-pointer"
                     aria-label="Close modal"
                 >
                     <X className="w-4 h-4" />

@@ -179,7 +179,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                                     <button
                                         type="button"
                                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                                        className="w-8 h-8 rounded-full bg-white hover:bg-black/5 flex items-center justify-center ltj-ink cursor-pointer shadow-xs"
+                                        className="w-8 h-8 rounded-full bg-white hover:bg-[#383115]/8 flex items-center justify-center ltj-ink cursor-pointer shadow-xs"
                                         aria-label="Decrease quantity"
                                     >
                                         <Minus className="w-3.5 h-3.5" />
@@ -190,7 +190,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                                     <button
                                         type="button"
                                         onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-                                        className="w-8 h-8 rounded-full bg-white hover:bg-black/5 flex items-center justify-center ltj-ink cursor-pointer shadow-xs"
+                                        className="w-8 h-8 rounded-full bg-white hover:bg-[#383115]/8 flex items-center justify-center ltj-ink cursor-pointer shadow-xs"
                                         aria-label="Increase quantity"
                                     >
                                         <Plus className="w-3.5 h-3.5" />
@@ -212,7 +212,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                                                     key={variant.id}
                                                     type="button"
                                                     onClick={() => setSelectedVariantId(variant.id)}
-                                                    className={`px-3.5 py-2 rounded-xl text-xs font-mono flex items-center gap-2 border transition cursor-pointer ${
+                                                    className={`px-3.5 py-2 rounded-sm text-xs font-mono flex items-center gap-2 border transition cursor-pointer ${
                                                         active
                                                             ? 'ltj-glass-prestige border-[#C99838] ltj-ink font-semibold shadow-sm'
                                                             : 'ltj-glass-well ltj-muted hover:ltj-ink'
@@ -234,7 +234,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                             )}
 
                             {/* Monogram Personalization Plate */}
-                            <div className="ltj-glass-well rounded-2xl p-4 space-y-2.5">
+                            <div className="ltj-glass-well rounded-sm p-4 space-y-2.5">
                                 <label className="font-mono text-[10px] uppercase tracking-[0.2em] ltj-gold-ink font-semibold flex items-center gap-1.5">
                                     <PenTool className="w-3.5 h-3.5" /> Personalization Plate (Optional Monogram)
                                 </label>
@@ -245,7 +245,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                                         value={monogram}
                                         onChange={(e) => setMonogram(e.target.value)}
                                         placeholder="Enter your name or initials..."
-                                        className="flex-1 rounded-xl ltj-input-glass px-3.5 py-2 text-xs font-mono"
+                                        className="flex-1 rounded-sm ltj-input-glass px-3.5 py-2 text-xs font-mono"
                                     />
                                     {monogram.trim() && (
                                         <span className="px-3 py-1.5 rounded-lg ltj-btn-primary font-serif italic text-xs font-semibold">
@@ -267,7 +267,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                                                 key={coupon.id}
                                                 type="button"
                                                 onClick={() => applyCoupon(coupon.id)}
-                                                className={`shrink-0 rounded-xl border-2 border-dashed px-3.5 py-2 text-left transition hover:scale-[1.02] cursor-pointer ${couponTicketClass(coupon)}`}
+                                                className={`shrink-0 rounded-sm border-2 border-dashed px-3.5 py-2 text-left transition hover:scale-[1.02] cursor-pointer ${couponTicketClass(coupon)}`}
                                             >
                                                 <div className="font-mono text-xs font-bold">
                                                     {coupon.badge_text || coupon.code}
@@ -326,7 +326,7 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
 
                         <div className="space-y-3">
                             {(product.reviews || []).map((rev) => (
-                                <div key={rev.id} className="rounded-2xl ltj-glass-well p-4 space-y-1.5">
+                                <div key={rev.id} className="rounded-sm ltj-glass-well p-4 space-y-1.5">
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
                                             <span className="font-serif text-sm ltj-ink font-medium">
@@ -383,14 +383,14 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                                 value={reviewForm.data.title}
                                 onChange={(e) => reviewForm.setData('title', e.target.value)}
                                 placeholder="Headline (e.g., Impeccable tailoring)"
-                                className="w-full rounded-xl ltj-input-glass px-3.5 py-2 text-xs"
+                                className="w-full rounded-sm ltj-input-glass px-3.5 py-2 text-xs"
                             />
                             <textarea
                                 rows={3}
                                 value={reviewForm.data.body}
                                 onChange={(e) => reviewForm.setData('body', e.target.value)}
                                 placeholder="Share fit notes, fabric texture, or customization feedback..."
-                                className="w-full rounded-xl ltj-input-glass px-3.5 py-2 text-xs"
+                                className="w-full rounded-sm ltj-input-glass px-3.5 py-2 text-xs"
                                 required
                             />
                             {reviewForm.errors.body && (

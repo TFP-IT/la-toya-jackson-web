@@ -107,7 +107,7 @@ export default function Product360Viewer({
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
-                className={`relative w-full ${heightClass} rounded-[26px] overflow-hidden select-none border border-[#2E2118]/12 bg-[#F6ECE4] shadow-[0_18px_45px_rgba(46,33,24,0.12)] focus:outline-none focus:ring-2 focus:ring-[#D5AA52]/60 ${
+                className={`relative w-full ${heightClass} rounded-sm overflow-hidden select-none border border-[#383115]/15 bg-[#EFE6DC] focus:outline-none focus:ring-1 focus:ring-[#383115]/40 ${
                     total > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''
                 }`}
             >
@@ -119,15 +119,15 @@ export default function Product360Viewer({
                 />
 
                 {badge && (
-                    <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#383115]/84 border border-[#E7C888]/45 backdrop-blur-md text-[#F6E3A6] font-mono text-[10px] font-semibold uppercase tracking-[0.18em] shadow-[0_0_14px_rgba(213,170,82,0.22)]">
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-sm bg-[#383115]/85 text-[#FAF5E4] text-[10px] uppercase tracking-[0.16em]">
                         {badge}
                     </span>
                 )}
 
                 {total > 1 && (
                     <>
-                        <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 backdrop-blur-md border border-[#2E2118]/12 text-[#2E2118] font-mono text-[10px] font-semibold tracking-wider shadow-xs">
-                            <Rotate3d className="w-3.5 h-3.5 text-[#C40A20]" />
+                        <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 border border-[#383115]/15 text-[#2C2611] text-[10px] uppercase tracking-[0.14em]">
+                            <Rotate3d className="w-3 h-3 text-[#383115]" />
                             {angleMeta.deg} · {angleMeta.label}
                         </div>
 
@@ -155,9 +155,9 @@ export default function Product360Viewer({
                             <ChevronRight className="w-4 h-4" />
                         </button>
 
-                        <div className="absolute bottom-4 inset-x-4 flex items-center justify-between gap-3">
-                            <span className="px-3 py-1 rounded-full bg-[#383115]/76 border border-[#E7C888]/30 backdrop-blur-md text-[#FAF5E4] font-mono text-[10px] tracking-wider">
-                                Drag left / right to rotate 360°
+                        <div className="absolute bottom-3 inset-x-3 flex items-center justify-between gap-3">
+                            <span className="px-2.5 py-1 rounded-sm bg-[#383115]/78 text-[#FAF5E4] text-[10px] tracking-wide">
+                                Drag to rotate
                             </span>
                             <button
                                 type="button"
@@ -165,7 +165,7 @@ export default function Product360Viewer({
                                     e.stopPropagation();
                                     setAutoSpin((s) => !s);
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#383115] hover:bg-[#4F451D] border border-[#E7C888]/45 text-[#F6E3A6] font-mono text-[10px] font-semibold uppercase tracking-wider shadow-[0_0_16px_rgba(213,170,82,0.24)] transition cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm bg-[#383115] hover:bg-[#4F451D] text-[#FAF5E4] text-[10px] uppercase tracking-[0.14em] transition cursor-pointer"
                             >
                                 {autoSpin ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                                 {autoSpin ? 'Pause Spin' : 'Auto Spin'}
@@ -188,20 +188,20 @@ export default function Product360Viewer({
                                     setAutoSpin(false);
                                     setFrameIndex(idx);
                                 }}
-                                className={`group relative rounded-2xl overflow-hidden border transition cursor-pointer bg-white ${
+                                className={`group relative rounded-sm overflow-hidden border transition cursor-pointer bg-[#EFE6DC] ${
                                     active
-                                        ? 'border-[#C40A20] ring-2 ring-[#C40A20]/25 shadow-sm'
-                                        : 'border-[#2E2118]/12 opacity-75 hover:opacity-100'
+                                        ? 'border-[#383115] ring-1 ring-[#383115]'
+                                        : 'border-[#383115]/12 opacity-70 hover:opacity-100'
                                 }`}
                             >
                                 <div className="aspect-[4/5] w-full overflow-hidden">
                                     <img
                                         src={url}
                                         alt={`${meta.label} thumbnail`}
-                                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                        className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
                                     />
                                 </div>
-                                <div className="px-2 py-1 text-center font-mono text-[9px] uppercase tracking-wider font-semibold text-[#2E2118] bg-white/95 border-t border-[#2E2118]/8">
+                                <div className="px-1.5 py-1 text-center text-[10px] tracking-wider text-[#2C2611] bg-white/95 border-t border-[#383115]/10">
                                     {meta.deg} {meta.label}
                                 </div>
                             </button>

@@ -130,10 +130,10 @@ export default function Login() {
                             <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888] flex items-center gap-1.5">
                                 <Sparkles className="w-3.5 h-3.5" /> Sign In and Shine
                             </span>
-                            <h1 className="font-serif text-3xl text-[#F5EFE6] mt-1.5">
+                            <h1 className="font-serif text-3xl ltj-ink mt-1.5">
                                 {mode === 'otp' ? 'Log in or sign up' : 'Password Sign In'}
                             </h1>
-                            <p className="text-xs text-[#B4ADA2] mt-1.5">
+                            <p className="text-xs ltj-muted mt-1.5">
                                 {mode === 'otp'
                                     ? 'No password needed. We will email you a 6-digit verification code.'
                                     : 'Access your orders, Backstage pass, store credits, and addresses.'}
@@ -148,7 +148,7 @@ export default function Login() {
                                 className={`py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition cursor-pointer flex items-center justify-center gap-1.5 ${
                                     mode === 'otp'
                                         ? 'ltj-btn-primary font-semibold'
-                                        : 'text-[#B4ADA2] hover:text-[#F5EFE6]'
+                                        : 'ltj-muted hover:ltj-ink'
                                 }`}
                             >
                                 <Mail className="w-3.5 h-3.5" /> Email Code
@@ -159,7 +159,7 @@ export default function Login() {
                                 className={`py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition cursor-pointer flex items-center justify-center gap-1.5 ${
                                     mode === 'password'
                                         ? 'ltj-btn-primary font-semibold'
-                                        : 'text-[#B4ADA2] hover:text-[#F5EFE6]'
+                                        : 'ltj-muted hover:ltj-ink'
                                 }`}
                             >
                                 <KeyRound className="w-3.5 h-3.5" /> Password
@@ -170,14 +170,14 @@ export default function Login() {
                             <div className="space-y-4">
                                 <form onSubmit={requestOtp} className="space-y-3">
                                     <div>
-                                        <label className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#B4ADA2] mb-1.5">
+                                        <label className="block font-mono text-[11px] uppercase tracking-[0.14em] ltj-muted mb-1.5">
                                             Email address
                                         </label>
                                         <input
                                             type="email"
                                             value={otpEmail}
                                             onChange={(e) => setOtpEmail(e.target.value)}
-                                            className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                             required
                                         />
                                         {errors.email && <p className="text-xs text-rose-300 mt-1">{errors.email}</p>}
@@ -197,10 +197,10 @@ export default function Login() {
                                 </form>
 
                                 {otpSentEmail && (
-                                    <form onSubmit={verifyOtp} className="space-y-4 pt-3 border-t border-white/10">
-                                        <div className="text-xs text-[#B4ADA2]">
+                                    <form onSubmit={verifyOtp} className="space-y-4 pt-3 border-t border-[#E7C888]/16">
+                                        <div className="text-xs ltj-muted">
                                             Enter the 6-digit code sent to{' '}
-                                            <span className="font-mono text-[#F5EFE6]">{otpEmail}</span>
+                                            <span className="font-mono ltj-ink">{otpEmail}</span>
                                         </div>
 
                                         <div className="grid grid-cols-6 gap-2">
@@ -216,10 +216,10 @@ export default function Login() {
                                                     value={digit}
                                                     onChange={(e) => handleDigitChange(idx, e.target.value)}
                                                     onKeyDown={(e) => handleDigitKeyDown(idx, e)}
-                                                    className={`h-12 rounded-xl text-center font-mono text-lg font-bold transition focus:outline-none border ${
+                                                    className={`h-12 rounded-sm text-center font-mono text-lg font-bold transition focus:outline-none border ${
                                                         digit
                                                             ? 'bg-gradient-to-b from-[#E7C888]/30 to-[#A87E37]/20 border-[#E7C888] text-[#F4DCA7]'
-                                                            : 'ltj-input-glass border-white/15 text-[#F5EFE6]'
+                                                            : 'ltj-input-glass border-[#E7C888]/22 ltj-ink'
                                                     }`}
                                                     aria-label={`Verification digit ${idx + 1}`}
                                                 />
@@ -238,7 +238,7 @@ export default function Login() {
                                             {verifyingOtp ? 'Verifying...' : 'Verify & Sign In'}
                                         </GlassButton>
 
-                                        <div className="flex items-center justify-between text-[11px] text-[#B4ADA2]">
+                                        <div className="flex items-center justify-between text-[11px] ltj-muted">
                                             <button
                                                 type="button"
                                                 disabled={cooldown > 0 || sendingOtp}
@@ -264,28 +264,28 @@ export default function Login() {
                         ) : (
                             <form onSubmit={submitPassword} className="space-y-4">
                                 <div>
-                                    <label className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#B4ADA2] mb-1.5">
+                                    <label className="block font-mono text-[11px] uppercase tracking-[0.14em] ltj-muted mb-1.5">
                                         Email
                                     </label>
                                     <input
                                         type="email"
                                         value={data.email}
                                         onChange={(e) => setData('email', e.target.value)}
-                                        className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                         required
                                     />
                                     {errors.email && <p className="text-xs text-rose-300 mt-1">{errors.email}</p>}
                                 </div>
 
                                 <div>
-                                    <label className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#B4ADA2] mb-1.5">
+                                    <label className="block font-mono text-[11px] uppercase tracking-[0.14em] ltj-muted mb-1.5">
                                         Password
                                     </label>
                                     <input
                                         type="password"
                                         value={data.password}
                                         onChange={(e) => setData('password', e.target.value)}
-                                        className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                         required
                                     />
                                     {errors.password && <p className="text-xs text-rose-300 mt-1">{errors.password}</p>}
@@ -297,10 +297,10 @@ export default function Login() {
                             </form>
                         )}
 
-                        <div className="pt-5 border-t border-white/10 text-center text-xs text-[#B4ADA2] space-y-2">
+                        <div className="pt-5 border-t border-[#E7C888]/16 text-center text-xs ltj-muted space-y-2">
                             <div>
                                 Demo account: <span className="font-mono text-[#E7C888]">creator@ltjfashion.com</span> /{' '}
-                                <span className="font-mono text-[#F5EFE6]">password</span>
+                                <span className="font-mono ltj-ink">password</span>
                             </div>
                             <div>
                                 New member?{' '}

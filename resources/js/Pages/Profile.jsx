@@ -52,7 +52,7 @@ export default function Profile({ profile, measurement }) {
                                             type="text"
                                             value={data.name}
                                             onChange={(e) => setData('name', e.target.value)}
-                                            className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                             required
                                         />
                                         {errors.name && <p className="text-xs text-rose-300 mt-1">{errors.name}</p>}
@@ -63,7 +63,7 @@ export default function Profile({ profile, measurement }) {
                                             type="text"
                                             value={data.phone}
                                             onChange={(e) => setData('phone', e.target.value)}
-                                            className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                         />
                                     </div>
                                     <div className="md:col-span-2">
@@ -72,13 +72,13 @@ export default function Profile({ profile, measurement }) {
                                             type="text"
                                             value={data.country}
                                             onChange={(e) => setData('country', e.target.value)}
-                                            className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                         />
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="border-t border-white/10 pt-6">
+                            <div className="border-t border-[#383115]/12 pt-6">
                                 <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] ltj-gold-ink flex items-center gap-2 mb-4">
                                     <Ruler className="w-4 h-4" /> Body Measurements (cm)
                                 </h2>
@@ -91,7 +91,7 @@ export default function Profile({ profile, measurement }) {
                                                 step="0.1"
                                                 value={data[field]}
                                                 onChange={(e) => setData(field, e.target.value)}
-                                                className="w-full rounded-xl ltj-input-glass px-3 py-2.5 text-sm font-mono"
+                                                className="w-full rounded-sm ltj-input-glass px-3 py-2.5 text-sm font-mono"
                                             />
                                         </div>
                                     ))}
@@ -101,7 +101,7 @@ export default function Profile({ profile, measurement }) {
                                     <select
                                         value={data.fit_preference}
                                         onChange={(e) => setData('fit_preference', e.target.value)}
-                                        className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                     >
                                         {['slim', 'tailored', 'regular', 'relaxed', 'oversized'].map((fit) => (
                                             <option key={fit} value={fit}>

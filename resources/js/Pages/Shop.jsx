@@ -252,29 +252,29 @@ export default function Shop({
                 <button
                     type="button"
                     onClick={() => loadBargainModal(product)}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-200 bg-emerald-500/15 border border-emerald-400/30 hover:bg-emerald-500/25 active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-medium ltj-badge-emerald hover:brightness-95 px-2.5 py-1.5 rounded-sm transition cursor-pointer"
                 >
-                    <Tag className="w-3.5 h-3.5" />
-                    Make an Offer
+                    <Tag className="w-3 h-3" />
+                    Make Offer
                 </button>
             );
         }
 
         const badgeMap = {
             pending: {
-                cls: 'text-amber-200 bg-amber-500/15 border-amber-400/30 hover:bg-amber-500/25',
-                label: `Offer Pending ($${Number(offer.offered_price).toFixed(2)})`,
+                cls: 'ltj-badge-amber hover:brightness-95',
+                label: `Pending ($${Number(offer.offered_price).toFixed(2)})`,
             },
             countered: {
-                cls: 'text-sky-200 bg-sky-500/15 border-sky-400/30 hover:bg-sky-500/25',
+                cls: 'ltj-badge-sky hover:brightness-95',
                 label: `Countered ($${Number(offer.counter_price).toFixed(2)})`,
             },
             rejected: {
-                cls: 'text-rose-200 bg-rose-500/15 border-rose-400/30 hover:bg-rose-500/25',
-                label: 'Offer Declined — Counter Again',
+                cls: 'ltj-badge-rose hover:brightness-95',
+                label: 'Counter Again',
             },
             accepted: {
-                cls: 'text-emerald-200 bg-emerald-500/20 border-emerald-400/35 hover:bg-emerald-500/30',
+                cls: 'ltj-badge-emerald hover:brightness-95',
                 label: `Accepted ($${Number(offer.effective_price).toFixed(2)})`,
             },
         };
@@ -285,9 +285,9 @@ export default function Shop({
             <button
                 type="button"
                 onClick={() => loadBargainModal(product)}
-                className={`inline-flex items-center gap-1.5 text-[11px] font-medium border active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer ${meta.cls}`}
+                className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-sm transition cursor-pointer ${meta.cls}`}
             >
-                <Tag className="w-3.5 h-3.5" />
+                <Tag className="w-3 h-3" />
                 {meta.label}
             </button>
         );
@@ -313,66 +313,73 @@ export default function Shop({
         <AppLayout>
             <Head title="Catalog" />
 
-            <div className="max-w-7xl mx-auto px-6 py-16">
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+            <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
+                {/* Editorial Header + Aligned Tier Tabs */}
+                <div className="border-b border-[#383115]/15 pb-6 mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
                     <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] ltj-gold-ink">
+                        <span className="text-[11px] uppercase tracking-[0.2em] ltj-gold-ink font-medium">
                             Ready-to-Wear & Couture
                         </span>
-                        <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">Seasonal Catalog</h1>
+                        <h1 className="mt-1.5 font-serif text-4xl md:text-5xl font-normal ltj-ink">Seasonal Catalog</h1>
                         <p className="mt-2 text-sm ltj-muted max-w-xl">
                             Shop limited-run FAST silhouettes and numbered Prestige garments, negotiate eligible pieces, or initiate circular trade-ins.
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
-                        <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full ltj-glass-well p-1.5">
-                            {filters.map((filter) => (
-                                <Link
-                                    key={filter.key}
-                                    href={filter.href}
-                                    className={`px-4 py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition ${
-                                        activeTier === filter.key && !onlyBargain
-                                            ? 'ltj-btn-primary font-semibold'
-                                            : 'ltj-muted hover:ltj-ink'
-                                    }`}
-                                >
-                                    {filter.label}
-                                </Link>
-                            ))}
-                        </div>
+                    <div className="flex flex-wrap items-center gap-5 shrink-0">
+                        <nav className="flex items-center gap-5" aria-label="Catalog collections">
+                            {filters.map((filter) => {
+                                const active = activeTier === filter.key && !onlyBargain;
+                                return (
+                                    <Link
+                                        key={filter.key}
+                                        href={filter.href}
+                                        className={`pb-1.5 text-xs uppercase tracking-[0.15em] border-b transition whitespace-nowrap ${
+                                            active
+                                                ? 'border-[#383115] ltj-ink font-semibold'
+                                                : 'border-transparent ltj-muted hover:ltj-ink'
+                                        }`}
+                                    >
+                                        {filter.label}
+                                    </Link>
+                                );
+                            })}
+                        </nav>
 
                         <button
                             type="button"
                             onClick={() => setShowLookRuler((s) => !s)}
-                            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[11px] font-mono uppercase tracking-[0.14em] border transition cursor-pointer ${
+                            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-sm text-[11px] uppercase tracking-[0.14em] border transition cursor-pointer whitespace-nowrap ${
                                 showLookRuler
-                                    ? 'ltj-glass-prestige border-[#E7C888] text-[#F4DCA7]'
-                                    : 'ltj-glass-panel border-white/15 ltj-ink hover:border-[#E7C888]/50'
+                                    ? 'bg-[#383115] border-[#383115] text-[#FAF5E4]'
+                                    : 'bg-white/75 border-[#383115]/20 ltj-ink hover:border-[#383115]'
                             }`}
                         >
-                            {showLookRuler ? <LayoutGrid className="w-3.5 h-3.5" /> : <Ruler className="w-3.5 h-3.5 ltj-gold-ink" />}
-                            {showLookRuler ? 'Hide Look Ruler' : 'Look Ruler Explorer'}
+                            {showLookRuler ? <LayoutGrid className="w-3.5 h-3.5" /> : <Ruler className="w-3.5 h-3.5" />}
+                            {showLookRuler ? 'Hide Look Ruler' : 'Look Ruler'}
                         </button>
                     </div>
                 </div>
 
-                {/* Search + Look Category Pills Bar */}
+                {/* Search + Clean Category Filter Strip */}
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10">
-                    <form onSubmit={submitSearch} className="flex items-center gap-2 w-full lg:max-w-md">
+                    <form onSubmit={submitSearch} className="flex items-center gap-2 w-full lg:max-w-sm">
                         <div className="relative flex-1">
-                            <Search className="w-4 h-4 ltj-gold-ink absolute left-3.5 top-1/2 -translate-y-1/2" />
+                            <Search className="w-4 h-4 ltj-muted absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
                                 type="search"
                                 value={searchInput}
                                 onChange={(e) => setSearchInput(e.target.value)}
-                                placeholder="Search silhouettes, SKUs, eyewear, bags..."
-                                className="w-full rounded-full ltj-input-glass pl-10 pr-4 py-2 text-xs"
+                                placeholder="Search silhouettes, SKUs, bags..."
+                                className="w-full rounded-sm ltj-input-glass pl-9 pr-3 py-2 text-xs"
                             />
                         </div>
-                        <GlassButton type="submit" variant="glass" size="sm">
+                        <button
+                            type="submit"
+                            className="px-4 py-2 rounded-sm bg-[#383115] text-[#FAF5E4] text-[11px] uppercase tracking-[0.16em] font-medium hover:bg-[#4F451D] transition cursor-pointer"
+                        >
                             Filter
-                        </GlassButton>
+                        </button>
                     </form>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -383,10 +390,10 @@ export default function Shop({
                                 <Link
                                     key={pill.key}
                                     href={href}
-                                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-[0.14em] border transition ${
+                                    className={`px-3 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] border transition whitespace-nowrap ${
                                         active
-                                            ? 'bg-[#E7C888]/20 border-[#E7C888] text-[#F4DCA7]'
-                                            : 'ltj-glass-well border-white/10 ltj-muted hover:ltj-ink'
+                                            ? 'bg-[#383115] border-[#383115] text-[#FAF5E4] font-medium'
+                                            : 'bg-white/70 border-[#383115]/15 ltj-ink hover:border-[#383115]/45'
                                     }`}
                                 >
                                     {pill.label}
@@ -422,7 +429,7 @@ export default function Shop({
                                             <Link href={`/products/${product.slug}`} className="block">
                                                 <ProductVisualStage
                                                     product={product}
-                                                    heightClass="h-44"
+                                                    heightClass="h-72"
                                                     badge={product.tier === 'prestige' ? 'PRESTIGE' : 'FAST'}
                                                 />
                                             </Link>
@@ -466,16 +473,16 @@ export default function Shop({
                                                 <button
                                                     type="button"
                                                     onClick={() => openExchangeModal(product)}
-                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium ltj-gold-ink bg-[#E7C888]/10 border border-[#E7C888]/30 hover:bg-[#E7C888]/20 active:scale-95 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#383115] bg-[#383115]/6 border border-[#383115]/20 hover:bg-[#383115]/12 px-2.5 py-1.5 rounded-sm transition cursor-pointer"
                                                 >
-                                                    <Repeat className="w-3.5 h-3.5" />
-                                                    Exchange / Trade-In
+                                                    <Repeat className="w-3 h-3" />
+                                                    Exchange
                                                 </button>
                                             )}
                                             {product.active_exchange_count > 0 && (
                                                 <Link
                                                     href={`/exchange?product_id=${product.id}`}
-                                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-200 bg-sky-500/15 border border-sky-400/25 hover:bg-sky-500/25 px-2.5 py-1.5 rounded-lg transition"
+                                                    className="inline-flex items-center gap-1 text-[11px] font-medium ltj-badge-sky hover:brightness-95 px-2.5 py-1.5 rounded-sm transition"
                                                 >
                                                     {product.active_exchange_count} on Exchange
                                                 </Link>
@@ -489,6 +496,7 @@ export default function Shop({
                                                             title: product.name,
                                                             subtitle: `${product.sku} · ${product.collection?.name || 'LTJ Prestige'}`,
                                                             tier: product.tier,
+                                                            product,
                                                             specs: [
                                                                 ['Edition Tier', 'Prestige Couture'],
                                                                 ['List Valuation', `$${Number(product.base_price).toFixed(2)} USD`],
@@ -497,15 +505,15 @@ export default function Shop({
                                                             ],
                                                         })
                                                     }
-                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium ltj-gold-ink bg-white/5 border border-white/15 hover:border-[#E7C888]/45 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium ltj-ink bg-white/70 border border-[#383115]/18 hover:border-[#383115] px-2.5 py-1.5 rounded-sm transition cursor-pointer"
                                                 >
-                                                    <Box className="w-3.5 h-3.5" /> 3D View
+                                                    <Box className="w-3 h-3" /> 360° / 3D
                                                 </button>
                                             )}
                                         </div>
                                     </div>
 
-                                    <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between gap-2">
+                                    <div className="mt-6 pt-5 border-t border-[#383115]/12 flex items-center justify-between gap-2">
                                         <div>
                                             <span className="font-serif text-2xl ltj-gold-ink">
                                                 {symbol}
@@ -566,7 +574,7 @@ export default function Shop({
                 {exchangeProduct && (
                     <>
                         {(errors?.asking_price || errors?.target_product_id || errors?.product_id) && (
-                            <div className="mt-4 rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
+                            <div className="mt-4 rounded-sm ltj-badge-rose px-4 py-2.5 text-xs">
                                 {errors.asking_price || errors.target_product_id || errors.product_id}
                             </div>
                         )}
@@ -577,7 +585,7 @@ export default function Shop({
                                 <select
                                     value={exchangeForm.listing_type}
                                     onChange={(e) => setExchangeForm((prev) => ({ ...prev, listing_type: e.target.value }))}
-                                    className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                    className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                 >
                                     <option value="trade_in">Trade-In for LTJ 365 Credit / Upgrade</option>
                                     <option value="swap">List for Peer-to-Peer Product Swap</option>
@@ -593,7 +601,7 @@ export default function Shop({
                                         onChange={(e) =>
                                             setExchangeForm((prev) => ({ ...prev, condition_grade: e.target.value }))
                                         }
-                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                     >
                                         <option value="mint">Mint (100%)</option>
                                         <option value="excellent">Excellent (85%)</option>
@@ -613,7 +621,7 @@ export default function Shop({
                                             onChange={(e) =>
                                                 setExchangeForm((prev) => ({ ...prev, asking_price: e.target.value }))
                                             }
-                                            className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                             required
                                         />
                                     </div>
@@ -625,7 +633,7 @@ export default function Shop({
                                             onChange={(e) =>
                                                 setExchangeForm((prev) => ({ ...prev, target_product_id: e.target.value }))
                                             }
-                                            className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                         >
                                             <option value="">Any / Store Credit</option>
                                             {swapTargets.map((item) => (
@@ -639,7 +647,7 @@ export default function Shop({
                             </div>
 
                             {exchangeForm.listing_type === 'trade_in' && (
-                                <div className="ltj-glass-emerald rounded-xl p-3.5 text-xs text-emerald-200 flex items-center justify-between">
+                                <div className="ltj-badge-emerald rounded-sm p-3.5 text-xs flex items-center justify-between">
                                     <span>Estimated Trade-In Valuation</span>
                                     <span className="font-mono text-sm font-semibold">
                                         ${computedTradeInCredit} LTJ 365 Credit
@@ -656,7 +664,7 @@ export default function Shop({
                                         setExchangeForm((prev) => ({ ...prev, description: e.target.value }))
                                     }
                                     placeholder="Describe garment condition, size, or passport details..."
-                                    className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                    className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                 />
                             </div>
 
@@ -694,7 +702,7 @@ export default function Shop({
                 }
             >
                 {(modalError || errors?.offered_price) && (
-                    <div className="mt-4 rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
+                    <div className="mt-4 rounded-sm ltj-badge-rose px-4 py-2.5 text-xs">
                         {modalError || errors.offered_price}
                     </div>
                 )}
@@ -719,7 +727,7 @@ export default function Shop({
                                             key={opt.price}
                                             type="button"
                                             onClick={() => setSelectedPrice(opt.price)}
-                                            className={`rounded-xl p-4 text-center transition duration-200 cursor-pointer active:scale-95 ${
+                                            className={`rounded-sm p-4 text-center transition duration-200 cursor-pointer active:scale-95 ${
                                                 active
                                                     ? 'ltj-glass-prestige ring-2 ring-[#E7C888] scale-[1.03] ltj-ink'
                                                     : 'ltj-glass-well ltj-ink hover:border-[#E7C888]/45 hover:-translate-y-0.5'
@@ -750,8 +758,8 @@ export default function Shop({
                 )}
 
                 {!loadingOptions && activeOffer?.status === 'pending' && (
-                    <div className="mt-6 rounded-xl border border-amber-400/30 bg-amber-950/40 p-5 space-y-2">
-                        <div className="font-mono text-xs uppercase tracking-wider text-amber-200">
+                    <div className="mt-6 rounded-sm border border-amber-400/30 bg-amber-950/40 p-5 space-y-2">
+                        <div className="font-mono text-xs uppercase tracking-wider text-amber-800 font-semibold">
                             Pending Seller Review
                         </div>
                         <div className="text-2xl font-serif ltj-ink">
@@ -765,7 +773,7 @@ export default function Shop({
 
                 {!loadingOptions && activeOffer?.status === 'accepted' && (
                     <div className="mt-6 space-y-4">
-                        <div className="ltj-glass-emerald rounded-xl p-5 space-y-1.5">
+                        <div className="ltj-glass-emerald rounded-sm p-5 space-y-1.5">
                             <div className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-emerald-300">
                                 <CheckCircle2 className="w-4 h-4" /> Offer Accepted
                             </div>
@@ -791,7 +799,7 @@ export default function Shop({
                 {!loadingOptions && activeOffer && ['rejected', 'countered'].includes(activeOffer.status) && (
                     <div className="mt-6 space-y-5">
                         <div
-                            className={`rounded-xl border p-4 space-y-1 ${
+                            className={`rounded-sm border p-4 space-y-1 ${
                                 activeOffer.status === 'rejected'
                                     ? 'border-rose-400/30 bg-rose-950/50'
                                     : 'border-sky-400/30 bg-sky-950/40'
@@ -803,7 +811,7 @@ export default function Shop({
                                     : `Seller Counter-Offer: $${Number(activeOffer.counter_price).toFixed(2)} USD`}
                             </div>
                             {activeOffer.rejection_reason && (
-                                <p className="text-xs text-rose-200">Seller note: {activeOffer.rejection_reason}</p>
+                                <p className="text-xs text-rose-800">Seller note: {activeOffer.rejection_reason}</p>
                             )}
                         </div>
 
@@ -820,7 +828,7 @@ export default function Shop({
                             </GlassButton>
                         )}
 
-                        <form onSubmit={submitReoffer} className="space-y-3 pt-2 border-t border-white/10">
+                        <form onSubmit={submitReoffer} className="space-y-3 pt-2 border-t border-[#383115]/12">
                             <label className="block font-mono text-xs uppercase tracking-wider ltj-muted">
                                 Set a New Offer Price (${Number(minAllowed).toFixed(2)} – ${Number(maxAllowed).toFixed(2)} USD)
                             </label>
@@ -831,7 +839,7 @@ export default function Shop({
                                 max={maxAllowed}
                                 value={customPrice}
                                 onChange={(e) => setCustomPrice(e.target.value)}
-                                className="w-full rounded-xl ltj-input-glass px-4 py-3 text-lg font-mono font-semibold ltj-ink"
+                                className="w-full rounded-sm ltj-input-glass px-4 py-3 text-lg font-mono font-semibold ltj-ink"
                                 required
                             />
                             <GlassButton

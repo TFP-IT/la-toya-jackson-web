@@ -90,7 +90,7 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                                         key={optionIndex}
                                                         type="button"
                                                         onClick={() => votePoll(poll.id, optionIndex)}
-                                                        className={`w-full text-left rounded-xl p-3.5 transition duration-200 cursor-pointer active:scale-[0.99] ${
+                                                        className={`w-full text-left rounded-sm p-3.5 transition duration-200 cursor-pointer active:scale-[0.99] ${
                                                             selected
                                                                 ? 'ltj-glass-elevated ring-1 ring-[#E7C888]'
                                                                 : 'ltj-glass-well hover:border-[#E7C888]/40'
@@ -126,7 +126,7 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                 <select
                                     value={campaign}
                                     onChange={(e) => setCampaign(e.target.value)}
-                                    className="rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                    className="rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                 >
                                     {campaigns.map((c) => (
                                         <option key={c} value={c}>
@@ -139,7 +139,7 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
                                     placeholder="Post title..."
-                                    className="rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                    className="rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                     required
                                 />
                             </div>
@@ -148,7 +148,7 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                 value={body}
                                 onChange={(e) => setBody(e.target.value)}
                                 placeholder="Share a fit note, styling update, or collection feedback..."
-                                className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                 required
                             />
                             <GlassButton type="submit" variant="primary">
@@ -177,7 +177,7 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] uppercase tracking-wider cursor-pointer transition active:scale-95 ${
                                                     post.is_following
                                                         ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
-                                                        : 'border-white/15 bg-white/5 ltj-ink hover:border-[#E7C888]'
+                                                        : 'border-[#383115]/15 bg-white/5 ltj-ink hover:border-[#E7C888]'
                                                 }`}
                                             >
                                                 {post.is_following ? (

@@ -1,76 +1,52 @@
 import { Link } from '@inertiajs/react';
-import { ArrowUpRight, Ruler, Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import ProductVisualStage from '@/Components/ui/ProductVisualStage';
+import { ArrowUpRight } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
 const RULER_ZONES = [
-    {
-        key: 'all',
-        label: 'All',
-        heading: 'LOOK',
-        scale: 1,
-        translateY: 0,
-        canvasBg: '#F6D4D2',
-        ambient: 'blush',
-    },
-    {
-        key: 'glasses',
-        label: 'Glasses',
-        heading: 'GLASSES',
-        scale: 1.5,
-        translateY: 22,
-        canvasBg: '#FADCE2',
-        ambient: 'rose',
-    },
-    {
-        key: 'clothes',
-        label: 'Clothes',
-        heading: 'CLOTHES',
-        scale: 1.32,
-        translateY: 6,
-        canvasBg: '#DCD6F7',
-        ambient: 'lavender',
-    },
-    {
-        key: 'bags',
-        label: 'Bags',
-        heading: 'BAGS',
-        scale: 1.38,
-        translateY: -4,
-        canvasBg: '#FFEEDB',
-        ambient: 'cream',
-    },
-    {
-        key: 'pants',
-        label: 'Pants',
-        heading: 'PANTS',
-        scale: 1.36,
-        translateY: -18,
-        canvasBg: '#D2F1DF',
-        ambient: 'mint',
-    },
-    {
-        key: 'shoes',
-        label: 'Shoes',
-        heading: 'SHOES',
-        scale: 1.48,
-        translateY: -30,
-        canvasBg: '#EAE0FA',
-        ambient: 'lilac',
-    },
+    { key: 'all', label: 'All', ambient: 'blush' },
+    { key: 'glasses', label: 'Glasses', ambient: 'rose' },
+    { key: 'clothes', label: 'Clothes', ambient: 'lavender' },
+    { key: 'bags', label: 'Bags', ambient: 'cream' },
+    { key: 'pants', label: 'Pants', ambient: 'mint' },
+    { key: 'shoes', label: 'Shoes', ambient: 'lilac' },
 ];
 
-const HOTSPOTS = [
-    { zone: 'glasses', x: '50%', y: '16%' },
-    { zone: 'clothes', x: '43%', y: '37%' },
-    { zone: 'bags', x: '67%', y: '53%' },
-    { zone: 'pants', x: '48%', y: '68%' },
-    { zone: 'shoes', x: '52%', y: '88%' },
-];
+function matchesZone(prod, zone) {
+    if (zone === 'all') {
+        return true;
+    }
+    const hay = `${prod.name || ''} ${prod.description || ''} ${prod.category?.name || ''} ${prod.category?.slug || ''}`.toLowerCase();
+    if (zone === 'glasses') {
+        return hay.includes('glass') || hay.includes('sunglass') || hay.includes('eyewear') || hay.includes('aviator');
+    }
+    if (zone === 'clothes') {
+        return (
+            hay.includes('bomber') ||
+            hay.includes('trench') ||
+            hay.includes('hoodie') ||
+            hay.includes('blazer') ||
+            hay.includes('gown') ||
+            hay.includes('suit') ||
+            hay.includes('jacket') ||
+            hay.includes('coat')
+        );
+    }
+    if (zone === 'bags') {
+        return hay.includes('bag') || hay.includes('tote') || hay.includes('clutch') || hay.includes('crossbody');
+    }
+    if (zone === 'pants') {
+        return hay.includes('trouser') || hay.includes('pant') || hay.includes('denim') || hay.includes('short');
+    }
+    if (zone === 'shoes') {
+        return hay.includes('boot') || hay.includes('shoe') || hay.includes('sneaker') || hay.includes('heel') || hay.includes('slingback');
+    }
+    return true;
+}
 
 export default function LookRulerExplorer({ products = [], activeCategory = 'all', onSelectZone, symbol = '$', rate = 1 }) {
     const initialZone = RULER_ZONES.some((z) => z.key === activeCategory) ? activeCategory : 'all';
     const [zone, setZone] = useState(initialZone);
+    const [spotlightId, setSpotlightId] = useState(null);
 
     const activeConfig = RULER_ZONES.find((z) => z.key === zone) || RULER_ZONES[0];
 
@@ -85,168 +61,185 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
         };
     }, [activeConfig.ambient]);
 
+    const matchingProducts = useMemo(
+        () => products.filter((prod) => matchesZone(prod, zone)),
+        [products, zone]
+    );
+
+    const featuredProduct = useMemo(() => {
+        if (spotlightId) {
+            const found = matchingProducts.find((p) => p.id === spotlightId);
+            if (found) {
+                return found;
+            }
+        }
+        return matchingProducts.find((p) => p.thumbnail_url || p.image_url) || matchingProducts[0] || products[0] || null;
+    }, [matchingProducts, products, spotlightId]);
+
     const chooseZone = (nextKey) => {
         setZone(nextKey);
+        setSpotlightId(null);
         onSelectZone?.(nextKey);
     };
 
-    const matchingProducts = products.filter((prod) => {
-        if (zone === 'all') {
-            return true;
-        }
-        const hay = `${prod.name} ${prod.description || ''} ${prod.category?.name || ''} ${prod.category?.slug || ''}`.toLowerCase();
-        if (zone === 'glasses') return hay.includes('glass') || hay.includes('sunglass') || hay.includes('eyewear');
-        if (zone === 'clothes') return hay.includes('bomber') || hay.includes('trench') || hay.includes('hoodie') || hay.includes('blazer') || hay.includes('gown');
-        if (zone === 'bags') return hay.includes('bag') || hay.includes('tote');
-        if (zone === 'pants') return hay.includes('trouser') || hay.includes('pant');
-        if (zone === 'shoes') return hay.includes('boot') || hay.includes('shoe') || hay.includes('sneaker');
-        return true;
-    });
-
-    const trayProducts = matchingProducts.length > 0 ? matchingProducts : products.slice(0, 4);
+    const featuredImg = featuredProduct?.thumbnail_url || featuredProduct?.image_url || null;
 
     return (
-        <div
-            className="rounded-3xl border border-black/10 overflow-hidden mb-10 shadow-[0_24px_60px_rgba(42,24,16,0.16)] transition-colors duration-700"
-            style={{ backgroundColor: activeConfig.canvasBg }}
-        >
+        <section className="mb-12 rounded-sm border border-[#383115]/15 bg-white/86 backdrop-blur-md overflow-hidden">
             <div className="grid lg:grid-cols-12">
-                {/* Editorial Silhouette Stage + Focal Zoom + Saffron Measuring Ruler */}
-                <div className="lg:col-span-7 relative min-h-[380px] sm:min-h-[440px] flex items-center justify-center overflow-hidden border-b lg:border-b-0 lg:border-r border-black/10">
-                    {/* Giant Crisp White Editorial Backdrop Watermark */}
-                    <div
-                        aria-hidden="true"
-                        className="absolute inset-x-0 top-6 text-center font-serif text-6xl sm:text-8xl tracking-[0.12em] text-white/80 select-none pointer-events-none"
-                    >
-                        {activeConfig.heading}
-                    </div>
-
-                    {/* Silhouette Stage with Smooth Pan/Zoom + Hotspot Pins */}
-                    <div
-                        className="relative z-10 w-64 h-80 sm:h-96 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                        style={{
-                            transform: `scale(${activeConfig.scale}) translateY(${activeConfig.translateY}%)`,
-                        }}
-                    >
-                        <svg viewBox="0 0 220 340" className="w-full h-full" fill="none" aria-hidden="true">
-                            {/* Head & Rose-Tint Atelier Sunglasses silhouette */}
-                            <circle cx="110" cy="48" r="16" stroke="#121214" strokeWidth="1.5" fill="rgba(255,255,255,0.45)" />
-                            <rect x="97" y="42" width="11" height="7" rx="3" fill="#C40A20" stroke="#121214" strokeWidth="1.2" />
-                            <rect x="112" y="42" width="11" height="7" rx="3" fill="#C40A20" stroke="#121214" strokeWidth="1.2" />
-                            {/* Couture Crimson Tailored Suit Jacket */}
-                            <path
-                                d="M84 74 L110 92 L136 74 L158 92 L166 174 L144 176 L138 116 L142 182 L78 182 L82 116 L76 176 L54 174 L62 92 Z"
-                                fill="#C40A20"
-                                stroke="#121214"
-                                strokeWidth="1.5"
-                                strokeLinejoin="round"
-                            />
-                            {/* Structured Ivory Tote Bag */}
-                            <path d="M144 156 C144 142, 162 142, 162 156" stroke="#8E6727" strokeWidth="1.8" />
-                            <rect x="134" y="156" width="38" height="34" rx="5" fill="#DCEBFB" stroke="#121214" strokeWidth="1.4" />
-                            {/* Tailored Trousers */}
-                            <path
-                                d="M80 182 L140 182 L146 286 L116 286 L110 218 L104 286 L74 286 Z"
-                                fill="#B00B1F"
-                                stroke="#121214"
-                                strokeWidth="1.4"
-                            />
-                            {/* Ivory Ankle Boots */}
-                            <path d="M74 286 L104 286 L106 314 L64 314 L74 298 Z" fill="#FAF8F4" stroke="#121214" strokeWidth="1.4" />
-                            <path d="M116 286 L146 286 L156 314 L114 314 L116 298 Z" fill="#FAF8F4" stroke="#121214" strokeWidth="1.4" />
-                        </svg>
-
-                        {HOTSPOTS.map((spot) => {
-                            const isHot = zone === spot.zone;
-                            return (
-                                <button
-                                    key={spot.zone}
-                                    type="button"
-                                    onClick={() => chooseZone(spot.zone)}
-                                    style={{ left: spot.x, top: spot.y }}
-                                    className={`absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center transition-transform cursor-pointer ${
-                                        isHot
-                                            ? 'bg-[#FAD75B] scale-125 shadow-[0_0_20px_rgba(250,215,91,0.95)] border-2 border-[#2A240E]'
-                                            : 'bg-[#383115]/84 border-2 border-[#F5E1A4] hover:scale-110'
-                                    }`}
-                                    aria-label={`Inspect ${spot.zone}`}
-                                >
-                                    <span className={`w-1.5 h-1.5 rounded-full ${isHot ? 'bg-[#2A240E]' : 'bg-[#F5DF4D]'}`} />
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    {/* Vibrant Saffron-Gold Measuring Tape Ruler Rail */}
-                    <div className="relative z-20 self-stretch my-4 mr-4 ml-auto w-24 sm:w-28 rounded-2xl bg-gradient-to-b from-[#FCE166] via-[#FAD75B] to-[#E6B83B] text-[#121214] py-3 px-2 flex flex-col justify-between shadow-[0_14px_36px_rgba(42,24,16,0.22)] border border-[#121214]/15">
-                        <div className="flex items-center justify-between px-1 pb-1 border-b border-black/20">
-                            <span className="font-mono text-[8px] uppercase font-bold tracking-widest">Look</span>
-                            <Ruler className="w-3 h-3" />
+                {/* Left Real Product Editorial Stage */}
+                <div className="lg:col-span-6 relative bg-[#EFE6DC] min-h-[380px] sm:min-h-[460px] flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-[#383115]/12">
+                    {featuredImg ? (
+                        <img
+                            src={featuredImg}
+                            alt={featuredProduct?.name || 'Featured look'}
+                            className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-500"
+                        />
+                    ) : (
+                        <div className="absolute inset-0 flex items-center justify-center font-serif text-xl text-[#383115]/50">
+                            No preview available
                         </div>
-                        {RULER_ZONES.map((item) => {
-                            const active = zone === item.key;
-                            return (
-                                <button
-                                    key={item.key}
-                                    type="button"
-                                    onClick={() => chooseZone(item.key)}
-                                    className={`relative text-left px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-between ${
-                                        active
-                                            ? 'bg-[#383115] text-[#FAF5E4] shadow-[0_4px_14px_rgba(56,49,21,0.32)] scale-[1.03]'
-                                            : 'text-[#2C2611]/85 hover:bg-[#383115]/10'
-                                    }`}
-                                >
-                                    <span>{item.label}</span>
-                                    <span className="font-mono text-[8px] opacity-60">–</span>
-                                </button>
-                            );
-                        })}
+                    )}
+
+                    <div
+                        className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#2A240E]/82 via-[#383115]/25 to-transparent"
+                        aria-hidden="true"
+                    />
+
+                    {/* Top Minimal Zone Label */}
+                    <div className="relative z-10 p-4 flex items-center justify-between gap-2">
+                        <span className="px-2.5 py-1 rounded-sm bg-[#383115]/84 text-[#FAF5E4] text-[10px] uppercase tracking-[0.18em]">
+                            {activeConfig.label} Look
+                        </span>
                     </div>
+
+                    {/* Bottom Real Featured Product Caption */}
+                    {featuredProduct && (
+                        <div className="relative z-10 p-5 flex items-end justify-between gap-4">
+                            <div className="min-w-0">
+                                <div className="text-[10px] uppercase tracking-[0.18em] text-[#F6E3A6]">
+                                    {featuredProduct.category?.name || featuredProduct.collection?.name || 'Featured'}
+                                </div>
+                                <h3 className="font-serif text-2xl text-white truncate mt-0.5">
+                                    {featuredProduct.name}
+                                </h3>
+                                <div className="text-sm text-white/90 tabular-nums mt-0.5">
+                                    {symbol}
+                                    {(Number(featuredProduct.final_price || featuredProduct.base_price || 0) * rate).toLocaleString(
+                                        undefined,
+                                        { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                                    )}
+                                </div>
+                            </div>
+                            <Link
+                                href={`/products/${featuredProduct.slug}`}
+                                className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-[#F6E3A6] text-[#2C2611] text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white transition"
+                            >
+                                View <ArrowUpRight className="w-3.5 h-3.5" />
+                            </Link>
+                        </div>
+                    )}
                 </div>
 
-                {/* Matching Crisp White Head-to-Toe Shoppable Tray */}
-                <div className="lg:col-span-5 p-6 flex flex-col justify-between gap-4 bg-white/85 backdrop-blur-md">
+                {/* Right Clean Category Rail + Real Matched Products */}
+                <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col gap-6">
                     <div>
-                        <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] bg-[#383115] text-[#FAF5E4] px-3 py-1 rounded-full shadow-[0_0_12px_rgba(213,170,82,0.20)]">
-                                <Sparkles className="w-3 h-3 text-[#F5DF4D]" /> Head to Toe
-                            </span>
-                            <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#383115]/10 text-[#2C2611] font-medium">
-                                {activeConfig.label} · {trayProducts.length} {trayProducts.length === 1 ? 'piece' : 'pieces'}
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#383115]/15 pb-3">
+                            <h3 className="font-serif text-2xl text-[#2C2611]">Shop by Piece</h3>
+                            <span className="text-xs text-[#665E41] tabular-nums">
+                                {matchingProducts.length} {matchingProducts.length === 1 ? 'item' : 'items'}
                             </span>
                         </div>
-                        <h3 className="font-serif text-2xl text-[#121214] mt-3">Shop the Look</h3>
-                        <p className="text-xs text-[#5C554D] mt-1">
-                            Tap any hotspot or slide along the ruler to focus and isolate matching silhouettes.
-                        </p>
+
+                        {/* Clean Architectural Zone Selector */}
+                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                            {RULER_ZONES.map((item) => {
+                                const active = zone === item.key;
+                                return (
+                                    <button
+                                        key={item.key}
+                                        type="button"
+                                        onClick={() => chooseZone(item.key)}
+                                        className={`px-3 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] border transition cursor-pointer ${
+                                            active
+                                                ? 'bg-[#383115] border-[#383115] text-[#FAF5E4] font-medium'
+                                                : 'bg-white border-[#383115]/15 text-[#2C2611] hover:border-[#383115]/45'
+                                        }`}
+                                    >
+                                        {item.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    <div className="space-y-3 max-h-[290px] overflow-y-auto pr-1">
-                        {trayProducts.map((prod) => (
+                    {matchingProducts.length > 0 ? (
+                        <div className="divide-y divide-[#383115]/12 max-h-[300px] overflow-y-auto pr-1">
+                            {matchingProducts.map((prod) => {
+                                const thumb = prod.thumbnail_url || prod.image_url || null;
+                                const isFocused = featuredProduct?.id === prod.id;
+                                return (
+                                    <div
+                                        key={prod.id}
+                                        onMouseEnter={() => setSpotlightId(prod.id)}
+                                        className={`py-3 flex items-center gap-4 transition ${
+                                            isFocused ? 'bg-[#383115]/[0.03] -mx-2 px-2 rounded-sm' : ''
+                                        }`}
+                                    >
+                                        <Link
+                                            href={`/products/${prod.slug}`}
+                                            className="w-14 aspect-[4/5] shrink-0 overflow-hidden rounded-sm bg-[#EFE6DC]"
+                                        >
+                                            {thumb && (
+                                                <img
+                                                    src={thumb}
+                                                    alt={prod.name}
+                                                    loading="lazy"
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            )}
+                                        </Link>
+                                        <Link href={`/products/${prod.slug}`} className="min-w-0 flex-1 group">
+                                            <div className="text-[11px] text-[#665E41] truncate">
+                                                {prod.category?.name || prod.sku}
+                                            </div>
+                                            <div className="font-serif text-base text-[#2C2611] group-hover:underline underline-offset-4 truncate">
+                                                {prod.name}
+                                            </div>
+                                            <div className="text-xs font-medium text-[#2C2611] tabular-nums mt-0.5">
+                                                {symbol}
+                                                {(Number(prod.final_price || prod.base_price || 0) * rate).toLocaleString(
+                                                    undefined,
+                                                    { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                                                )}
+                                            </div>
+                                        </Link>
+                                        <Link
+                                            href={`/products/${prod.slug}`}
+                                            aria-label={`View ${prod.name}`}
+                                            className="p-2 text-[#383115]/70 hover:text-[#383115] transition"
+                                        >
+                                            <ArrowUpRight className="w-4 h-4" />
+                                        </Link>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="py-10 text-center border border-dashed border-[#383115]/20 rounded-sm">
+                            <p className="text-sm text-[#665E41]">
+                                No {activeConfig.label.toLowerCase()} in this view yet.
+                            </p>
                             <Link
-                                key={prod.id}
-                                href={`/products/${prod.slug}`}
-                                className="rounded-2xl p-3 flex items-center gap-3.5 bg-white border border-black/10 hover:border-[#C99838] shadow-sm transition group"
+                                href={`/shop?category=${activeConfig.key}`}
+                                className="inline-flex items-center gap-1 mt-3 text-xs uppercase tracking-[0.14em] text-[#383115] font-semibold underline underline-offset-4"
                             >
-                                <div className="w-16 h-16 shrink-0">
-                                    <ProductVisualStage product={prod} heightClass="h-16" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <div className="font-mono text-[10px] text-[#8E641D] font-semibold">{prod.sku}</div>
-                                    <div className="font-serif text-sm text-[#121214] truncate group-hover:text-[#C40A20] transition-colors">
-                                        {prod.name}
-                                    </div>
-                                    <div className="font-mono text-xs text-[#121214] font-semibold mt-0.5">
-                                        {symbol}
-                                        {(Number(prod.base_price) * rate).toFixed(2)}
-                                    </div>
-                                </div>
-                                <ArrowUpRight className="w-4 h-4 text-[#8E641D] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                                Browse all {activeConfig.label} <ArrowUpRight className="w-3.5 h-3.5" />
                             </Link>
-                        ))}
-                    </div>
+                        </div>
+                    )}
                 </div>
             </div>
-        </div>
+        </section>
     );
 }

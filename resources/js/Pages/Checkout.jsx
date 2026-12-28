@@ -118,7 +118,7 @@ export default function Checkout({
                                     {addresses.map((addr) => (
                                         <label
                                             key={addr.id}
-                                            className={`block rounded-xl p-3 border cursor-pointer transition ${
+                                            className={`block rounded-sm p-3 border cursor-pointer transition ${
                                                 String(data.address_id) === String(addr.id)
                                                     ? 'ltj-glass-prestige border-[#C99838]'
                                                     : 'ltj-glass-well'
@@ -163,7 +163,7 @@ export default function Checkout({
                                             value={addressForm.data.label}
                                             onChange={(e) => addressForm.setData('label', e.target.value)}
                                             placeholder="Label (HOME / WORK)"
-                                            className="rounded-xl ltj-input-glass px-3 py-2 text-xs"
+                                            className="rounded-sm ltj-input-glass px-3 py-2 text-xs"
                                             required
                                         />
                                         <input
@@ -171,7 +171,7 @@ export default function Checkout({
                                             value={addressForm.data.recipient_name}
                                             onChange={(e) => addressForm.setData('recipient_name', e.target.value)}
                                             placeholder="Recipient Name"
-                                            className="rounded-xl ltj-input-glass px-3 py-2 text-xs"
+                                            className="rounded-sm ltj-input-glass px-3 py-2 text-xs"
                                             required
                                         />
                                     </div>
@@ -180,7 +180,7 @@ export default function Checkout({
                                         value={addressForm.data.address_line_1}
                                         onChange={(e) => addressForm.setData('address_line_1', e.target.value)}
                                         placeholder="Street Address"
-                                        className="w-full rounded-xl ltj-input-glass px-3 py-2 text-xs"
+                                        className="w-full rounded-sm ltj-input-glass px-3 py-2 text-xs"
                                         required
                                     />
                                     <div className="grid grid-cols-2 gap-2">
@@ -189,7 +189,7 @@ export default function Checkout({
                                             value={addressForm.data.city}
                                             onChange={(e) => addressForm.setData('city', e.target.value)}
                                             placeholder="City"
-                                            className="rounded-xl ltj-input-glass px-3 py-2 text-xs"
+                                            className="rounded-sm ltj-input-glass px-3 py-2 text-xs"
                                             required
                                         />
                                         <input
@@ -197,7 +197,7 @@ export default function Checkout({
                                             value={addressForm.data.country}
                                             onChange={(e) => addressForm.setData('country', e.target.value)}
                                             placeholder="Country"
-                                            className="rounded-xl ltj-input-glass px-3 py-2 text-xs"
+                                            className="rounded-sm ltj-input-glass px-3 py-2 text-xs"
                                             required
                                         />
                                     </div>
@@ -228,7 +228,7 @@ export default function Checkout({
                                             Math.min(maxPointsRedeemable, Number(e.target.value || 0))
                                         )
                                     }
-                                    className="w-full rounded-xl ltj-input-glass px-4 py-2 text-sm font-mono"
+                                    className="w-full rounded-sm ltj-input-glass px-4 py-2 text-sm font-mono"
                                 />
                             </div>
                             {availableCredit > 0 && (
@@ -251,7 +251,7 @@ export default function Checkout({
                             <select
                                 value={data.delivery_mode}
                                 onChange={(e) => setData('delivery_mode', e.target.value)}
-                                className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                             >
                                 <option value="standard">Standard Regional (2–7 days)</option>
                                 <option value="express_24h">Metropolitan Express (24h)</option>
@@ -267,7 +267,7 @@ export default function Checkout({
                                         type="date"
                                         value={data.preferred_delivery_date}
                                         onChange={(e) => setData('preferred_delivery_date', e.target.value)}
-                                        className="w-full rounded-xl ltj-input-glass px-4 py-2 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-4 py-2 text-sm"
                                         required
                                     />
                                 </div>
@@ -313,7 +313,7 @@ export default function Checkout({
                                     <span>Total</span>
                                     <span className="font-mono ltj-gold-ink">${total.toFixed(2)}</span>
                                 </div>
-                                <div className="ltj-badge-emerald flex items-start gap-2 rounded-xl p-3.5 text-xs">
+                                <div className="ltj-badge-emerald flex items-start gap-2 rounded-sm p-3.5 text-xs">
                                     <HeartHandshake className="w-4 h-4 flex-shrink-0 mt-0.5" />
                                     <span>
                                         A verified Buy One, Give One contribution ID is generated with your order.

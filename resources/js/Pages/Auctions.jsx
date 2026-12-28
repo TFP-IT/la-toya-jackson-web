@@ -33,8 +33,8 @@ export default function Auctions({ auctions = [] }) {
                     <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
                         Private Archive
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">Archive Auctions</h1>
-                    <p className="mt-2 text-sm text-[#B4ADA2] max-w-xl">
+                    <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">Archive Auctions</h1>
+                    <p className="mt-2 text-sm ltj-muted max-w-xl">
                         Place bids on numbered couture pieces and one-of-one archival runway garments.
                     </p>
                 </div>
@@ -76,7 +76,7 @@ export default function Auctions({ auctions = [] }) {
                                                 >
                                                     <Box className="w-3 h-3" /> 3D Inspect
                                                 </button>
-                                                <span className="font-mono text-xs text-[#B4ADA2] flex items-center gap-1.5">
+                                                <span className="font-mono text-xs ltj-muted flex items-center gap-1.5">
                                                     <Clock className="w-3.5 h-3.5 text-[#E7C888]" />
                                                     Ends {auction.ends_at ? new Date(auction.ends_at).toLocaleDateString() : 'TBD'}
                                                 </span>
@@ -92,17 +92,17 @@ export default function Auctions({ auctions = [] }) {
                                         )}
 
                                         <div>
-                                            <h2 className="font-serif text-2xl md:text-3xl text-[#F5EFE6]">
+                                            <h2 className="font-serif text-2xl md:text-3xl ltj-ink">
                                                 {auction.title}
                                             </h2>
-                                            <p className="font-mono text-xs text-[#B4ADA2] mt-1">
+                                            <p className="font-mono text-xs ltj-muted mt-1">
                                                 {auction.product?.sku} · {auction.product?.name}
                                             </p>
                                         </div>
 
-                                        <div className="p-4 rounded-xl ltj-glass-well flex items-center justify-between">
+                                        <div className="p-4 rounded-sm ltj-glass-well flex items-center justify-between">
                                             <div>
-                                                <div className="font-mono text-[10px] uppercase tracking-wider text-[#B4ADA2]">
+                                                <div className="font-mono text-[10px] uppercase tracking-wider ltj-muted">
                                                     Current Bid
                                                 </div>
                                                 <div className="font-serif text-3xl text-[#E7C888]">
@@ -110,10 +110,10 @@ export default function Auctions({ auctions = [] }) {
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <div className="font-mono text-[10px] uppercase tracking-wider text-[#B4ADA2]">
+                                                <div className="font-mono text-[10px] uppercase tracking-wider ltj-muted">
                                                     Starting
                                                 </div>
-                                                <div className="font-mono text-sm text-[#F5EFE6]">
+                                                <div className="font-mono text-sm ltj-ink">
                                                     ${Number(auction.starting_bid).toLocaleString()}
                                                 </div>
                                             </div>
@@ -128,7 +128,7 @@ export default function Auctions({ auctions = [] }) {
                                                 placeholder={`$${current + 10}`}
                                                 value={bids[auction.id] || ''}
                                                 onChange={(e) => setBids((p) => ({ ...p, [auction.id]: e.target.value }))}
-                                                className="flex-1 rounded-xl ltj-input-glass px-4 py-2.5 text-sm font-mono"
+                                                className="flex-1 rounded-sm ltj-input-glass px-4 py-2.5 text-sm font-mono"
                                             />
                                             <GlassButton type="button" variant="primary" onClick={() => placeBid(auction)}>
                                                 <Gavel className="w-4 h-4" /> Place Bid

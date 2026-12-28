@@ -17,7 +17,7 @@ export default function Passport({ passport }) {
             <div className="max-w-2xl mx-auto px-6 py-16 ltj-stage-3d">
                 <MotionReveal>
                     <GlassCard variant="prestige" tilt tiltStrength="high" className="p-8 md:p-10">
-                        <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+                        <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#383115]/12">
                             <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] ltj-gold-ink">
                                 <QrCode className="w-4 h-4" /> Certificate of Authenticity
                             </span>
@@ -48,13 +48,13 @@ export default function Passport({ passport }) {
                         </div>
 
                         <div className="mt-8 space-y-3 text-sm">
-                            <div className="rounded-xl ltj-glass-well p-4 flex justify-between items-center transition-colors">
+                            <div className="rounded-sm ltj-glass-well p-4 flex justify-between items-center transition-colors">
                                 <span className="ltj-muted flex items-center gap-2">
                                     <Globe2 className="w-4 h-4 ltj-gold-ink" /> Origin
                                 </span>
                                 <span className="ltj-ink font-medium">{passport.origin_country}</span>
                             </div>
-                            <div className="rounded-xl ltj-glass-well p-4 flex justify-between items-center transition-colors">
+                            <div className="rounded-sm ltj-glass-well p-4 flex justify-between items-center transition-colors">
                                 <span className="ltj-muted flex items-center gap-2">
                                     <User className="w-4 h-4 ltj-gold-ink" /> Designer
                                 </span>
@@ -62,16 +62,16 @@ export default function Passport({ passport }) {
                                     {passport.designer?.name || 'LTJ Studio'}
                                 </span>
                             </div>
-                            <div className="rounded-xl ltj-glass-well p-4 flex justify-between items-center transition-colors">
+                            <div className="rounded-sm ltj-glass-well p-4 flex justify-between items-center transition-colors">
                                 <span className="ltj-muted">RFID UID</span>
                                 <span className="font-mono text-xs ltj-ink">{passport.rfid_uid || '—'}</span>
                             </div>
-                            <div className="rounded-xl ltj-glass-well p-4 flex justify-between items-center transition-colors">
+                            <div className="rounded-sm ltj-glass-well p-4 flex justify-between items-center transition-colors">
                                 <span className="ltj-muted">NFC Token</span>
                                 <span className="font-mono text-xs ltj-ink">{passport.nfc_token || '—'}</span>
                             </div>
                             {passport.order?.humanity_contribution_id && (
-                                <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-4 flex justify-between items-center">
+                                <div className="rounded-sm bg-emerald-500/15 border border-emerald-400/30 p-4 flex justify-between items-center">
                                     <span className="text-emerald-200 flex items-center gap-2">
                                         <HeartHandshake className="w-4 h-4" /> Humanity Impact
                                     </span>

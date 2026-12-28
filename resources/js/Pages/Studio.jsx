@@ -75,7 +75,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 key={product.id}
                                 type="button"
                                 onClick={() => setSelectedId(product.id)}
-                                className={`px-5 py-3 rounded-2xl text-left transition duration-200 cursor-pointer active:scale-95 ${
+                                className={`px-5 py-3 rounded-sm text-left transition duration-200 cursor-pointer active:scale-95 ${
                                     active
                                         ? 'ltj-glass-prestige ring-2 ring-[#E7C888] scale-[1.02] ltj-ink'
                                         : 'ltj-glass-panel ltj-muted hover:ltj-ink hover:-translate-y-0.5'
@@ -96,7 +96,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                             <GlassCard variant="well" className="p-6 md:p-8 h-full">
                                 <div className="flex items-center justify-between mb-6">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-xl ltj-glass-panel flex items-center justify-center">
+                                        <div className="w-10 h-10 rounded-sm ltj-glass-panel flex items-center justify-center">
                                             <Lock className="w-4 h-4 ltj-gold-ink" />
                                         </div>
                                         <div>
@@ -104,7 +104,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                             <p className="text-xs ltj-muted">Standard garment construction</p>
                                         </div>
                                     </div>
-                                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/10 border border-white/15 ltj-muted">
+                                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/10 border border-[#383115]/15 ltj-muted">
                                         Fixed
                                     </span>
                                 </div>
@@ -113,7 +113,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                     {Object.entries(selectedProduct.brand_locked_config || {}).map(([key, value]) => (
                                         <div
                                             key={key}
-                                            className="rounded-xl ltj-glass-panel p-4 flex items-center justify-between gap-4 transition-transform duration-200 hover:translate-x-0.5"
+                                            className="rounded-sm ltj-glass-panel p-4 flex items-center justify-between gap-4 transition-transform duration-200 hover:translate-x-0.5"
                                         >
                                             <span className="font-mono text-[11px] uppercase tracking-[0.12em] ltj-muted">
                                                 {key.replaceAll('_', ' ')}
@@ -129,7 +129,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                             <GlassCard variant="prestige" className="p-6 md:p-8 h-full">
                                 <div className="flex items-center justify-between mb-5">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-xl bg-[#E7C888]/15 border border-[#E7C888]/35 flex items-center justify-center">
+                                        <div className="w-10 h-10 rounded-sm bg-[#E7C888]/15 border border-[#E7C888]/35 flex items-center justify-center">
                                             <Palette className="w-4 h-4 ltj-gold-ink" />
                                         </div>
                                         <div>
@@ -143,7 +143,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 </div>
 
                                 {/* Live Swatch Preview Strip */}
-                                <div className="ltj-glass-panel rounded-xl p-3.5 mb-6 flex items-center justify-between gap-3">
+                                <div className="ltj-glass-panel rounded-sm p-3.5 mb-6 flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-3">
                                         <div
                                             className="w-9 h-9 rounded-full border-2 border-[#E7C888]/70 shadow-[0_0_20px_rgba(231,200,136,0.3)] transition-all duration-300"
@@ -187,7 +187,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                                                               ? 'border-[#E7C888] scale-115 ring-2 ring-[#E7C888]/45'
                                                                               : 'border-white/25 hover:scale-105'
                                                                       }`
-                                                                    : `px-3.5 py-2 rounded-xl text-xs ${
+                                                                    : `px-3.5 py-2 rounded-sm text-xs ${
                                                                           current === opt
                                                                               ? 'ltj-btn-primary font-semibold scale-[1.03]'
                                                                               : 'ltj-glass-panel ltj-ink hover:border-[#E7C888]/45 hover:-translate-y-0.5'
@@ -205,7 +205,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                     })}
                                 </div>
 
-                                <form onSubmit={submitDesign} className="mt-8 pt-6 border-t border-white/10 space-y-3">
+                                <form onSubmit={submitDesign} className="mt-8 pt-6 border-t border-[#383115]/12 space-y-3">
                                     <label className="block font-mono text-[11px] uppercase tracking-[0.14em] ltj-muted">
                                         Design Concept Title
                                     </label>
@@ -214,7 +214,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                         value={title}
                                         onChange={(e) => setTitle(e.target.value)}
                                         placeholder={`e.g. Midnight ${selectedProduct.name}`}
-                                        className="w-full rounded-xl ltj-input-glass px-4 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                         required
                                     />
                                     <GlassButton type="submit" variant="primary" size="lg" disabled={submitting} className="w-full">
@@ -249,7 +249,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                     <p className="text-xs ltj-muted mt-1">
                                         by {design.user?.name} · {design.base_product?.sku}
                                     </p>
-                                    <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-xs ltj-muted">
+                                    <div className="mt-5 pt-3 border-t border-[#383115]/12 flex items-center justify-between text-xs ltj-muted">
                                         <span className="flex items-center gap-1.5 ltj-ink font-mono">
                                             <ThumbsUp className="w-3.5 h-3.5 ltj-gold-ink" /> {design.votes_count} votes
                                         </span>

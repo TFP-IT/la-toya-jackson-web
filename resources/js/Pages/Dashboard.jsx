@@ -132,22 +132,22 @@ export default function Dashboard({
         };
 
         return (
-            <div key={order.id} className="rounded-2xl ltj-glass-well p-5 space-y-4 border border-white/10">
+            <div key={order.id} className="rounded-sm ltj-glass-well p-5 space-y-4 border border-[#E7C888]/16">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3 flex-wrap">
                         <span className="font-mono text-xs text-[#E7C888] font-medium">
                             {order.order_number}
                         </span>
-                        <span className="uppercase text-[10px] px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[#F5EFE6]">
+                        <span className="uppercase text-[10px] px-2.5 py-0.5 rounded-full bg-white/10 border border-[#E7C888]/22 ltj-ink">
                             {order.order_type}
                         </span>
                         <span className="font-mono uppercase text-[10px] text-emerald-300">
                             {stage.label}
                         </span>
                     </div>
-                    <div className="font-mono text-xs text-[#B4ADA2]">
+                    <div className="font-mono text-xs ltj-muted">
                         Total:{' '}
-                        <strong className="text-[#F5EFE6]">
+                        <strong className="ltj-ink">
                             ${Number(order.total_amount).toFixed(2)}
                         </strong>
                         {Number(order.delivery_fee) > 0 && ` · Shipping: $${Number(order.delivery_fee).toFixed(2)}`}
@@ -173,7 +173,7 @@ export default function Dashboard({
                                         />
                                         <span
                                             className={`font-mono text-[9px] uppercase tracking-wider ${
-                                                active ? 'text-[#E7C888]' : 'text-[#B4ADA2]/60'
+                                                active ? 'text-[#E7C888]' : 'ltj-muted/60'
                                             }`}
                                         >
                                             {stepLabel}
@@ -186,17 +186,17 @@ export default function Dashboard({
                 )}
 
                 {order.items?.length > 0 && (
-                    <div className="pt-3 border-t border-white/10 space-y-2">
+                    <div className="pt-3 border-t border-[#E7C888]/16 space-y-2">
                         {order.items.map((item) => (
                             <div
                                 key={item.id}
                                 className="flex flex-wrap items-center justify-between gap-3 text-xs"
                             >
                                 <div>
-                                    <span className="text-[#F5EFE6] font-medium">
+                                    <span className="ltj-ink font-medium">
                                         {item.product_name}
                                     </span>
-                                    <span className="font-mono text-[#B4ADA2] ml-2">
+                                    <span className="font-mono ltj-muted ml-2">
                                         ({item.sku}) · Qty {item.quantity} · $
                                         {Number(item.unit_price).toFixed(2)}
                                     </span>
@@ -240,10 +240,10 @@ export default function Dashboard({
                             <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
                                 Member Backstage Hub
                             </span>
-                            <h1 className="mt-2 font-serif text-4xl md:text-5xl text-[#F5EFE6]">
+                            <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">
                                 Welcome back, {user?.name}
                             </h1>
-                            <p className="mt-2 text-sm text-[#B4ADA2] max-w-2xl">
+                            <p className="mt-2 text-sm ltj-muted max-w-2xl">
                                 Manage your holographic Backstage pass, tier milestones, delivery addresses, wishlist items, price offers, exchanges, and verified order impacts.
                             </p>
                         </div>
@@ -258,16 +258,16 @@ export default function Dashboard({
                                         key={tab.key}
                                         type="button"
                                         onClick={() => setActiveTab(tab.key)}
-                                        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-mono uppercase tracking-[0.12em] border transition cursor-pointer ${
+                                        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-sm text-xs font-mono uppercase tracking-[0.12em] border transition cursor-pointer ${
                                             active
                                                 ? 'ltj-glass-prestige border-[#E7C888] text-[#F4DCA7] shadow-[0_0_20px_rgba(231,200,136,0.16)]'
-                                                : 'ltj-glass-panel border-white/10 text-[#B4ADA2] hover:text-[#F5EFE6]'
+                                                : 'ltj-glass-panel border-[#E7C888]/16 ltj-muted hover:ltj-ink'
                                         }`}
                                     >
                                         <Icon className="w-3.5 h-3.5 text-[#E7C888]" />
                                         <span>{tab.label}</span>
                                         {tab.count !== undefined && (
-                                            <span className="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px] text-[#F5EFE6]">
+                                            <span className="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px] ltj-ink">
                                                 {tab.count}
                                             </span>
                                         )}
@@ -283,16 +283,16 @@ export default function Dashboard({
                                     <span>LTJ Points</span>
                                     <Coins className="w-4 h-4" />
                                 </div>
-                                <div className="mt-3 text-3xl font-serif text-[#F5EFE6]">
+                                <div className="mt-3 text-3xl font-serif ltj-ink">
                                     <AnimatedCounter value={Number(user?.points_balance || 0)} />
                                 </div>
-                                <p className="mt-1 text-[11px] text-[#B4ADA2]">
+                                <p className="mt-1 text-[11px] ltj-muted">
                                     {loyalty?.current?.name || user?.membership_tier} status
                                 </p>
                             </GlassCard>
 
                             <GlassCard variant="elevated" tilt className="p-5">
-                                <div className="flex items-center justify-between text-[#B4ADA2] font-mono text-[10px] uppercase tracking-[0.16em]">
+                                <div className="flex items-center justify-between ltj-muted font-mono text-[10px] uppercase tracking-[0.16em]">
                                     <span>Store Credit</span>
                                     <Award className="w-4 h-4 text-[#E7C888]" />
                                 </div>
@@ -303,7 +303,7 @@ export default function Dashboard({
                                         prefix="$"
                                     />
                                 </div>
-                                <p className="mt-1 text-[11px] text-[#B4ADA2]">Anniversary & trade-in balance</p>
+                                <p className="mt-1 text-[11px] ltj-muted">Anniversary & trade-in balance</p>
                             </GlassCard>
 
                             <GlassCard variant="emerald" tilt className="p-5">
@@ -311,10 +311,10 @@ export default function Dashboard({
                                     <span>Humanity Impacts</span>
                                     <HeartHandshake className="w-4 h-4" />
                                 </div>
-                                <div className="mt-3 text-3xl font-serif text-[#F5EFE6]">
+                                <div className="mt-3 text-3xl font-serif ltj-ink">
                                     <AnimatedCounter value={humanityImpacts.length} />
                                 </div>
-                                <p className="mt-1 text-[11px] text-[#B4ADA2]">Order-matched allocations</p>
+                                <p className="mt-1 text-[11px] ltj-muted">Order-matched allocations</p>
                             </GlassCard>
                         </div>
                     </div>
@@ -330,10 +330,10 @@ export default function Dashboard({
                         <GlassCard className="p-6 md:p-8 space-y-6">
                             <div className="flex flex-wrap items-center justify-between gap-4">
                                 <div>
-                                    <h2 className="font-serif text-2xl text-[#F5EFE6] flex items-center gap-2">
+                                    <h2 className="font-serif text-2xl ltj-ink flex items-center gap-2">
                                         <Heart className="w-5 h-5 text-rose-400" /> My Wishlist ({wishlists.length})
                                     </h2>
-                                    <p className="text-xs text-[#B4ADA2] mt-1">
+                                    <p className="text-xs ltj-muted mt-1">
                                         Saved silhouettes across capsules ready to move into your bag.
                                     </p>
                                 </div>
@@ -347,7 +347,7 @@ export default function Dashboard({
                                     {wishlists.map((wish) => {
                                         const prod = wish.product;
                                         return (
-                                            <div key={wish.id} className="ltj-glass-well rounded-2xl p-4 flex flex-col justify-between gap-4 border border-white/10">
+                                            <div key={wish.id} className="ltj-glass-well rounded-sm p-4 flex flex-col justify-between gap-4 border border-[#E7C888]/16">
                                                 <div className="relative">
                                                     <Link href={`/products/${prod.slug}`}>
                                                         <ProductVisualStage product={prod} heightClass="h-40" />
@@ -365,7 +365,7 @@ export default function Dashboard({
                                                 <div>
                                                     <Link
                                                         href={`/products/${prod.slug}`}
-                                                        className="font-serif text-lg text-[#F5EFE6] hover:text-[#E7C888]"
+                                                        className="font-serif text-lg ltj-ink hover:text-[#E7C888]"
                                                     >
                                                         {prod.name}
                                                     </Link>
@@ -388,7 +388,7 @@ export default function Dashboard({
                                     })}
                                 </div>
                             ) : (
-                                <p className="text-sm text-[#B4ADA2] py-6 text-center">
+                                <p className="text-sm ltj-muted py-6 text-center">
                                     Your wishlist is empty. Tap the heart icon on any catalog or runway look to save it here.
                                 </p>
                             )}
@@ -402,10 +402,10 @@ export default function Dashboard({
                         <GlassCard className="p-6 md:p-8 space-y-6">
                             <div className="flex flex-wrap items-center justify-between gap-4">
                                 <div>
-                                    <h2 className="font-serif text-2xl text-[#F5EFE6] flex items-center gap-2">
+                                    <h2 className="font-serif text-2xl ltj-ink flex items-center gap-2">
                                         <MapPin className="w-5 h-5 text-[#E7C888]" /> My Delivery Addresses
                                     </h2>
-                                    <p className="text-xs text-[#B4ADA2] mt-1">
+                                    <p className="text-xs ltj-muted mt-1">
                                         Saved addresses auto-fill during checkout.
                                     </p>
                                 </div>
@@ -425,14 +425,14 @@ export default function Dashboard({
                             </div>
 
                             {showAddressForm && (
-                                <form onSubmit={saveAddress} className="ltj-glass-well rounded-2xl p-5 space-y-3 border border-[#E7C888]/30">
+                                <form onSubmit={saveAddress} className="ltj-glass-well rounded-sm p-5 space-y-3 border border-[#E7C888]/30">
                                     <div className="grid sm:grid-cols-3 gap-3">
                                         <input
                                             type="text"
                                             value={addressForm.data.label}
                                             onChange={(e) => addressForm.setData('label', e.target.value)}
                                             placeholder="Label (HOME / WORK)"
-                                            className="rounded-xl ltj-input-glass px-3.5 py-2 text-xs"
+                                            className="rounded-sm ltj-input-glass px-3.5 py-2 text-xs"
                                             required
                                         />
                                         <input
@@ -440,7 +440,7 @@ export default function Dashboard({
                                             value={addressForm.data.recipient_name}
                                             onChange={(e) => addressForm.setData('recipient_name', e.target.value)}
                                             placeholder="Recipient Name"
-                                            className="rounded-xl ltj-input-glass px-3.5 py-2 text-xs"
+                                            className="rounded-sm ltj-input-glass px-3.5 py-2 text-xs"
                                             required
                                         />
                                         <input
@@ -448,7 +448,7 @@ export default function Dashboard({
                                             value={addressForm.data.phone}
                                             onChange={(e) => addressForm.setData('phone', e.target.value)}
                                             placeholder="Phone"
-                                            className="rounded-xl ltj-input-glass px-3.5 py-2 text-xs"
+                                            className="rounded-sm ltj-input-glass px-3.5 py-2 text-xs"
                                         />
                                     </div>
                                     <input
@@ -456,7 +456,7 @@ export default function Dashboard({
                                         value={addressForm.data.address_line_1}
                                         onChange={(e) => addressForm.setData('address_line_1', e.target.value)}
                                         placeholder="Street Address"
-                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2 text-xs"
+                                        className="w-full rounded-sm ltj-input-glass px-3.5 py-2 text-xs"
                                         required
                                     />
                                     <div className="grid sm:grid-cols-3 gap-3">
@@ -465,7 +465,7 @@ export default function Dashboard({
                                             value={addressForm.data.city}
                                             onChange={(e) => addressForm.setData('city', e.target.value)}
                                             placeholder="City"
-                                            className="rounded-xl ltj-input-glass px-3.5 py-2 text-xs"
+                                            className="rounded-sm ltj-input-glass px-3.5 py-2 text-xs"
                                             required
                                         />
                                         <input
@@ -473,18 +473,18 @@ export default function Dashboard({
                                             value={addressForm.data.postal_code}
                                             onChange={(e) => addressForm.setData('postal_code', e.target.value)}
                                             placeholder="Postal Code"
-                                            className="rounded-xl ltj-input-glass px-3.5 py-2 text-xs"
+                                            className="rounded-sm ltj-input-glass px-3.5 py-2 text-xs"
                                         />
                                         <input
                                             type="text"
                                             value={addressForm.data.country}
                                             onChange={(e) => addressForm.setData('country', e.target.value)}
                                             placeholder="Country"
-                                            className="rounded-xl ltj-input-glass px-3.5 py-2 text-xs"
+                                            className="rounded-sm ltj-input-glass px-3.5 py-2 text-xs"
                                             required
                                         />
                                     </div>
-                                    <label className="flex items-center gap-2 text-xs text-[#F5EFE6] cursor-pointer">
+                                    <label className="flex items-center gap-2 text-xs ltj-ink cursor-pointer">
                                         <input
                                             type="checkbox"
                                             checked={addressForm.data.is_default}
@@ -502,10 +502,10 @@ export default function Dashboard({
                                 {addresses.map((addr) => (
                                     <div
                                         key={addr.id}
-                                        className={`rounded-2xl p-5 border flex flex-col justify-between gap-4 ${
+                                        className={`rounded-sm p-5 border flex flex-col justify-between gap-4 ${
                                             addr.is_default
                                                 ? 'ltj-glass-prestige border-[#E7C888]/60'
-                                                : 'ltj-glass-well border-white/10'
+                                                : 'ltj-glass-well border-[#E7C888]/16'
                                         }`}
                                     >
                                         <div>
@@ -519,20 +519,20 @@ export default function Dashboard({
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-sm font-medium text-[#F5EFE6] mt-2">
+                                            <div className="text-sm font-medium ltj-ink mt-2">
                                                 {addr.recipient_name}
                                             </div>
-                                            <div className="text-xs text-[#B4ADA2] mt-1">
+                                            <div className="text-xs ltj-muted mt-1">
                                                 {addr.address_line_1}
                                                 {addr.address_line_2 ? `, ${addr.address_line_2}` : ''}
                                             </div>
-                                            <div className="text-xs text-[#B4ADA2]">
+                                            <div className="text-xs ltj-muted">
                                                 {addr.city}
                                                 {addr.postal_code ? ` ${addr.postal_code}` : ''}, {addr.country}
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                                        <div className="flex items-center justify-between pt-3 border-t border-[#E7C888]/16">
                                             {!addr.is_default ? (
                                                 <button
                                                     type="button"
@@ -542,12 +542,12 @@ export default function Dashboard({
                                                     Make Default
                                                 </button>
                                             ) : (
-                                                <span className="font-mono text-[10px] text-[#B4ADA2]">Primary Address</span>
+                                                <span className="font-mono text-[10px] ltj-muted">Primary Address</span>
                                             )}
                                             <button
                                                 type="button"
                                                 onClick={() => deleteAddress(addr.id)}
-                                                className="p-1.5 rounded-lg text-[#B4ADA2] hover:text-rose-300 hover:bg-white/10 cursor-pointer"
+                                                className="p-1.5 rounded-lg ltj-muted hover:text-rose-300 hover:bg-white/10 cursor-pointer"
                                                 aria-label="Delete address"
                                             >
                                                 <Trash2 className="w-3.5 h-3.5" />
@@ -556,7 +556,7 @@ export default function Dashboard({
                                     </div>
                                 ))}
                                 {addresses.length === 0 && (
-                                    <p className="text-sm text-[#B4ADA2]">No saved addresses yet.</p>
+                                    <p className="text-sm ltj-muted">No saved addresses yet.</p>
                                 )}
                             </div>
                         </GlassCard>
@@ -568,7 +568,7 @@ export default function Dashboard({
                     <MotionReveal>
                         <GlassCard className="p-6 md:p-7">
                             <div className="flex items-center justify-between mb-5">
-                                <h2 className="font-serif text-2xl text-[#F5EFE6] flex items-center gap-2">
+                                <h2 className="font-serif text-2xl ltj-ink flex items-center gap-2">
                                     <ShoppingBag className="w-5 h-5 text-[#E7C888]" />
                                     {activeTab === 'orders' ? 'My Orders' : 'Latest Orders & Tracking'}
                                 </h2>
@@ -587,7 +587,7 @@ export default function Dashboard({
                                     renderOrderCard(order)
                                 )}
                                 {orders.length === 0 && (
-                                    <p className="py-4 text-[#B4ADA2] text-center text-sm">No orders yet.</p>
+                                    <p className="py-4 ltj-muted text-center text-sm">No orders yet.</p>
                                 )}
                             </div>
                         </GlassCard>
@@ -600,11 +600,11 @@ export default function Dashboard({
                         {bargainOffers.length > 0 && (
                             <MotionReveal>
                                 <GlassCard variant="prestige" className="p-6 md:p-7">
-                                    <h2 className="font-serif text-2xl text-[#F5EFE6] mb-5 flex items-center gap-2">
+                                    <h2 className="font-serif text-2xl ltj-ink mb-5 flex items-center gap-2">
                                         <Tag className="w-5 h-5 text-[#E7C888]" /> Price Offers
                                     </h2>
                                     {errors?.offered_price && (
-                                        <div className="mb-4 rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-2 text-xs text-rose-200">
+                                        <div className="mb-4 rounded-sm border border-rose-400/30 bg-rose-950/60 px-4 py-2 text-xs text-rose-200">
                                             {errors.offered_price}
                                         </div>
                                     )}
@@ -619,24 +619,24 @@ export default function Dashboard({
                                             return (
                                                 <div
                                                     key={offer.id}
-                                                    className="rounded-xl ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-transform duration-200 hover:-translate-y-0.5"
+                                                    className="rounded-sm ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-transform duration-200 hover:-translate-y-0.5"
                                                 >
                                                     <div>
                                                         <div className="flex items-center gap-2">
                                                             <span className="font-mono text-xs text-[#E7C888]">
                                                                 {offer.product?.sku}
                                                             </span>
-                                                            <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full ltj-glass-well text-[#F5EFE6]">
+                                                            <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full ltj-glass-well ltj-ink">
                                                                 {displayStatus}
                                                             </span>
-                                                            <span className="font-mono text-[10px] text-[#B4ADA2]">
+                                                            <span className="font-mono text-[10px] ltj-muted">
                                                                 Attempt #{offer.attempts}
                                                             </span>
                                                         </div>
-                                                        <div className="text-sm font-medium text-[#F5EFE6] mt-1">
+                                                        <div className="text-sm font-medium ltj-ink mt-1">
                                                             {offer.product?.name}
                                                         </div>
-                                                        <div className="text-xs text-[#B4ADA2] mt-0.5">
+                                                        <div className="text-xs ltj-muted mt-0.5">
                                                             List: ${Number(offer.product?.base_price || 0).toFixed(2)} · Offered: $
                                                             {Number(offer.offered_price).toFixed(2)}
                                                             {offer.counter_price &&
@@ -704,7 +704,7 @@ export default function Dashboard({
                                                                                 [offer.id]: e.target.value,
                                                                             }))
                                                                         }
-                                                                        className="w-28 rounded-xl ltj-input-glass px-3 py-1.5 text-xs font-mono"
+                                                                        className="w-28 rounded-sm ltj-input-glass px-3 py-1.5 text-xs font-mono"
                                                                     />
                                                                     <GlassButton
                                                                         type="button"
@@ -728,25 +728,25 @@ export default function Dashboard({
                         {exchangeRequests.length > 0 && (
                             <MotionReveal>
                                 <GlassCard variant="emerald" className="p-6 md:p-7">
-                                    <h2 className="font-serif text-2xl text-[#F5EFE6] mb-5 flex items-center gap-2">
+                                    <h2 className="font-serif text-2xl ltj-ink mb-5 flex items-center gap-2">
                                         <Repeat className="w-5 h-5 text-emerald-300" /> Exchanges & Trade-Ins
                                     </h2>
                                     <div className="space-y-3">
                                         {exchangeRequests.map((ex) => (
                                             <div
                                                 key={ex.id}
-                                                className="rounded-xl ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-transform duration-200 hover:-translate-y-0.5"
+                                                className="rounded-sm ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-transform duration-200 hover:-translate-y-0.5"
                                             >
                                                 <div>
                                                     <div className="flex items-center gap-2 flex-wrap">
                                                         <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">
                                                             {ex.listing_type.replaceAll('_', ' ')}
                                                         </span>
-                                                        <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full ltj-glass-well text-[#F5EFE6]">
+                                                        <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full ltj-glass-well ltj-ink">
                                                             {ex.status.replaceAll('_', ' ')}
                                                         </span>
                                                         {ex.order?.order_number && (
-                                                            <span className="font-mono text-[11px] text-[#B4ADA2]">
+                                                            <span className="font-mono text-[11px] ltj-muted">
                                                                 Orig: {ex.order.order_number}
                                                             </span>
                                                         )}
@@ -757,12 +757,12 @@ export default function Dashboard({
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div className="text-sm font-medium text-[#F5EFE6] mt-1.5">
+                                                    <div className="text-sm font-medium ltj-ink mt-1.5">
                                                         {ex.product?.name}
                                                         {ex.target_product && ` → ${ex.target_product.name}`}
                                                     </div>
                                                     {ex.admin_notes && (
-                                                        <div className="text-xs text-[#B4ADA2] mt-1">
+                                                        <div className="text-xs ltj-muted mt-1">
                                                             Note: {ex.admin_notes}
                                                         </div>
                                                     )}
@@ -789,23 +789,23 @@ export default function Dashboard({
                         <div className="grid lg:grid-cols-2 gap-8">
                             <MotionReveal>
                                 <GlassCard className="p-6 md:p-7 h-full">
-                                    <h2 className="font-serif text-2xl text-[#F5EFE6] mb-5 flex items-center gap-2">
+                                    <h2 className="font-serif text-2xl ltj-ink mb-5 flex items-center gap-2">
                                         <HeartHandshake className="w-5 h-5 text-emerald-300" /> Humanity Contributions
                                     </h2>
                                     <div className="space-y-3">
                                         {humanityImpacts.map((impact) => (
                                             <div
                                                 key={impact.id}
-                                                className="rounded-xl ltj-glass-well p-4 flex items-center justify-between gap-4"
+                                                className="rounded-sm ltj-glass-well p-4 flex items-center justify-between gap-4"
                                             >
                                                 <div>
                                                     <span className="font-mono text-xs text-emerald-300">
                                                         {impact.contribution_code}
                                                     </span>
-                                                    <div className="text-sm font-medium text-[#F5EFE6] mt-0.5">
+                                                    <div className="text-sm font-medium ltj-ink mt-0.5">
                                                         {impact.donated_item_category}
                                                     </div>
-                                                    <div className="text-xs text-[#B4ADA2]">
+                                                    <div className="text-xs ltj-muted">
                                                         {impact.partner_name} · {impact.territory}
                                                     </div>
                                                 </div>
@@ -815,7 +815,7 @@ export default function Dashboard({
                                             </div>
                                         ))}
                                         {humanityImpacts.length === 0 && (
-                                            <p className="text-sm text-[#B4ADA2]">No contributions recorded yet.</p>
+                                            <p className="text-sm ltj-muted">No contributions recorded yet.</p>
                                         )}
                                     </div>
                                 </GlassCard>
@@ -823,18 +823,18 @@ export default function Dashboard({
 
                             <MotionReveal delayMs={80}>
                                 <GlassCard className="p-6 md:p-7 h-full">
-                                    <h2 className="font-serif text-2xl text-[#F5EFE6] mb-5 flex items-center gap-2">
+                                    <h2 className="font-serif text-2xl ltj-ink mb-5 flex items-center gap-2">
                                         <Coins className="w-5 h-5 text-[#E7C888]" /> Wallet Activity
                                     </h2>
                                     <div className="space-y-3">
                                         {transactions.map((tx) => (
                                             <div
                                                 key={tx.id}
-                                                className="rounded-xl ltj-glass-well p-4 flex items-center justify-between gap-4"
+                                                className="rounded-sm ltj-glass-well p-4 flex items-center justify-between gap-4"
                                             >
                                                 <div>
-                                                    <div className="text-sm font-medium text-[#F5EFE6]">{tx.reason}</div>
-                                                    <div className="font-mono text-[11px] text-[#B4ADA2] uppercase tracking-wider mt-0.5">
+                                                    <div className="text-sm font-medium ltj-ink">{tx.reason}</div>
+                                                    <div className="font-mono text-[11px] ltj-muted uppercase tracking-wider mt-0.5">
                                                         {tx.wallet_type.replaceAll('_', ' ')}
                                                     </div>
                                                 </div>
@@ -849,7 +849,7 @@ export default function Dashboard({
                                             </div>
                                         ))}
                                         {transactions.length === 0 && (
-                                            <p className="text-sm text-[#B4ADA2]">No wallet transactions yet.</p>
+                                            <p className="text-sm ltj-muted">No wallet transactions yet.</p>
                                         )}
                                     </div>
                                 </GlassCard>
@@ -877,20 +877,20 @@ export default function Dashboard({
                 {exchangeTarget && (
                     <>
                         {(errors?.target_product_id || errors?.exchange_reason || errors?.condition_grade) && (
-                            <div className="mt-4 rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
+                            <div className="mt-4 rounded-sm border border-rose-400/30 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
                                 {errors.target_product_id || errors.exchange_reason || errors.condition_grade}
                             </div>
                         )}
 
                         <form onSubmit={submitOrderExchange} className="mt-5 space-y-4">
                             <div>
-                                <label className="block text-xs text-[#B4ADA2] mb-1.5">Exchange For Product</label>
+                                <label className="block text-xs ltj-muted mb-1.5">Exchange For Product</label>
                                 <select
                                     value={exchangeForm.target_product_id}
                                     onChange={(e) =>
                                         setExchangeForm((p) => ({ ...p, target_product_id: e.target.value }))
                                     }
-                                    className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                    className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                     required
                                 >
                                     {exchangeableProducts.map((prod) => (
@@ -903,13 +903,13 @@ export default function Dashboard({
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs text-[#B4ADA2] mb-1.5">Exchange Reason</label>
+                                    <label className="block text-xs ltj-muted mb-1.5">Exchange Reason</label>
                                     <select
                                         value={exchangeForm.exchange_reason}
                                         onChange={(e) =>
                                             setExchangeForm((p) => ({ ...p, exchange_reason: e.target.value }))
                                         }
-                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                     >
                                         <option value="size_or_fit">Size or Fit</option>
                                         <option value="style_upgrade">Style Change / Upgrade</option>
@@ -918,13 +918,13 @@ export default function Dashboard({
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs text-[#B4ADA2] mb-1.5">Item Condition</label>
+                                    <label className="block text-xs ltj-muted mb-1.5">Item Condition</label>
                                     <select
                                         value={exchangeForm.condition_grade}
                                         onChange={(e) =>
                                             setExchangeForm((p) => ({ ...p, condition_grade: e.target.value }))
                                         }
-                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                     >
                                         <option value="mint">Mint / Unworn</option>
                                         <option value="excellent">Excellent</option>
@@ -934,11 +934,11 @@ export default function Dashboard({
                                 </div>
                             </div>
 
-                            <div className="ltj-glass-well rounded-xl p-3.5 text-xs text-[#B4ADA2] flex justify-between">
+                            <div className="ltj-glass-well rounded-sm p-3.5 text-xs ltj-muted flex justify-between">
                                 <span>Settlement Adjustment</span>
                                 <span
                                     className={`font-mono font-semibold ${
-                                        orderExchangeDiff < 0 ? 'text-emerald-300' : 'text-[#F5EFE6]'
+                                        orderExchangeDiff < 0 ? 'text-emerald-300' : 'ltj-ink'
                                     }`}
                                 >
                                     {orderExchangeDiff > 0
@@ -956,7 +956,7 @@ export default function Dashboard({
                                     setExchangeForm((p) => ({ ...p, description: e.target.value }))
                                 }
                                 placeholder="Size note, replacement instructions, or issue details..."
-                                className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                             />
 
                             <GlassButton type="submit" variant="primary" size="lg" className="w-full">

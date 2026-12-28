@@ -98,7 +98,7 @@ export default function GlassCard({
             ref={cardRef}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className={`ltj-card-surface relative overflow-hidden rounded-2xl ${surfaceClass} ${interactiveClass} ${className}`}
+            className={`ltj-card-surface relative overflow-hidden rounded-sm ${surfaceClass} ${interactiveClass} ${className}`}
             {...props}
         >
             <div className={`pointer-events-none absolute inset-0 ${sheenCls}`} aria-hidden="true" />

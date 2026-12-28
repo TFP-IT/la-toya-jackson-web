@@ -185,7 +185,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                 </div>
 
                 {(errors?.asking_price || errors?.offered_product_id) && (
-                    <div className="rounded-xl border border-rose-400/30 bg-rose-950/60 px-4 py-3 text-xs text-rose-200 ltj-toast-slide">
+                    <div className="rounded-sm border border-rose-400/30 bg-rose-950/60 px-4 py-3 text-xs text-rose-200 ltj-toast-slide">
                         {errors.asking_price || errors.offered_product_id}
                     </div>
                 )}
@@ -199,7 +199,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                     <select
                                         value={form.product_id}
                                         onChange={(e) => setForm((p) => ({ ...p, product_id: e.target.value }))}
-                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                         required
                                     >
                                         {products.map((prod) => (
@@ -214,7 +214,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                     <select
                                         value={form.listing_type}
                                         onChange={(e) => setForm((p) => ({ ...p, listing_type: e.target.value }))}
-                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                     >
                                         <option value="resale">Resale (10% fee)</option>
                                         <option value="swap">Product Swap</option>
@@ -232,7 +232,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                             min="1"
                                             value={form.asking_price}
                                             onChange={(e) => setForm((p) => ({ ...p, asking_price: e.target.value }))}
-                                            className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                             required
                                         />
                                     </div>
@@ -244,7 +244,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                         <select
                                             value={form.target_product_id}
                                             onChange={(e) => setForm((p) => ({ ...p, target_product_id: e.target.value }))}
-                                            className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                         >
                                             <option value="">Open / Store Credit Only</option>
                                             {products
@@ -263,7 +263,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                     <select
                                         value={form.condition_grade}
                                         onChange={(e) => setForm((p) => ({ ...p, condition_grade: e.target.value }))}
-                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                     >
                                         <option value="mint">Mint</option>
                                         <option value="excellent">Excellent</option>
@@ -273,7 +273,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 </div>
 
                                 {form.listing_type === 'trade_in' && selectedProduct && (
-                                    <div className="md:col-span-2 ltj-glass-emerald rounded-xl p-3.5 text-xs text-emerald-200 flex items-center justify-between">
+                                    <div className="md:col-span-2 ltj-glass-emerald rounded-sm p-3.5 text-xs text-emerald-200 flex items-center justify-between">
                                         <span>
                                             Trade-In Valuation ({selectedProduct.exchange_credit_pct}% ceiling adjusted for condition)
                                         </span>
@@ -289,7 +289,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                         value={form.description}
                                         onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
                                         placeholder="Describe garment condition, accessories, or Passport status..."
-                                        className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                                     />
                                 </div>
                                 <div className="md:col-span-2 flex justify-end">
@@ -317,7 +317,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                     return (
                                         <div
                                             key={item.id}
-                                            className="rounded-xl ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                                            className="rounded-sm ltj-glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
                                         >
                                             <div>
                                                 <div className="flex items-center gap-2 flex-wrap">
@@ -406,7 +406,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                     </div>
                                 </div>
 
-                                <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                                <div className="mt-6 pt-4 border-t border-[#383115]/12 flex items-center justify-between gap-3">
                                     <div>
                                         <span className="font-serif text-xl font-semibold ltj-gold-ink">
                                             {item.listing_type === 'resale' && item.asking_price
@@ -478,7 +478,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                     setSwapProposal((p) => ({ ...p, offered_product_id: e.target.value }))
                                 }
                                 disabled={Boolean(swapTargetListing.target_product_id)}
-                                className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm disabled:opacity-75"
+                                className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm disabled:opacity-75"
                                 required
                             >
                                 {products.map((prod) => (
@@ -496,7 +496,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 onChange={(e) =>
                                     setSwapProposal((p) => ({ ...p, condition_grade: e.target.value }))
                                 }
-                                className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                                className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                             >
                                 <option value="mint">Mint</option>
                                 <option value="excellent">Excellent</option>
@@ -505,7 +505,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                             </select>
                         </div>
 
-                        <div className="ltj-glass-well rounded-xl p-3.5 text-xs ltj-muted flex justify-between">
+                        <div className="ltj-glass-well rounded-sm p-3.5 text-xs ltj-muted flex justify-between">
                             <span>Price Difference Adjustment</span>
                             <span className="font-mono font-semibold ltj-ink">
                                 {swapDiff > 0
@@ -523,7 +523,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 setSwapProposal((p) => ({ ...p, exchange_reason: e.target.value }))
                             }
                             placeholder="Note for seller (optional)..."
-                            className="w-full rounded-xl ltj-input-glass px-3.5 py-2.5 text-sm"
+                            className="w-full rounded-sm ltj-input-glass px-3.5 py-2.5 text-sm"
                         />
 
                         <GlassButton type="submit" variant="primary" size="lg" className="w-full">

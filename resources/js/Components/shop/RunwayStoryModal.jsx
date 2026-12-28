@@ -56,29 +56,17 @@ function RunwayArtStage({ look }) {
                 }}
             />
 
-            <svg viewBox="0 0 240 360" className="relative z-10 w-64 h-96 opacity-90" fill="none" aria-hidden="true">
-                <circle cx="120" cy="64" r="18" stroke={palette.stroke} strokeWidth="1.5" />
-                {mode === 'look://crystal-veil' && (
-                    <path
-                        d="M95 52 Q120 32 145 52 L154 96 Q120 108 86 96 Z"
-                        fill="rgba(231,200,136,0.12)"
-                        stroke={palette.accent}
-                        strokeWidth="1.2"
-                        strokeDasharray="3 4"
-                    />
-                )}
-                <path
-                    d="M92 94 L120 112 L148 94 L176 116 L186 218 L160 220 L152 146 L168 320 L72 320 L88 146 L80 220 L54 218 L64 116 Z"
-                    fill="rgba(255,255,255,0.03)"
-                    stroke={palette.stroke}
-                    strokeWidth="1.6"
-                    strokeLinejoin="round"
-                />
-                {mode === 'look://open-back' && (
-                    <path d="M100 128 L140 128 L134 166 L106 166 Z" stroke={palette.accent} strokeWidth="1.5" fill="rgba(7,7,9,0.75)" />
-                )}
-                <line x1="120" y1="112" x2="120" y2="320" stroke={palette.accent} strokeWidth="1" strokeDasharray="4 4" />
-            </svg>
+            <img
+                src={
+                    mode === 'look://open-back'
+                        ? '/storage/runway/open-back.jpg'
+                        : mode === 'look://silver-night'
+                          ? '/storage/runway/silver-night.jpg'
+                          : '/storage/runway/crystal-veil.jpg'
+                }
+                alt="Runway look"
+                className="absolute inset-0 w-full h-full object-cover object-center"
+            />
         </div>
     );
 }

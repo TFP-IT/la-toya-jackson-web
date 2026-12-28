@@ -21,15 +21,15 @@ export default function GlassButton({
     href,
     variant = 'primary',
     size = 'md',
-    rounded = 'full',
+    rounded = 'sm',
     className = '',
     children,
     ...props
 }) {
     const variantCls = VARIANTS[variant] || VARIANTS.primary;
     const sizeCls = SIZES[size] || SIZES.md;
-    const radiusCls = rounded === 'xl' ? 'rounded-xl' : 'rounded-full';
-    const baseCls = `group/btn inline-flex items-center justify-center gap-2 font-medium uppercase tracking-[0.14em] ${radiusCls} ${sizeCls} ${variantCls} active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${className}`;
+    const radiusCls = rounded === 'full' ? 'rounded-full' : 'rounded-sm';
+    const baseCls = `group/btn inline-flex items-center justify-center gap-2 font-medium uppercase tracking-[0.16em] ${radiusCls} ${sizeCls} ${variantCls} disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors ${className}`;
 
     if (href) {
         return (

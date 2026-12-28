@@ -222,35 +222,17 @@
 
     .ltj-nav-slider {
         position: absolute;
-        top: 2px;
-        bottom: 2px;
+        bottom: 0;
+        height: 1px;
         left: 0;
-        border-radius: 9999px;
-        background: linear-gradient(
-            180deg,
-            rgba(231, 200, 136, 0.22) 0%,
-            rgba(201, 163, 94, 0.10) 100%
-        );
-        border: 1px solid rgba(231, 200, 136, 0.4);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.2),
-            0 6px 18px -6px rgba(231, 200, 136, 0.3);
+        border-radius: 0;
+        background: #E7C888;
+        box-shadow: none;
         transition:
-            transform 280ms var(--ease-spring),
-            width 280ms var(--ease-spring),
+            transform 260ms var(--ease-spring),
+            width 260ms var(--ease-spring),
             opacity 180ms ease;
         pointer-events: none;
-    }
-
-    .ltj-nav-slider::after {
-        content: "";
-        position: absolute;
-        left: 20%;
-        right: 20%;
-        bottom: -1px;
-        height: 2px;
-        border-radius: 9999px;
-        background: linear-gradient(90deg, transparent, #F5DF4D, transparent);
     }
 
     .ltj-monogram-crest {
