@@ -15,7 +15,7 @@ class AuctionController extends Controller
 {
     public function index(Request $request): Response
     {
-        $auctions = Auction::with(['product:id,sku,name,tier,base_price', 'bids' => fn ($q) => $q->latest()->take(5)])
+        $auctions = Auction::with(['product:id,sku,name,slug,tier,base_price,thumbnail_path,gallery,image_url', 'bids' => fn ($q) => $q->latest()->take(5)])
             ->orderByDesc('status')
             ->orderBy('ends_at')
             ->get();

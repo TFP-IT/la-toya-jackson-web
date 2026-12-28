@@ -30,7 +30,7 @@ class ExchangeController extends Controller
         $relations = [
             'seller:id,name,membership_tier',
             'counterparty:id,name',
-            'product:id,sku,name,tier,base_price,exchange_credit_pct,is_exchangeable',
+            'product:id,sku,name,slug,tier,base_price,exchange_credit_pct,is_exchangeable,thumbnail_path,gallery,image_url',
             'targetProduct:id,sku,name,base_price',
             'offeredProduct:id,sku,name,base_price',
             'settlementOrder:id,order_number,fulfillment_status,total_amount',

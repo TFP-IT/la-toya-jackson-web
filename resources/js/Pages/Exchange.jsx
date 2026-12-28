@@ -130,7 +130,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
             <div className="max-w-7xl mx-auto px-6 py-16 space-y-10">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300 flex items-center gap-2">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-800 font-semibold flex items-center gap-2">
                             <Repeat className="w-3.5 h-3.5" /> Circular Archive
                         </span>
                         <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">LTJ Exchange</h1>
@@ -149,7 +149,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full ltj-glass-well p-1.5">
+                    <div className="flex flex-wrap items-center gap-5 border-b border-[#383115]/15 pb-3">
                         {typeTabs.map((tab) => {
                             const href =
                                 tab.key === 'all'
@@ -162,10 +162,10 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 <Link
                                     key={tab.key}
                                     href={href}
-                                    className={`px-4 py-1.5 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition ${
+                                    className={`pb-1.5 -mb-3.5 text-[11px] font-medium uppercase tracking-[0.15em] border-b transition ${
                                         active
-                                            ? 'ltj-btn-primary font-semibold'
-                                            : 'ltj-muted hover:ltj-ink'
+                                            ? 'border-[#383115] ltj-ink font-semibold'
+                                            : 'border-transparent ltj-muted hover:ltj-ink'
                                     }`}
                                 >
                                     {tab.label}
@@ -177,7 +177,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                     {filters.product_id && (
                         <Link
                             href="/exchange"
-                            className="inline-flex items-center gap-1.5 text-xs ltj-gold-ink ltj-btn-glass px-3.5 py-1.5 rounded-full"
+                            className="inline-flex items-center gap-1.5 text-xs ltj-gold-ink ltj-btn-glass px-3.5 py-1.5 rounded-sm"
                         >
                             Filtered by Product #{filters.product_id} <X className="w-3.5 h-3.5" />
                         </Link>
@@ -185,7 +185,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                 </div>
 
                 {(errors?.asking_price || errors?.offered_product_id) && (
-                    <div className="rounded-sm border border-rose-400/30 bg-rose-950/60 px-4 py-3 text-xs text-rose-200 ltj-toast-slide">
+                    <div className="rounded-sm ltj-badge-rose px-4 py-3 text-xs ltj-toast-slide">
                         {errors.asking_price || errors.offered_product_id}
                     </div>
                 )}
@@ -273,7 +273,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 </div>
 
                                 {form.listing_type === 'trade_in' && selectedProduct && (
-                                    <div className="md:col-span-2 ltj-glass-emerald rounded-sm p-3.5 text-xs text-emerald-200 flex items-center justify-between">
+                                    <div className="md:col-span-2 ltj-badge-emerald rounded-sm p-3.5 text-xs flex items-center justify-between">
                                         <span>
                                             Trade-In Valuation ({selectedProduct.exchange_credit_pct}% ceiling adjusted for condition)
                                         </span>
@@ -321,10 +321,10 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                         >
                                             <div>
                                                 <div className="flex items-center gap-2 flex-wrap">
-                                                    <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">
+                                                    <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-sm ltj-badge-emerald">
                                                         {item.listing_type.replaceAll('_', ' ')}
                                                     </span>
-                                                    <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full ltj-glass-well ltj-ink">
+                                                    <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-sm ltj-glass-well ltj-ink">
                                                         {item.status.replaceAll('_', ' ')}
                                                     </span>
                                                     {item.settlement_order?.order_number && (
@@ -386,7 +386,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                 <div className="space-y-4">
                                     <ProductVisualStage
                                         product={item.product}
-                                        heightClass="h-36"
+                                        heightClass="h-56"
                                         badge={item.listing_type.replaceAll('_', ' ')}
                                     />
 
@@ -398,7 +398,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                         <h2 className="font-serif text-xl ltj-ink">{item.product?.name}</h2>
                                         <p className="text-xs ltj-gold-ink mt-0.5">Seller: {item.seller?.name}</p>
                                         {item.target_product && (
-                                            <p className="mt-2 text-xs text-sky-200 font-medium">
+                                            <p className="mt-2 text-xs text-sky-800 font-medium">
                                                 Seeking: {item.target_product.sku} — {item.target_product.name}
                                             </p>
                                         )}
@@ -442,7 +442,7 @@ export default function Exchange({ listings = [], myListings = [], products = []
                                             <ArrowLeftRight className="w-3.5 h-3.5" /> Propose Swap
                                         </GlassButton>
                                     ) : (
-                                        <span className="inline-flex items-center gap-1 text-xs text-emerald-300 font-mono">
+                                        <span className="inline-flex items-center gap-1 text-xs text-emerald-800 font-semibold font-mono">
                                             <ShieldCheck className="w-4 h-4" /> Protected
                                         </span>
                                     )}

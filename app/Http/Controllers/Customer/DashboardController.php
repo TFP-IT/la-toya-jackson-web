@@ -31,12 +31,12 @@ class DashboardController extends Controller
             ->get();
 
         $designs = $user->communityDesigns()
-            ->with('baseProduct:id,name,sku,tier')
+            ->with('baseProduct:id,name,slug,sku,tier,thumbnail_path,gallery,image_url')
             ->latest()
             ->get();
 
         $exchangeRequests = ExchangeListing::with([
-            'product:id,sku,name,base_price',
+            'product:id,sku,name,slug,base_price,thumbnail_path,gallery,image_url',
             'targetProduct:id,sku,name,base_price',
             'offeredProduct:id,sku,name,base_price',
             'order:id,order_number',
@@ -60,7 +60,7 @@ class DashboardController extends Controller
             ->flip();
 
         $orders = $user->orders()
-            ->with(['items.product:id,sku,name,base_price,is_exchangeable,exchange_credit_pct'])
+            ->with(['items.product:id,sku,name,slug,base_price,is_exchangeable,exchange_credit_pct,thumbnail_path,gallery,image_url'])
             ->latest()
             ->take(15)
             ->get()
@@ -90,7 +90,7 @@ class DashboardController extends Controller
             ->orderBy('name')
             ->get(['id', 'sku', 'name', 'base_price']);
 
-        $bargainOffers = BargainOffer::with('product:id,sku,name,base_price,min_bargain_price,tier')
+        $bargainOffers = BargainOffer::with('product:id,sku,name,slug,base_price,min_bargain_price,tier,thumbnail_path,gallery,image_url')
             ->where('user_id', $user->id)
             ->latest()
             ->take(15)

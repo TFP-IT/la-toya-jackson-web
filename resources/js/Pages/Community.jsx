@@ -176,7 +176,7 @@ export default function Community({ posts = [], polls = [], campaigns = [] }) {
                                                 onClick={() => toggleFollow(post.user.id)}
                                                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] uppercase tracking-wider cursor-pointer transition active:scale-95 ${
                                                     post.is_following
-                                                        ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
+                                                        ? 'ltj-badge-emerald'
                                                         : 'border-[#383115]/15 bg-white/5 ltj-ink hover:border-[#E7C888]'
                                                 }`}
                                             >

@@ -20,7 +20,7 @@ class StudioController extends Controller
             ->where('status', 'active')
             ->get();
 
-        $communityDesigns = CommunityDesign::with(['user:id,name,membership_tier', 'baseProduct:id,name,sku,tier'])
+        $communityDesigns = CommunityDesign::with(['user:id,name,membership_tier', 'baseProduct:id,name,slug,sku,tier,thumbnail_path,gallery,image_url'])
             ->latest()
             ->take(6)
             ->get();

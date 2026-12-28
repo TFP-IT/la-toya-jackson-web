@@ -35,8 +35,7 @@ export default function AppLayout({ children }) {
     const isBackstageRoute =
         cleanPath.startsWith('/dashboard') ||
         cleanPath.startsWith('/login') ||
-        cleanPath.startsWith('/register') ||
-        cleanPath.startsWith('/auctions');
+        cleanPath.startsWith('/register');
 
     const isActiveLink = useCallback(
         (href) => cleanPath === href || cleanPath.startsWith(`${href}/`),

@@ -18,7 +18,7 @@ class CreatorController extends Controller
             ? DesignVote::where('user_id', $request->user()->id)->pluck('community_design_id')->all()
             : [];
 
-        $designs = CommunityDesign::with(['user:id,name,membership_tier', 'baseProduct:id,name,sku,tier'])
+        $designs = CommunityDesign::with(['user:id,name,membership_tier', 'baseProduct:id,name,slug,sku,tier,thumbnail_path,gallery,image_url'])
             ->orderByDesc('votes_count')
             ->latest()
             ->get()

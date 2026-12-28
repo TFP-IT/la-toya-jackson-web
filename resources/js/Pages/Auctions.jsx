@@ -29,11 +29,11 @@ export default function Auctions({ auctions = [] }) {
             <Head title="Archive Auctions" />
 
             <div className="max-w-7xl mx-auto px-6 py-16">
-                <div className="mb-12">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888]">
+                <div className="mb-12 border-b border-[#383115]/15 pb-6">
+                    <span className="text-[11px] uppercase tracking-[0.2em] ltj-gold-ink font-medium">
                         Private Archive
                     </span>
-                    <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">Archive Auctions</h1>
+                    <h1 className="mt-1.5 font-serif text-4xl md:text-5xl font-normal ltj-ink">Archive Auctions</h1>
                     <p className="mt-2 text-sm ltj-muted max-w-xl">
                         Place bids on numbered couture pieces and one-of-one archival runway garments.
                     </p>
@@ -52,7 +52,7 @@ export default function Auctions({ auctions = [] }) {
                                 >
                                     <div className="space-y-5">
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="font-mono text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-[#E7C888] text-[#111114] font-semibold">
+                                            <span className="font-mono text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 rounded-sm bg-[#383115] text-[#FAF5E4] font-semibold">
                                                 {auction.status}
                                             </span>
                                             <div className="flex items-center gap-3">
@@ -60,10 +60,11 @@ export default function Auctions({ auctions = [] }) {
                                                     type="button"
                                                     onClick={() =>
                                                         setShowcaseLot({
-                                                            badge: '3D Archive Lot Inspect',
+                                                            badge: '360° / 3D Archive Inspect',
                                                             title: auction.title,
                                                             subtitle: `${auction.product?.sku || ''} · ${auction.product?.name || 'Archive Piece'}`,
                                                             tier: 'prestige',
+                                                            product: auction.product,
                                                             specs: [
                                                                 ['Current Bid', `$${current.toLocaleString()} USD`],
                                                                 ['Starting Bid', `$${Number(auction.starting_bid).toLocaleString()} USD`],
@@ -72,12 +73,12 @@ export default function Auctions({ auctions = [] }) {
                                                             ],
                                                         })
                                                     }
-                                                    className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#E7C888] border border-[#E7C888]/30 bg-white/5 hover:bg-white/10 px-2.5 py-1 rounded-full transition cursor-pointer"
+                                                    className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider ltj-ink border border-[#383115]/20 bg-white/80 hover:border-[#383115] px-2.5 py-1 rounded-sm transition cursor-pointer"
                                                 >
-                                                    <Box className="w-3 h-3" /> 3D Inspect
+                                                    <Box className="w-3 h-3" /> 360° / 3D
                                                 </button>
                                                 <span className="font-mono text-xs ltj-muted flex items-center gap-1.5">
-                                                    <Clock className="w-3.5 h-3.5 text-[#E7C888]" />
+                                                    <Clock className="w-3.5 h-3.5 ltj-gold-ink" />
                                                     Ends {auction.ends_at ? new Date(auction.ends_at).toLocaleDateString() : 'TBD'}
                                                 </span>
                                             </div>
@@ -86,7 +87,7 @@ export default function Auctions({ auctions = [] }) {
                                         {auction.product && (
                                             <ProductVisualStage
                                                 product={auction.product}
-                                                heightClass="h-44"
+                                                heightClass="h-72"
                                                 badge="Archive Lot"
                                             />
                                         )}
@@ -105,7 +106,7 @@ export default function Auctions({ auctions = [] }) {
                                                 <div className="font-mono text-[10px] uppercase tracking-wider ltj-muted">
                                                     Current Bid
                                                 </div>
-                                                <div className="font-serif text-3xl text-[#E7C888]">
+                                                <div className="font-serif text-3xl ltj-ink">
                                                     <AnimatedCounter value={current} prefix="$" />
                                                 </div>
                                             </div>

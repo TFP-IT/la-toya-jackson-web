@@ -24,8 +24,8 @@ export default function Passport({ passport }) {
                             <span
                                 className={`inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border ${
                                     passport.is_authentic
-                                        ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200'
-                                        : 'bg-rose-500/15 border-rose-400/35 text-rose-200'
+                                        ? 'ltj-badge-emerald'
+                                        : 'ltj-badge-rose'
                                 }`}
                             >
                                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -72,10 +72,10 @@ export default function Passport({ passport }) {
                             </div>
                             {passport.order?.humanity_contribution_id && (
                                 <div className="rounded-sm bg-emerald-500/15 border border-emerald-400/30 p-4 flex justify-between items-center">
-                                    <span className="text-emerald-200 flex items-center gap-2">
+                                    <span className="text-emerald-800 font-medium flex items-center gap-2">
                                         <HeartHandshake className="w-4 h-4" /> Humanity Impact
                                     </span>
-                                    <span className="font-mono text-xs text-emerald-100">
+                                    <span className="font-mono text-xs text-emerald-900 font-semibold">
                                         {passport.order.humanity_contribution_id}
                                     </span>
                                 </div>

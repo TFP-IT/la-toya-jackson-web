@@ -13,7 +13,7 @@ class PassportController extends Controller
     public function show(Request $request, string $qrCode): Response
     {
         $passport = ProductPassport::with([
-            'product:id,sku,name,tier,description',
+            'product:id,sku,name,slug,tier,description,thumbnail_path,gallery,image_url',
             'order:id,order_number,humanity_contribution_id',
             'designer:id,name,membership_tier',
         ])->where('qr_code', $qrCode)->firstOrFail();

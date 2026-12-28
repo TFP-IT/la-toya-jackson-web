@@ -55,7 +55,7 @@ export default function Profile({ profile, measurement }) {
                                             className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
                                             required
                                         />
-                                        {errors.name && <p className="text-xs text-rose-300 mt-1">{errors.name}</p>}
+                                        {errors.name && <p className="text-xs text-rose-700 mt-1">{errors.name}</p>}
                                     </div>
                                     <div>
                                         <label className="block text-xs ltj-muted mb-1.5">Phone</label>

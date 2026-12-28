@@ -12,7 +12,7 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
 
             <div className="max-w-7xl mx-auto px-6 py-16">
                 <div className="max-w-3xl mb-12">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300 flex items-center gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-800 font-semibold flex items-center gap-2">
                         <HeartHandshake className="w-4 h-4" /> Buy One, Give One Ledger
                     </span>
                     <h1 className="mt-2 font-serif text-4xl md:text-5xl ltj-ink">
@@ -26,7 +26,7 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-14">
                     <MotionReveal delayMs={0}>
                         <GlassCard variant="emerald" tilt className="p-6 h-full">
-                            <div className="font-mono text-[11px] uppercase tracking-wider text-emerald-300">
+                            <div className="font-mono text-[11px] uppercase tracking-wider text-emerald-800 font-semibold">
                                 Total Impacts
                             </div>
                             <div className="mt-2 text-3xl font-serif ltj-ink">
@@ -39,7 +39,7 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                             <div className="font-mono text-[11px] uppercase tracking-wider ltj-muted">
                                 Verified
                             </div>
-                            <div className="mt-2 text-3xl font-serif text-emerald-300">
+                            <div className="mt-2 text-3xl font-serif text-emerald-800">
                                 <AnimatedCounter value={totals.verified || 0} />
                             </div>
                         </GlassCard>
@@ -68,7 +68,7 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
 
                 <div className="mb-14">
                     <h2 className="font-serif text-2xl md:text-3xl ltj-ink mb-6 flex items-center gap-2">
-                        <Globe2 className="w-5 h-5 text-emerald-300" /> Regional Procurement Partners
+                        <Globe2 className="w-5 h-5 text-emerald-800" /> Regional Procurement Partners
                     </h2>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         {territories.map((t, idx) => (
@@ -76,7 +76,7 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                                 <GlassCard tilt interactive className="p-6 h-full">
                                     <div className="flex items-center justify-between mb-3">
                                         <h3 className="font-serif text-xl ltj-ink">{t.name}</h3>
-                                        <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">
+                                        <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-sm ltj-badge-emerald">
                                             {t.region}
                                         </span>
                                     </div>
@@ -84,7 +84,7 @@ export default function HumanityWall({ totals = {}, territories = [], rules = []
                                         <span>
                                             {t.impact_count} contributions ({t.verified_count} verified)
                                         </span>
-                                        <span className="flex items-center gap-1 text-emerald-300 font-mono">
+                                        <span className="flex items-center gap-1 text-emerald-800 font-semibold font-mono">
                                             <CheckCircle2 className="w-3.5 h-3.5" /> {t.partner_count} partner
                                         </span>
                                     </div>
