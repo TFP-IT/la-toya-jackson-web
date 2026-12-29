@@ -153,4 +153,63 @@ class AdminProductCreateTest extends TestCase
         $this->get('/admin/products?q=BETA-1')->assertOk()->assertSee('Beta Jacket')->assertDontSee('Alpha Hoodie');
         $this->get('/admin/products')->assertOk()->assertSee('Alpha Hoodie')->assertSee('Beta Jacket')->assertSee('Search products');
     }
+
+    public function test_product_can_be_edited_keeping_variant_ids_and_removing_images(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+        $m = Size::create(['name' => 'M', 'status' => 'active']);
+        $l = Size::create(['name' => 'L', 'status' => 'active']);
+        Storage::disk('public')->put('products/shared.jpg', 'x');
+        Storage::disk('public')->put('products/side.jpg', 'x');
+        $product = Product::create(['sku' => 'LTJ-E-1', 'name' => 'Old Name', 'slug' => 'old-name', 'tier' => 'fast', 'base_price' => 100, 'min_bargain_price' => 80, 'stock_qty' => 5, 'status' => 'draft', 'thumbnail_path' => 'products/shared.jpg', 'gallery' => ['products/shared.jpg', 'products/side.jpg']]);
+        $kept = $product->variants()->create(['size_id' => $m->id, 'sku' => 'LTJ-E-1-M', 'stock_qty' => 5]);
+
+        $this->actingAs($admin)->get("/admin/products/{$product->id}/edit")->assertOk()->assertSee('Old Name')->assertSee('LTJ-E-1-M');
+
+        $this->put("/admin/products/{$product->id}", [
+            'sku' => 'LTJ-E-1', 'name' => 'New Name', 'tier' => 'fast', 'base_price' => 100,
+            'remove_gallery' => ['products/shared.jpg', 'products/side.jpg'],
+            'variants' => [
+                ['size_id' => $m->id, 'sku' => 'LTJ-E-1-M', 'stock_qty' => 2],
+                ['size_id' => $l->id, 'sku' => '', 'stock_qty' => 3],
+            ],
+        ])->assertRedirect('/admin/products')->assertSessionHasNoErrors();
+
+        $product->refresh();
+        $this->assertSame('New Name', $product->name);
+        $this->assertSame('old-name', $product->slug);
+        $this->assertSame('draft', $product->status);
+        $this->assertSame(5, $product->stock_qty);
+        $this->assertSame(80.0, (float) $product->min_bargain_price);
+        $this->assertNull($product->gallery);
+        $this->assertSame(2, $kept->refresh()->stock_qty);
+        $this->assertSame(2, $product->variants()->count());
+        Storage::disk('public')->assertExists('products/shared.jpg');
+        Storage::disk('public')->assertMissing('products/side.jpg');
+
+        $this->put("/admin/products/{$product->id}", [
+            'sku' => 'LTJ-E-1', 'name' => 'New Name', 'tier' => 'fast', 'base_price' => 100, 'stock_qty' => 9, 'enable_bargain' => 0, 'publish' => 'publish',
+        ])->assertSessionHasNoErrors();
+
+        $product->refresh();
+        $this->assertSame('active', $product->status);
+        $this->assertNull($product->min_bargain_price);
+        $this->assertSame(9, $product->stock_qty);
+        $this->assertSame(0, $product->variants()->count());
+    }
+
+    public function test_product_with_history_cannot_be_deleted(): void
+    {
+        $admin = $this->admin();
+        $plain = Product::create(['sku' => 'LTJ-P-1', 'name' => 'Plain', 'slug' => 'plain', 'tier' => 'fast', 'base_price' => 10, 'stock_qty' => 1, 'status' => 'active']);
+        $auctioned = Product::create(['sku' => 'LTJ-P-2', 'name' => 'Auctioned', 'slug' => 'auctioned', 'tier' => 'prestige', 'base_price' => 10, 'stock_qty' => 1, 'status' => 'active']);
+        $auctioned->auctions()->create(['title' => 'Lot', 'starting_bid' => 10, 'current_high_bid' => 10, 'starts_at' => now(), 'ends_at' => now()->addDay(), 'status' => 'active']);
+
+        $this->actingAs($admin)->delete("/admin/products/{$auctioned->id}")->assertSessionHas('error');
+        $this->assertDatabaseHas('products', ['id' => $auctioned->id]);
+
+        $this->delete("/admin/products/{$plain->id}")->assertSessionHas('success');
+        $this->assertDatabaseMissing('products', ['id' => $plain->id]);
+    }
 }

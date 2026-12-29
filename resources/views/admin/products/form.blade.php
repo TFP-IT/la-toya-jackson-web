@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 
-@section('title', 'New Product')
-@section('header', 'Add New Product')
+@section('title', $product->exists ? 'Edit Product' : 'New Product')
+@section('header', $product->exists ? 'Edit Product' : 'Add New Product')
 
 @php
     $input = 'w-full rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 px-3 py-2.5 text-sm text-gray-800 dark:text-white/90 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20';
@@ -9,7 +9,12 @@
     $card = 'rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/3 p-6';
     $cardTitle = 'text-sm font-semibold text-gray-800 dark:text-white/90 mb-4 pb-3 border-b border-dashed border-gray-200 dark:border-gray-800';
     $check = 'rounded border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900';
-    $oldVariants = collect(old('variants', []))->values()->map(fn ($v) => [
+    $isEdit = $product->exists;
+    $savedVariants = $isEdit
+        ? $product->variants->filter(fn ($v) => $v->size_id || $v->color_id)->map->only(['size_id', 'color_id', 'sku', 'price_adjustment', 'stock_qty'])
+        : collect();
+    $savedTags = implode(',', $product->tags ?? []);
+    $oldVariants = collect(session()->hasOldInput() ? old('variants', []) : $savedVariants)->values()->map(fn ($v) => [
         'size_id' => $v['size_id'] ?? '',
         'color_id' => $v['color_id'] ?? '',
         'sku' => $v['sku'] ?? '',
@@ -19,22 +24,27 @@
 @endphp
 
 @section('content')
-    <form method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data" class="space-y-6"
+    <form method="POST" action="{{ $isEdit ? route('admin.products.update', $product) : route('admin.products.store') }}" enctype="multipart/form-data" class="space-y-6"
           x-data="productForm({
               sizes: @js($sizes),
               colors: @js($colors),
               variants: @js($oldVariants),
-              tags: @js(array_values(array_filter(array_map('trim', explode(',', (string) old('tags', '')))))),
-              name: @js(old('name', '')),
-              sku: @js(old('sku', '')),
-              shippingType: @js(old('shipping_type', 'free')),
-              discountType: @js(old('discount_type', 'percent')),
-              stock: @js((int) old('stock_qty', 50)),
-              basePrice: @js((float) old('base_price', 0)),
-              discount: @js((float) old('discount', 0)),
-              exchangeable: @js((bool) old('is_exchangeable', true)),
+              tags: @js(array_values(array_filter(array_map('trim', explode(',', (string) old('tags', $savedTags)))))),
+              name: @js(old('name', $product->name)),
+              sku: @js(old('sku', $product->sku)),
+              shippingType: @js(old('shipping_type', $product->shipping_type ?? 'free')),
+              discountType: @js(old('discount_type', $product->discount_type ?? 'percent')),
+              stock: @js((int) old('stock_qty', $product->stock_qty ?? 50)),
+              basePrice: @js((float) old('base_price', $product->base_price ?? 0)),
+              discount: @js((float) old('discount', $product->discount ?? 0)),
+              exchangeable: @js((bool) old('is_exchangeable', $product->is_exchangeable ?? true)),
           })">
         @csrf
+        @if ($isEdit)
+            @method('PUT')
+        @endif
+        {{-- Pressing Enter uses the first submit button: this one leaves the publish state alone. --}}
+        <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">Save</button>
 
         @if ($errors->any())
             <ul class="rounded-lg border border-error-200 dark:border-error-500/30 bg-error-50 dark:bg-error-500/15 px-4 py-3 text-sm text-error-600 dark:text-error-500 space-y-1" role="alert">
@@ -61,7 +71,7 @@
                     <select id="collection_id" name="collection_id" class="{{ $input }}">
                         <option value="">— None —</option>
                         @foreach ($collections as $collection)
-                            <option value="{{ $collection->id }}" @selected(old('collection_id') == $collection->id)>{{ $collection->name }}</option>
+                            <option value="{{ $collection->id }}" @selected(old('collection_id', $product->collection_id) == $collection->id)>{{ $collection->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -70,7 +80,7 @@
                     <select id="category_id" name="category_id" class="{{ $input }}">
                         <option value="">— None —</option>
                         @foreach ($categories as $category)
-                            <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->full_name }}</option>
+                            <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->full_name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -79,28 +89,28 @@
                     <select id="brand_id" name="brand_id" class="{{ $input }}">
                         <option value="">— None —</option>
                         @foreach ($brands as $brand)
-                            <option value="{{ $brand->id }}" @selected(old('brand_id') == $brand->id)>{{ $brand->name }}</option>
+                            <option value="{{ $brand->id }}" @selected(old('brand_id', $product->brand_id) == $brand->id)>{{ $brand->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
                     <label class="{{ $label }}" for="tier">Tier *</label>
                     <select id="tier" name="tier" class="{{ $input }}">
-                        <option value="fast" @selected(old('tier') === 'fast')>FAST</option>
-                        <option value="prestige" @selected(old('tier') === 'prestige')>PRESTIGE</option>
+                        <option value="fast" @selected(old('tier', $product->tier) === 'fast')>FAST</option>
+                        <option value="prestige" @selected(old('tier', $product->tier) === 'prestige')>PRESTIGE</option>
                     </select>
                 </div>
                 <div>
                     <label class="{{ $label }}" for="unit">Unit</label>
-                    <input id="unit" type="text" name="unit" value="{{ old('unit', 'Pc') }}" placeholder="Pc, Set, Pair" class="{{ $input }}">
+                    <input id="unit" type="text" name="unit" value="{{ old('unit', $isEdit ? $product->unit : 'Pc') }}" placeholder="Pc, Set, Pair" class="{{ $input }}">
                 </div>
                 <div>
                     <label class="{{ $label }}" for="min_qty">Minimum Purchase Qty</label>
-                    <input id="min_qty" type="number" min="1" name="min_qty" value="{{ old('min_qty', 1) }}" class="{{ $input }}">
+                    <input id="min_qty" type="number" min="1" name="min_qty" value="{{ old('min_qty', $product->min_qty ?? 1) }}" class="{{ $input }}">
                 </div>
                 <div>
                     <label class="{{ $label }}" for="barcode">Barcode</label>
-                    <input id="barcode" type="text" name="barcode" value="{{ old('barcode') }}" class="{{ $input }}">
+                    <input id="barcode" type="text" name="barcode" value="{{ old('barcode', $product->barcode) }}" class="{{ $input }}">
                 </div>
                 <div class="md:col-span-2">
                     <label class="{{ $label }}">Tags <span class="text-gray-400">(type and press Enter)</span></label>
@@ -118,7 +128,7 @@
                 </div>
                 <div class="md:col-span-3">
                     <label class="{{ $label }}" for="description">Description</label>
-                    <textarea id="description" name="description" rows="5" class="{{ $input }}">{{ old('description') }}</textarea>
+                    <textarea id="description" name="description" rows="5" class="{{ $input }}">{{ old('description', $product->description) }}</textarea>
                 </div>
             </div>
         </section>
@@ -141,9 +151,28 @@
                         </template>
                     </div>
                 </div>
+                @if ($product->thumbnail_path || $product->gallery)
+                    <div class="md:col-span-2 space-y-3">
+                        <p class="{{ $label }}">Current images <span class="text-gray-400">(tick to remove on save; a new thumbnail replaces the old one)</span></p>
+                        <div class="flex flex-wrap gap-4">
+                            @if ($product->thumbnail_path)
+                                <label class="text-xs text-gray-700 dark:text-gray-300">
+                                    <img src="{{ asset('storage/'.$product->thumbnail_path) }}" alt="Current thumbnail" class="h-24 w-24 rounded-lg object-cover border-2 border-brand-500">
+                                    <span class="mt-1 flex items-center gap-1.5"><input type="checkbox" name="remove_thumbnail" value="1" @checked(old('remove_thumbnail')) class="{{ $check }}"> Thumbnail</span>
+                                </label>
+                            @endif
+                            @foreach ($product->gallery ?? [] as $path)
+                                <label class="text-xs text-gray-700 dark:text-gray-300">
+                                    <img src="{{ asset('storage/'.$path) }}" alt="Gallery image {{ $loop->iteration }}" class="h-24 w-24 rounded-lg object-cover border border-gray-200 dark:border-gray-800">
+                                    <span class="mt-1 flex items-center gap-1.5"><input type="checkbox" name="remove_gallery[]" value="{{ $path }}" @checked(in_array($path, old('remove_gallery', []), true)) class="{{ $check }}"> Gallery {{ $loop->iteration }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
                 <div class="md:col-span-2">
                     <label class="{{ $label }}" for="video_url">Video Link (YouTube / Vimeo)</label>
-                    <input id="video_url" type="url" name="video_url" value="{{ old('video_url') }}" placeholder="https://" class="{{ $input }}">
+                    <input id="video_url" type="url" name="video_url" value="{{ old('video_url', $product->video_url) }}" placeholder="https://" class="{{ $input }}">
                 </div>
             </div>
         </section>
@@ -169,11 +198,11 @@
                 </div>
                 <div x-show="discount > 0">
                     <label class="{{ $label }}" for="discount_starts_at">Discount Starts</label>
-                    <input id="discount_starts_at" type="datetime-local" name="discount_starts_at" value="{{ old('discount_starts_at') }}" class="{{ $input }}">
+                    <input id="discount_starts_at" type="datetime-local" name="discount_starts_at" value="{{ old('discount_starts_at', $product->discount_starts_at?->format('Y-m-d\\TH:i')) }}" class="{{ $input }}">
                 </div>
                 <div x-show="discount > 0">
                     <label class="{{ $label }}" for="discount_ends_at">Discount Ends</label>
-                    <input id="discount_ends_at" type="datetime-local" name="discount_ends_at" value="{{ old('discount_ends_at') }}" class="{{ $input }}">
+                    <input id="discount_ends_at" type="datetime-local" name="discount_ends_at" value="{{ old('discount_ends_at', $product->discount_ends_at?->format('Y-m-d\\TH:i')) }}" class="{{ $input }}">
                 </div>
                 <div x-show="discount > 0" class="flex items-end">
                     <p class="text-sm text-gray-600 dark:text-gray-300">Customer pays: <strong class="text-gray-800 dark:text-white/90" x-text="'$' + finalPrice().toFixed(2)"></strong></p>
@@ -245,14 +274,14 @@
                 </div>
                 <div>
                     <label class="{{ $label }}" for="low_stock_qty">Low Stock Warning Qty</label>
-                    <input id="low_stock_qty" type="number" min="0" name="low_stock_qty" value="{{ old('low_stock_qty', 1) }}" class="{{ $input }}">
+                    <input id="low_stock_qty" type="number" min="0" name="low_stock_qty" value="{{ old('low_stock_qty', $product->low_stock_qty ?? 1) }}" class="{{ $input }}">
                 </div>
                 <div>
                     <label class="{{ $label }}" for="stock_visibility">Stock Visibility</label>
                     <select id="stock_visibility" name="stock_visibility" class="{{ $input }}">
-                        <option value="quantity" @selected(old('stock_visibility', 'quantity') === 'quantity')>Show stock quantity</option>
-                        <option value="text" @selected(old('stock_visibility') === 'text')>Show "In stock" text only</option>
-                        <option value="hide" @selected(old('stock_visibility') === 'hide')>Hide stock</option>
+                        <option value="quantity" @selected(old('stock_visibility', $product->stock_visibility ?? 'quantity') === 'quantity')>Show stock quantity</option>
+                        <option value="text" @selected(old('stock_visibility', $product->stock_visibility) === 'text')>Show "In stock" text only</option>
+                        <option value="hide" @selected(old('stock_visibility', $product->stock_visibility) === 'hide')>Hide stock</option>
                     </select>
                 </div>
             </div>
@@ -263,10 +292,12 @@
             <h2 class="{{ $cardTitle }}">Bargain, Exchange &amp; Studio</h2>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
-                    <input type="checkbox" name="is_customizable" value="1" @checked(old('is_customizable')) class="{{ $check }}"> Customizable in Design Studio
+                    <input type="hidden" name="is_customizable" value="0">
+                    <input type="checkbox" name="is_customizable" value="1" @checked(old('is_customizable', $product->is_customizable)) class="{{ $check }}"> Customizable in Design Studio
                 </label>
                 <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
-                    <input type="checkbox" name="enable_bargain" value="1" @checked(old('enable_bargain', true)) class="{{ $check }}"> Enable Bargain (max 10% discount)
+                    <input type="hidden" name="enable_bargain" value="0">
+                    <input type="checkbox" name="enable_bargain" value="1" @checked(old('enable_bargain', ! $isEdit || $product->min_bargain_price !== null)) class="{{ $check }}"> Enable Bargain (max 10% discount)
                 </label>
                 <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
                     <input type="hidden" name="is_exchangeable" value="0">
@@ -274,10 +305,11 @@
                 </label>
                 <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300" x-show="exchangeable">
                     Trade-in ceiling (%)
-                    <input type="number" name="exchange_credit_pct" min="10" max="100" value="{{ old('exchange_credit_pct', 70) }}" class="w-20 {{ $input }}">
+                    <input type="number" name="exchange_credit_pct" min="10" max="100" value="{{ old('exchange_credit_pct', $product->exchange_credit_pct ?? 70) }}" class="w-20 {{ $input }}">
                 </label>
                 <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
-                    <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured')) class="{{ $check }}"> Featured
+                    <input type="hidden" name="is_featured" value="0">
+                    <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured)) class="{{ $check }}"> Featured
                 </label>
             </div>
         </section>
@@ -295,25 +327,25 @@
                 </div>
                 <div x-show="shippingType === 'flat_rate'">
                     <label class="{{ $label }}" for="flat_shipping_cost">Shipping Cost ($)</label>
-                    <input id="flat_shipping_cost" type="number" step="0.01" min="0" name="flat_shipping_cost" value="{{ old('flat_shipping_cost', 0) }}" class="{{ $input }}">
+                    <input id="flat_shipping_cost" type="number" step="0.01" min="0" name="flat_shipping_cost" value="{{ old('flat_shipping_cost', $product->flat_shipping_cost ?? 0) }}" class="{{ $input }}">
                 </div>
                 <div>
                     <label class="{{ $label }}" for="est_shipping_days">Estimated Shipping Days</label>
-                    <input id="est_shipping_days" type="number" min="1" name="est_shipping_days" value="{{ old('est_shipping_days') }}" class="{{ $input }}">
+                    <input id="est_shipping_days" type="number" min="1" name="est_shipping_days" value="{{ old('est_shipping_days', $product->est_shipping_days) }}" class="{{ $input }}">
                 </div>
                 <div class="md:col-span-3 flex flex-wrap items-center gap-6">
                     <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
                         <input type="hidden" name="cash_on_delivery" value="0">
-                        <input type="checkbox" name="cash_on_delivery" value="1" @checked(old('cash_on_delivery', true)) class="{{ $check }}"> Cash on delivery
+                        <input type="checkbox" name="cash_on_delivery" value="1" @checked(old('cash_on_delivery', $product->cash_on_delivery ?? true)) class="{{ $check }}"> Cash on delivery
                     </label>
                     <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
                         <input type="hidden" name="is_refundable" value="0">
-                        <input type="checkbox" name="is_refundable" value="1" @checked(old('is_refundable', true)) class="{{ $check }}"> Refundable
+                        <input type="checkbox" name="is_refundable" value="1" @checked(old('is_refundable', $product->is_refundable ?? true)) class="{{ $check }}"> Refundable
                     </label>
                 </div>
                 <div class="md:col-span-3">
                     <label class="{{ $label }}" for="warranty_note">Warranty / Care Note</label>
-                    <textarea id="warranty_note" name="warranty_note" rows="2" class="{{ $input }}">{{ old('warranty_note') }}</textarea>
+                    <textarea id="warranty_note" name="warranty_note" rows="2" class="{{ $input }}">{{ old('warranty_note', $product->warranty_note) }}</textarea>
                 </div>
             </div>
         </section>
@@ -324,11 +356,11 @@
             <div class="grid gap-4">
                 <div>
                     <label class="{{ $label }}" for="meta_title">Meta Title</label>
-                    <input id="meta_title" type="text" name="meta_title" maxlength="255" value="{{ old('meta_title') }}" :placeholder="name" class="{{ $input }}">
+                    <input id="meta_title" type="text" name="meta_title" maxlength="255" value="{{ old('meta_title', $product->meta_title) }}" :placeholder="name" class="{{ $input }}">
                 </div>
                 <div>
                     <label class="{{ $label }}" for="meta_description">Meta Description</label>
-                    <textarea id="meta_description" name="meta_description" rows="2" maxlength="320" class="{{ $input }}">{{ old('meta_description') }}</textarea>
+                    <textarea id="meta_description" name="meta_description" rows="2" maxlength="320" class="{{ $input }}">{{ old('meta_description', $product->meta_description) }}</textarea>
                 </div>
             </div>
         </section>
