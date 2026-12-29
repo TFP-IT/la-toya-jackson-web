@@ -1,4 +1,11 @@
-import ApexCharts from 'apexcharts';
+// Import only the chart types used below; the full 'apexcharts' bundle is about 1 MB.
+import ApexCharts from 'apexcharts/core';
+import 'apexcharts/area';
+import 'apexcharts/bar';
+import 'apexcharts/candlestick';
+import 'apexcharts/donut';
+import 'apexcharts/radialBar';
+import 'apexcharts/features/legend';
 
 const isDark = () => document.documentElement.classList.contains('dark');
 

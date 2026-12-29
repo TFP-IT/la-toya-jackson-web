@@ -1032,6 +1032,16 @@ main table td button[type="submit"].dark\:bg-white\/5 {
   box-shadow: 0 4px 10px -4px rgba(100, 116, 139, 0.5);
 }
 
+/* <x-ui.icon-action> submit buttons whose form matches none of the rules above */
+main table td button[type="submit"][data-tone="danger"] {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+}
+main table td button[type="submit"][data-tone="success"] {
+  background: #10b981 !important;
+  color: #ffffff !important;
+}
+
 /* Table action icons stay crisp white */
 main table td button[type="submit"] svg,
 main table td a[href*="/edit"] svg,
