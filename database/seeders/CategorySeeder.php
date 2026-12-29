@@ -28,14 +28,6 @@ class CategorySeeder extends Seeder
                 'description' => 'Prestige tier gowns and evening pieces.',
                 'children' => ['Gowns', 'Evening Wear'],
             ],
-            'Accessories' => [
-                'description' => 'Eyewear, bags and finishing pieces to complete the look.',
-                'children' => ['Bags', 'Glasses', 'Scarves', 'Caps'],
-            ],
-            'Footwear' => [
-                'description' => 'Italian-crafted boots, heels and everyday sneakers.',
-                'children' => ['Shoes', 'Boots'],
-            ],
         ];
 
         $ids = [];
@@ -61,9 +53,6 @@ class CategorySeeder extends Seeder
             'LTJ-FAST-002' => 'Trench Coats',
             'LTJ-FAST-003' => 'Hoodies',
             'LTJ-FAST-004' => 'Trousers',
-            'LTJ-FAST-005' => 'Glasses',
-            'LTJ-FAST-006' => 'Bags',
-            'LTJ-FAST-007' => 'Shoes',
             'LTJ-PRES-001' => 'Blazers',
             'LTJ-PRES-002' => 'Gowns',
         ];

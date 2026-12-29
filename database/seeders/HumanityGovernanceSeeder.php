@@ -14,7 +14,7 @@ class HumanityGovernanceSeeder extends Seeder
     public function run(): void
     {
         $territories = [
-            ['name' => 'Kenya', 'region' => 'East Africa', 'partner' => 'Kenya Essential Footwear Network'],
+            ['name' => 'Kenya', 'region' => 'East Africa', 'partner' => 'Kenya Essential Clothing Network'],
             ['name' => 'Tanzania', 'region' => 'East Africa', 'partner' => 'Tanzania Community Apparel Trust'],
             ['name' => 'Uganda', 'region' => 'East Africa', 'partner' => 'Uganda Youth Threads Initiative'],
             ['name' => 'Bangladesh', 'region' => 'South Asia', 'partner' => 'Bengal Dignity Relief Collective'],
@@ -35,14 +35,11 @@ class HumanityGovernanceSeeder extends Seeder
         }
 
         $rules = [
-            ['purchased_category' => 'Shoes', 'donated_item_category' => 'One pair of essential shoes', 'estimated_cost_min' => 4.00, 'estimated_cost_max' => 7.00],
             ['purchased_category' => 'T-shirt', 'donated_item_category' => 'One essential T-shirt', 'estimated_cost_min' => 2.00, 'estimated_cost_max' => 3.00],
             ['purchased_category' => 'Shirt', 'donated_item_category' => 'One essential shirt', 'estimated_cost_min' => 3.00, 'estimated_cost_max' => 5.00],
             ['purchased_category' => 'Dress', 'donated_item_category' => 'One essential dress', 'estimated_cost_min' => 4.00, 'estimated_cost_max' => 6.00],
             ['purchased_category' => 'Complete clothing set', 'donated_item_category' => 'One essential clothing set', 'estimated_cost_min' => 6.00, 'estimated_cost_max' => 10.00],
             ['purchased_category' => 'Winter jacket', 'donated_item_category' => 'One appropriate warm garment', 'estimated_cost_min' => 7.00, 'estimated_cost_max' => 12.00],
-            ['purchased_category' => 'School bag', 'donated_item_category' => 'One school bag for a child', 'estimated_cost_min' => 3.00, 'estimated_cost_max' => 5.00],
-            ['purchased_category' => 'Handbag', 'donated_item_category' => 'One practical bag for a beneficiary', 'estimated_cost_min' => 3.00, 'estimated_cost_max' => 5.00],
             ['purchased_category' => 'PRESTIGE product', 'donated_item_category' => 'Enhanced essential contribution bundle', 'estimated_cost_min' => 10.00, 'estimated_cost_max' => 25.00],
         ];
 

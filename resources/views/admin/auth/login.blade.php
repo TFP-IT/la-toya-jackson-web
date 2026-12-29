@@ -24,7 +24,7 @@
     <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-theme-lg dark:border-gray-800 dark:bg-white/3 sm:p-10"
         x-data="{ show: false }">
         <div class="mb-6 text-center">
-            <div class="mx-auto flex size-[95px] items-center justify-center rounded-2xl p-1.5 shadow-theme-md"
+            <div class="mx-auto flex size-12 items-center justify-center rounded-xl p-1.5 shadow-theme-md"
                  style="background: linear-gradient(135deg, #d8ab4e 0%, #b88425 55%, #996a18 100%); box-shadow: 0 10px 22px -8px rgba(184, 132, 37, 0.6);">
                 <img src="{{ asset('admin-assets/img/logo.png') }}"
                      alt="La Toya Jackson"

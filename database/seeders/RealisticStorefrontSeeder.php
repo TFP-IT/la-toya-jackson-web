@@ -40,6 +40,7 @@ class RealisticStorefrontSeeder extends Seeder
         $members = $this->seedMembersAndAddresses();
         $meta = $this->seedCatalogMetadata();
         $products = $this->seedAdditionalProductsAndVariants($meta);
+        $this->seedProductVariants($products, $meta);
         $this->seedReviewsCouponsAndWishlists($members, $products);
         $this->seedRunwayAndCreatorEcosystem($members, $products);
         $this->seedAuctionsAndExchanges($members, $products);
@@ -242,8 +243,7 @@ class RealisticStorefrontSeeder extends Seeder
             ['name' => 'M', 'sort_order' => 2],
             ['name' => 'L', 'sort_order' => 3],
             ['name' => 'XL', 'sort_order' => 4],
-            ['name' => 'One Size', 'sort_order' => 5],
-            ['name' => 'EU 39', 'sort_order' => 6],
+            ['name' => 'XXL', 'sort_order' => 5],
         ];
 
         $sizes = [];
@@ -290,126 +290,6 @@ class RealisticStorefrontSeeder extends Seeder
 
         $newProducts = [
             [
-                'sku' => 'LTJ-FAST-008',
-                'collection_id' => $every45?->id,
-                'brand_id' => $meta['brands']['la-toya-fast']->id,
-                'category_id' => $cats['Glasses'] ?? null,
-                'name' => 'Amber Pilot Atelier Aviators',
-                'slug' => 'amber-pilot-atelier-aviators',
-                'description' => 'Ultra-light brushed gold titanium aviator frames paired with UV400 warm amber gradient lenses.',
-                'tier' => 'fast',
-                'base_price' => 54.00,
-                'min_bargain_price' => 49.00,
-                'auto_accept_bargain_price' => 51.00,
-                'is_customizable' => false,
-                'is_featured' => true,
-                'stock_qty' => 115,
-                'brand_locked_config' => ['frame' => 'Titanium Gold Alloy', 'lens' => 'CR-39 Amber UV400'],
-                'customizable_zones_config' => [],
-                'variant_sizes' => ['One Size'],
-                'variant_colors' => ['Champagne', 'Obsidian'],
-            ],
-            [
-                'sku' => 'LTJ-FAST-009',
-                'collection_id' => $every45?->id,
-                'brand_id' => $meta['brands']['maison-atelier']->id,
-                'category_id' => $cats['Glasses'] ?? null,
-                'name' => 'Sculpted Tortoise Cat-Eye Sunglasses',
-                'slug' => 'sculpted-tortoise-cat-eye-sunglasses',
-                'description' => 'Sharp sculptural cat-eye profile crafted from Italian bio-acetate with discreet temple monogram.',
-                'tier' => 'fast',
-                'base_price' => 48.00,
-                'min_bargain_price' => 44.00,
-                'auto_accept_bargain_price' => 46.00,
-                'is_customizable' => false,
-                'is_featured' => false,
-                'stock_qty' => 90,
-                'brand_locked_config' => ['material' => 'Italian Bio-Acetate', 'hinge' => 'Brushed Brass 5-Barrel'],
-                'customizable_zones_config' => [],
-                'variant_sizes' => ['One Size'],
-                'variant_colors' => ['Espresso', 'Blush Rose'],
-            ],
-            [
-                'sku' => 'LTJ-FAST-010',
-                'collection_id' => $every45?->id,
-                'brand_id' => $meta['brands']['maison-atelier']->id,
-                'category_id' => $cats['Bags'] ?? null,
-                'name' => 'Champagne Box Evening Clutch',
-                'slug' => 'champagne-box-evening-clutch',
-                'description' => 'Compact satin-lined structured clutch fitted with detachable brushed-gold chain strap and clasp.',
-                'tier' => 'fast',
-                'base_price' => 118.00,
-                'min_bargain_price' => 107.00,
-                'auto_accept_bargain_price' => 112.00,
-                'is_customizable' => true,
-                'is_featured' => true,
-                'stock_qty' => 64,
-                'brand_locked_config' => ['hardware' => '24k-Plated Champagne Clasp', 'lining' => 'Tone-on-Tone Silk Satin'],
-                'customizable_zones_config' => [['zone' => 'monogram', 'label' => 'Engraved Clasp Plate', 'options' => ['Initials', 'None']]],
-                'variant_sizes' => ['One Size'],
-                'variant_colors' => ['Champagne', 'Crimson'],
-            ],
-            [
-                'sku' => 'LTJ-FAST-011',
-                'collection_id' => $every45?->id,
-                'brand_id' => $meta['brands']['la-toya-fast']->id,
-                'category_id' => $cats['Bags'] ?? null,
-                'name' => 'Obsidian Crossbody Camera Bag',
-                'slug' => 'obsidian-crossbody-camera-bag',
-                'description' => 'Everyday full-grain pebble leather crossbody featuring double zip compartments and foil-stamped strap.',
-                'tier' => 'fast',
-                'base_price' => 92.00,
-                'min_bargain_price' => 83.00,
-                'auto_accept_bargain_price' => 87.00,
-                'is_customizable' => true,
-                'is_featured' => false,
-                'stock_qty' => 108,
-                'brand_locked_config' => ['leather' => 'Full-Grain Pebble Calfskin', 'strap' => 'Adjustable Detachable Web'],
-                'customizable_zones_config' => [['zone' => 'monogram', 'label' => 'Embossed Patch', 'options' => ['Gold Foil', 'Blind Deboss']]],
-                'variant_sizes' => ['One Size'],
-                'variant_colors' => ['Obsidian', 'Espresso'],
-            ],
-            [
-                'sku' => 'LTJ-FAST-012',
-                'collection_id' => $every45?->id,
-                'brand_id' => $meta['brands']['la-toya-fast']->id,
-                'category_id' => $cats['Shoes'] ?? null,
-                'name' => 'White Everyday Leather Sneakers',
-                'slug' => 'white-everyday-leather-sneakers',
-                'description' => 'Minimal court-inspired leather sneaker finished with tonal stitched cupsole and gold heel tab.',
-                'tier' => 'fast',
-                'base_price' => 72.00,
-                'min_bargain_price' => 65.00,
-                'auto_accept_bargain_price' => 68.00,
-                'is_customizable' => false,
-                'is_featured' => true,
-                'stock_qty' => 130,
-                'brand_locked_config' => ['upper' => 'Supple Calfskin Leather', 'sole' => 'Natural Rubber Cupsole'],
-                'customizable_zones_config' => [],
-                'variant_sizes' => ['EU 39'],
-                'variant_colors' => ['Ivory', 'Champagne'],
-            ],
-            [
-                'sku' => 'LTJ-FAST-013',
-                'collection_id' => $every45?->id,
-                'brand_id' => $meta['brands']['maison-atelier']->id,
-                'category_id' => $cats['Shoes'] ?? null,
-                'name' => 'Espresso Sculpted Slingback Heels',
-                'slug' => 'espresso-sculpted-slingback-heels',
-                'description' => 'Pointed-toe Italian leather slingback resting on a balanced 65mm architectural lacquer heel.',
-                'tier' => 'fast',
-                'base_price' => 128.00,
-                'min_bargain_price' => 116.00,
-                'auto_accept_bargain_price' => 122.00,
-                'is_customizable' => false,
-                'is_featured' => false,
-                'stock_qty' => 58,
-                'brand_locked_config' => ['heel' => '65mm Architectural Heel', 'sole' => 'Italian Buffed Leather'],
-                'customizable_zones_config' => [],
-                'variant_sizes' => ['EU 39'],
-                'variant_colors' => ['Espresso', 'Crimson'],
-            ],
-            [
                 'sku' => 'LTJ-FAST-014',
                 'collection_id' => $every45?->id,
                 'brand_id' => $meta['brands']['la-toya-fast']->id,
@@ -426,8 +306,6 @@ class RealisticStorefrontSeeder extends Seeder
                 'stock_qty' => 160,
                 'brand_locked_config' => ['fabric' => 'Belgian Washed Flax Linen', 'waist' => 'High-Rise Tailored Tab'],
                 'customizable_zones_config' => [],
-                'variant_sizes' => ['XS', 'S', 'M', 'L'],
-                'variant_colors' => ['Ivory'],
             ],
             [
                 'sku' => 'LTJ-FAST-015',
@@ -446,8 +324,6 @@ class RealisticStorefrontSeeder extends Seeder
                 'stock_qty' => 105,
                 'brand_locked_config' => ['lining' => 'Breathable Bemberg Cupro', 'lapel' => 'Peak Structured Lapel'],
                 'customizable_zones_config' => [['zone' => 'colorway', 'label' => 'Twill Shade', 'options' => ['#A7D7C5', '#F2B8C6', '#111115']]],
-                'variant_sizes' => ['S', 'M', 'L'],
-                'variant_colors' => ['Sage Mint'],
             ],
             [
                 'sku' => 'LTJ-PRES-003',
@@ -466,17 +342,12 @@ class RealisticStorefrontSeeder extends Seeder
                 'stock_qty' => 18,
                 'brand_locked_config' => ['atelier' => 'Milan Couture House', 'passport' => 'Embedded RFID/NFC Seal'],
                 'customizable_zones_config' => [['zone' => 'monogram', 'label' => 'Interior Label Engraving', 'options' => ['Custom Name', 'Edition Number']]],
-                'variant_sizes' => ['S', 'M', 'L'],
-                'variant_colors' => ['Crimson', 'Obsidian'],
             ],
         ];
 
         $products = Product::all()->keyBy('sku')->all();
 
         foreach ($newProducts as $entry) {
-            $variantSizes = $entry['variant_sizes'];
-            $variantColors = $entry['variant_colors'];
-            unset($entry['variant_sizes'], $entry['variant_colors']);
 
             $product = Product::updateOrCreate(
                 ['sku' => $entry['sku']],
@@ -488,30 +359,6 @@ class RealisticStorefrontSeeder extends Seeder
                 ]
             );
 
-            foreach ($variantSizes as $sName) {
-                foreach ($variantColors as $cName) {
-                    $sizeModel = $meta['sizes'][$sName] ?? null;
-                    $colorModel = $meta['colors'][$cName] ?? null;
-                    if (! $sizeModel || ! $colorModel) {
-                        continue;
-                    }
-
-                    $sku = strtoupper($product->sku.'-'.str_replace(' ', '', $sName).'-'.substr($cName, 0, 3));
-                    ProductVariant::firstOrCreate(
-                        [
-                            'product_id' => $product->id,
-                            'size_id' => $sizeModel->id,
-                            'color_id' => $colorModel->id,
-                        ],
-                        [
-                            'sku' => $sku,
-                            'price_adjustment' => 0.00,
-                            'stock_qty' => 14,
-                        ]
-                    );
-                }
-            }
-
             $products[$product->sku] = $product;
         }
 
@@ -520,6 +367,54 @@ class RealisticStorefrontSeeder extends Seeder
         Product::where('tier', 'fast')->whereNull('brand_id')->update(['brand_id' => $meta['brands']['la-toya-fast']->id]);
 
         return $products;
+    }
+
+    /**
+     * Give every garment the full size run in each of its colorways.
+     *
+     * @param  array<string, Product>  $products
+     * @param  array{sizes: array<string, Size>, colors: array<string, Color>}  $meta
+     */
+    private function seedProductVariants(array $products, array $meta): void
+    {
+        $colorways = [
+            'LTJ-FAST-001' => ['Obsidian', 'Slate Navy', 'Ivory'],
+            'LTJ-FAST-002' => ['Obsidian', 'Champagne', 'Slate Navy'],
+            'LTJ-FAST-003' => ['Obsidian', 'Ivory', 'Espresso'],
+            'LTJ-FAST-004' => ['Obsidian', 'Espresso', 'Slate Navy'],
+            'LTJ-FAST-014' => ['Ivory', 'Champagne', 'Sage Mint'],
+            'LTJ-FAST-015' => ['Sage Mint', 'Blush Rose', 'Obsidian'],
+            'LTJ-PRES-001' => ['Crimson', 'Obsidian'],
+            'LTJ-PRES-002' => ['Ivory', 'Champagne'],
+            'LTJ-PRES-003' => ['Crimson', 'Obsidian'],
+        ];
+        $sizeNames = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
+        foreach ($colorways as $productSku => $colorNames) {
+            if (! isset($products[$productSku])) {
+                continue;
+            }
+
+            $product = $products[$productSku];
+            $stockPerVariant = max(1, intdiv($product->stock_qty, count($sizeNames) * count($colorNames)));
+
+            foreach ($sizeNames as $sizeName) {
+                foreach ($colorNames as $colorName) {
+                    ProductVariant::firstOrCreate(
+                        [
+                            'product_id' => $product->id,
+                            'size_id' => $meta['sizes'][$sizeName]->id,
+                            'color_id' => $meta['colors'][$colorName]->id,
+                        ],
+                        [
+                            'sku' => strtoupper($productSku.'-'.$sizeName.'-'.substr($colorName, 0, 3)),
+                            'price_adjustment' => 0.00,
+                            'stock_qty' => $stockPerVariant,
+                        ]
+                    );
+                }
+            }
+        }
     }
 
     /**
@@ -545,17 +440,8 @@ class RealisticStorefrontSeeder extends Seeder
         );
 
         $reviews = [
-            ['LTJ-FAST-008', 'kenji', 5, 'Featherlight gold frames', 'Wears comfortably all day without pinching at the bridge.'],
-            ['LTJ-FAST-008', 'tariq', 5, 'Clean amber gradient', 'Sharp visibility in bright sunlight and sleek champagne temple pins.'],
-            ['LTJ-FAST-009', 'camille', 5, 'Chic sculpted profile', 'Elevated my denim and blazer pairing instantly.'],
-            ['LTJ-FAST-010', 'elena', 5, 'Evening-ready hardware', 'The champagne clasp feels unmistakably architectural.'],
-            ['LTJ-FAST-010', 'maya', 4, 'Compact yet practical', 'Fits phone, cards, and lipstick easily with secure closure.'],
-            ['LTJ-FAST-011', 'amara', 5, 'Everyday travel staple', 'Smooth pebbled leather that keeps its crisp shape.'],
-            ['LTJ-FAST-012', 'kenji', 5, 'Soft out of the box', 'Zero break-in needed — ideal for long city walks.'],
-            ['LTJ-FAST-012', 'camille', 4, 'Minimal heel accent', 'Subtle champagne detail pairs cleanly with tailored trousers.'],
-            ['LTJ-FAST-013', 'elena', 5, 'Balanced 65mm heel', 'Confident stride and rich espresso lacquer finish.'],
             ['LTJ-FAST-014', 'maya', 5, 'Airy linen drape', 'Tailored front pleats hold nicely even in warm weather.'],
-            ['LTJ-FAST-014', 'amara', 5, 'Effortless wide leg', 'Length hits right over sneakers or ankle boots.'],
+            ['LTJ-FAST-014', 'amara', 5, 'Effortless wide leg', 'Length hits right over sneakers or boots.'],
             ['LTJ-FAST-015', 'camille', 5, 'Fresh mint tone', 'Relaxed silhouette that elevates monochrome basics.'],
             ['LTJ-FAST-015', 'tariq', 4, 'Structured shoulders', 'Cupro lining breathes well during evening wear.'],
             ['LTJ-PRES-003', 'elena', 5, 'Showstopping crimson cut', 'Milanese shoulder work and silk drape justify every detail.'],
@@ -583,9 +469,6 @@ class RealisticStorefrontSeeder extends Seeder
 
         $wishlistPairs = [
             ['maya', 'LTJ-PRES-003'],
-            ['maya', 'LTJ-FAST-010'],
-            ['elena', 'LTJ-FAST-008'],
-            ['kenji', 'LTJ-FAST-012'],
             ['tariq', 'LTJ-FAST-002'],
             ['camille', 'LTJ-FAST-015'],
             ['amara', 'LTJ-FAST-014'],
@@ -614,18 +497,15 @@ class RealisticStorefrontSeeder extends Seeder
             [
                 'collection_id' => $every45?->id,
                 'product_id' => $products['LTJ-PRES-003']->id ?? null,
-                'subtitle' => 'Structured crimson suiting styled with ivory boots and amber eyewear.',
+                'subtitle' => 'Structured crimson suiting styled with a wide-leg linen trouser.',
                 'media_url' => 'look://crystal-veil',
                 'media_type' => 'image',
                 'category_tag' => 'clothes',
                 'sort_order' => 4,
                 'is_active' => true,
                 'hotspots' => [
-                    ['zone' => 'glasses', 'label' => 'Glasses', 'x' => 50, 'y' => 17, 'sku' => 'LTJ-FAST-008'],
                     ['zone' => 'clothes', 'label' => 'Clothes', 'x' => 44, 'y' => 38, 'sku' => 'LTJ-PRES-003'],
-                    ['zone' => 'bags', 'label' => 'Bags', 'x' => 65, 'y' => 55, 'sku' => 'LTJ-FAST-010'],
                     ['zone' => 'pants', 'label' => 'Pants', 'x' => 47, 'y' => 70, 'sku' => 'LTJ-FAST-014'],
-                    ['zone' => 'shoes', 'label' => 'Shoes', 'x' => 52, 'y' => 89, 'sku' => 'LTJ-FAST-012'],
                 ],
             ]
         );
@@ -660,16 +540,6 @@ class RealisticStorefrontSeeder extends Seeder
                 'status' => 'pending_review',
                 'votes' => 288,
                 'notes' => 'Strong momentum from Middle East styling poll.',
-            ],
-            [
-                'code' => 'LTJ-CD-00006',
-                'member' => 'kenji',
-                'sku' => 'LTJ-FAST-010',
-                'title' => 'Aoyama Gold Frame Clutch',
-                'payload' => ['monogram' => 'Initials', 'chain_finish' => 'Brushed Gold', 'lining' => 'Crimson Satin'],
-                'status' => 'pending_review',
-                'votes' => 215,
-                'notes' => 'Clean evening hardware concept.',
             ],
         ];
 
@@ -732,16 +602,6 @@ class RealisticStorefrontSeeder extends Seeder
                 'days_left' => 7,
                 'bids' => [['maya', 1420.00], ['amara', 1500.00], ['tariq', 1580.00]],
             ],
-            [
-                'sku' => 'LTJ-FAST-010',
-                'title' => 'Prototype #00 — Champagne Box Clutch (Gold Hardware)',
-                'starting_bid' => 260.00,
-                'reserve_price' => 350.00,
-                'current_bid' => 320.00,
-                'status' => 'active',
-                'days_left' => 2,
-                'bids' => [['camille', 275.00], ['maya', 300.00], ['elena', 320.00]],
-            ],
         ];
 
         foreach ($auctionsData as $entry) {
@@ -788,36 +648,25 @@ class RealisticStorefrontSeeder extends Seeder
         $exchanges = [
             [
                 'seller' => 'kenji',
-                'sku' => 'LTJ-FAST-008',
-                'target_sku' => 'LTJ-FAST-009',
+                'sku' => 'LTJ-FAST-014',
+                'target_sku' => 'LTJ-FAST-004',
                 'type' => 'swap',
                 'asking_price' => null,
                 'credit_amount' => 0.00,
                 'condition' => 'mint',
-                'desc' => 'Worn once indoors. Happy to swap for Tortoise Cat-Eye frames.',
+                'desc' => 'Worn once indoors. Happy to swap for the Citizen Pleated Trouser.',
                 'status' => 'active',
             ],
             [
                 'seller' => 'tariq',
-                'sku' => 'LTJ-FAST-011',
+                'sku' => 'LTJ-FAST-015',
                 'target_sku' => null,
                 'type' => 'resale',
-                'asking_price' => 74.00,
+                'asking_price' => 68.00,
                 'credit_amount' => 0.00,
                 'condition' => 'excellent',
-                'desc' => 'Includes dust bag, authenticity tag, and extra crossbody strap.',
+                'desc' => 'Includes garment bag and authenticity tag.',
                 'status' => 'active',
-            ],
-            [
-                'seller' => 'camille',
-                'sku' => 'LTJ-FAST-012',
-                'target_sku' => 'LTJ-FAST-013',
-                'type' => 'trade_in',
-                'asking_price' => null,
-                'credit_amount' => 50.40,
-                'condition' => 'mint',
-                'desc' => 'Unworn EU 39 sneakers submitted for credit toward Slingback Heels.',
-                'status' => 'pending_review',
             ],
         ];
 
@@ -859,7 +708,7 @@ class RealisticStorefrontSeeder extends Seeder
                 'partner' => 'Bengal Dignity Relief Collective',
                 'donated_item' => 'Essential Cotton Shirt Set',
                 'impact_status' => 'verified',
-                'items' => [['LTJ-FAST-014', 1, 64.00, 'MR'], ['LTJ-FAST-008', 1, 54.00, null]],
+                'items' => [['LTJ-FAST-014', 1, 64.00, 'MR']],
             ],
             [
                 'order_number' => 'LTJ-ORD-20261209',
@@ -868,9 +717,9 @@ class RealisticStorefrontSeeder extends Seeder
                 'impact_code' => 'LTJ-HUM-000104',
                 'territory' => 'Tanzania',
                 'partner' => 'Tanzania Community Apparel Trust',
-                'donated_item' => 'Essential Footwear Pair',
+                'donated_item' => 'One essential clothing set',
                 'impact_status' => 'verified',
-                'items' => [['LTJ-FAST-012', 1, 72.00, null]],
+                'items' => [['LTJ-FAST-004', 1, 190.00, null]],
             ],
             [
                 'order_number' => 'LTJ-ORD-20261222',
@@ -879,9 +728,9 @@ class RealisticStorefrontSeeder extends Seeder
                 'impact_code' => 'LTJ-HUM-000105',
                 'territory' => 'Uganda',
                 'partner' => 'Uganda Youth Threads Initiative',
-                'donated_item' => 'School Bag & Uniform Kit',
+                'donated_item' => 'School Uniform Kit',
                 'impact_status' => 'procured',
-                'items' => [['LTJ-FAST-010', 1, 118.00, 'ARIA'], ['LTJ-FAST-015', 1, 89.00, null]],
+                'items' => [['LTJ-FAST-015', 1, 89.00, 'ARIA']],
             ],
             [
                 'order_number' => 'LTJ-ORD-20261227',
@@ -979,7 +828,6 @@ class RealisticStorefrontSeeder extends Seeder
         $passports = [
             ['LTJ-PASS-PRES-002-0001', 'LTJ-PRES-002', 'elena', 'RFID-08B9C2D4E1', 'NFC-LTJ-C2D4E1F9A0B3', 'Italy', null],
             ['LTJ-PASS-PRES-003-0001', 'LTJ-PRES-003', 'elena', 'RFID-12F7A3E9B4', 'NFC-LTJ-7A3E9B4C1D2E', 'Italy', $createdOrders['LTJ-ORD-20261227']->id ?? null],
-            ['LTJ-PASS-FAST-010-0001', 'LTJ-FAST-010', 'creator', 'RFID-55D1C8A2F0', 'NFC-LTJ-1C8A2F0E9B7D', 'France', $createdOrders['LTJ-ORD-20261222']->id ?? null],
         ];
 
         foreach ($passports as [$qr, $sku, $designerKey, $rfid, $nfc, $origin, $orderId]) {
@@ -1007,11 +855,11 @@ class RealisticStorefrontSeeder extends Seeder
     private function seedCommunityAndGovernance(array $members): void
     {
         $posts = [
-            ['maya', 'My LTJ Look', 'Styling the Mint Blazer over Sand Linen', 'Tried the oversized mint blazer over wide-leg linen trousers with amber aviators for a Dhaka gallery opening — breathable and effortlessly sharp.', 48],
-            ['elena', 'Design the Next 45', 'Should Drop 02 introduce structured leather belts?', 'Hearing strong demand from Milan buyers for brushed champagne signet belts matching the Crimson Suit hardware.', 73],
+            ['maya', 'My LTJ Look', 'Styling the Mint Blazer over Sand Linen', 'Tried the oversized mint blazer over wide-leg linen trousers for a Dhaka gallery opening — breathable and effortlessly sharp.', 48],
+            ['elena', 'Design the Next 45', 'Should Drop 02 introduce structured fabric belts?', 'Hearing strong demand from Milan buyers for crimson wool-silk belts matching the Crimson Suit.', 73],
             ['kenji', 'My City, My Fashion', 'Rain-testing the Horizon Trench in Tokyo', 'A full commute in Shibuya rain and the water-repellent gabardine beaded cleanly. Sizing down one step gives a sleeker lapel fall.', 61],
-            ['amara', 'Fashion Without Borders', 'Minimal tailoring notes from Dubai Design District', 'Mixing cool sage mint outerwear with ivory leather sneakers brings quiet tailoring to warm daytime meetings.', 39],
-            ['tariq', 'Campus Fashion League', 'Custom engraving gift idea for graduation', 'Added custom initials to the Champagne Box Clutch clasp plate — came out understated and crisp.', 27],
+            ['amara', 'Fashion Without Borders', 'Minimal tailoring notes from Dubai Design District', 'Mixing cool sage mint outerwear with ivory linen trousers brings quiet tailoring to warm daytime meetings.', 39],
+            ['tariq', 'Campus Fashion League', 'Custom engraving gift idea for graduation', 'Added custom initials to the Crimson Suit interior label — came out understated and crisp.', 27],
             ['camille', 'Fashion for Humanity', 'Tracking my order impact ID in real time', 'Loved seeing the Buy One, Give One allocation update immediately from allocated to verified without exploiting beneficiary photos.', 84],
         ];
 
@@ -1035,12 +883,6 @@ class RealisticStorefrontSeeder extends Seeder
                 'topic' => 'collection',
                 'options' => ['Velvet Cherry Crimson', 'Desert Champagne Sand', 'Emerald Atelier Silk', 'Periwinkle Dusk'],
                 'votes' => ['maya' => 0, 'elena' => 0, 'kenji' => 1, 'tariq' => 2, 'camille' => 0, 'amara' => 1],
-            ],
-            [
-                'question' => 'Which accessory should enter personalization engraving next?',
-                'topic' => 'atelier',
-                'options' => ['Titanium Aviator Temples', 'Italian Silk Scarves', 'Structured Leather Belts'],
-                'votes' => ['maya' => 2, 'elena' => 0, 'kenji' => 0, 'tariq' => 2, 'camille' => 1],
             ],
             [
                 'question' => 'Preferred flagship pop-up city for Autumn 2027?',
@@ -1110,9 +952,7 @@ class RealisticStorefrontSeeder extends Seeder
 
         $factories = [
             ['name' => 'Atelier Sartoria Milano', 'country' => 'Italy', 'specialty' => 'Prestige Couture Tailoring', 'target_allocation_pct' => 25],
-            ['name' => 'Bengal Heritage Knitworks', 'country' => 'Bangladesh', 'specialty' => 'Organic Fleece & Linen', 'target_allocation_pct' => 35],
-            ['name' => 'Porto Footwear Guild', 'country' => 'Portugal', 'specialty' => 'Hand-Lasted Leather Footwear', 'target_allocation_pct' => 20],
-            ['name' => 'Kyoto Acetate Studio', 'country' => 'Japan', 'specialty' => 'Titanium & Bio-Acetate Eyewear', 'target_allocation_pct' => 20],
+            ['name' => 'Bengal Heritage Knitworks', 'country' => 'Bangladesh', 'specialty' => 'Organic Fleece & Linen', 'target_allocation_pct' => 75],
         ];
 
         foreach ($factories as $factory) {
@@ -1123,9 +963,6 @@ class RealisticStorefrontSeeder extends Seeder
             ['sku' => 'MAT-SILK-001', 'name' => 'Como Silk Charmeuse 22mm', 'category' => 'fabric', 'stock_days_coverage' => 75, 'unit' => 'meters', 'quantity_on_hand' => 420.00],
             ['sku' => 'MAT-COT-520', 'name' => '520gsm Organic Loopback Cotton', 'category' => 'fabric', 'stock_days_coverage' => 90, 'unit' => 'meters', 'quantity_on_hand' => 1180.00],
             ['sku' => 'MAT-LIN-014', 'name' => 'Belgian Washed Flax Linen', 'category' => 'fabric', 'stock_days_coverage' => 65, 'unit' => 'meters', 'quantity_on_hand' => 640.00],
-            ['sku' => 'MAT-LTH-010', 'name' => 'Full-Grain Italian Pebble Calfskin', 'category' => 'leather', 'stock_days_coverage' => 50, 'unit' => 'hides', 'quantity_on_hand' => 145.00],
-            ['sku' => 'MAT-ACE-008', 'name' => 'Mazzucchelli Bio-Acetate Sheet', 'category' => 'eyewear', 'stock_days_coverage' => 80, 'unit' => 'sheets', 'quantity_on_hand' => 310.00],
-            ['sku' => 'MAT-HW-24K', 'name' => 'Brushed Champagne Gold Clasp Hardware', 'category' => 'hardware', 'stock_days_coverage' => 110, 'unit' => 'pieces', 'quantity_on_hand' => 960.00],
         ];
 
         foreach ($materials as $material) {
