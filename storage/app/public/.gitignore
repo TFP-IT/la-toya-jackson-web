@@ -1,2 +1,8 @@
 *
 !.gitignore
+!products/
+!products/**
+!runway/
+!runway/**
+!brands/
+!brands/**

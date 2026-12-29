@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <rect width="240" height="240" rx="48" fill="#2E2118"/>
+  <rect x="18" y="18" width="204" height="204" rx="34" fill="none" stroke="#D5AA52" stroke-width="2" stroke-opacity="0.45"/>
+  <text x="120" y="128" text-anchor="middle" font-family="Georgia, serif" font-size="76" font-weight="600" letter-spacing="4" fill="#D5AA52">LF</text>
+  <text x="120" y="178" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="4" fill="#D5AA52" opacity="0.82">LA TOYA FAST</text>
+</svg>
