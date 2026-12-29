@@ -83,11 +83,20 @@ class ProductController extends Controller
                     $gallery[] = $paths[] = $file->store('products', 'public');
                 }
 
+                $sizeChart = $request->hasFile('size_chart') ? $request->file('size_chart')->store('products', 'public') : null;
+                if ($sizeChart) {
+                    $paths[] = $sizeChart;
+                }
+
+                $colorImages = $this->colorImages($request, [], $variantRows, $paths);
+
                 $product = Product::create([
                     ...$this->attributes($request, $data, $variantRows),
                     'slug' => Str::slug($data['name']).'-'.Str::lower(Str::random(4)),
                     'thumbnail_path' => $thumbnail,
                     'gallery' => $gallery ?: null,
+                    'size_chart_path' => $sizeChart,
+                    'color_images' => $colorImages,
                     'min_bargain_price' => $request->boolean('enable_bargain', true) ? $this->bargainFloor($data) : null,
                     'status' => ($data['publish'] ?? 'publish') === 'unpublish' ? 'draft' : 'active',
                 ]);
@@ -122,15 +131,23 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:20000'],
             'tier' => ['required', 'in:fast,prestige'],
-            'unit' => ['nullable', 'string', 'max:30'],
-            'min_qty' => ['nullable', 'integer', 'min:1', 'max:1000'],
-            'barcode' => ['nullable', 'string', 'max:64'],
+            'gender' => ['nullable', Rule::in(array_keys(Product::GENDERS))],
+            'fit' => ['nullable', Rule::in(array_keys(Product::FITS))],
+            'fabric' => ['nullable', 'string', 'max:255'],
+            'care_instructions' => ['nullable', 'string', 'max:2000'],
+            'country_of_origin' => ['nullable', 'string', 'max:100'],
+            'model_info' => ['nullable', 'string', 'max:255'],
+            'size_chart' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_size_chart' => ['nullable', 'boolean'],
+            'color_images' => ['nullable', 'array'],
+            'color_images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_color_images' => ['nullable', 'array'],
+            'remove_color_images.*' => ['integer'],
             'tags' => ['nullable', 'string', 'max:1000'],
 
             'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'gallery' => ['nullable', 'array', 'max:8'],
             'gallery.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'video_url' => ['nullable', 'url', 'max:255'],
             'remove_thumbnail' => ['nullable', 'boolean'],
             'remove_gallery' => ['nullable', 'array'],
             'remove_gallery.*' => ['string'],
@@ -142,8 +159,6 @@ class ProductController extends Controller
             'discount_ends_at' => ['nullable', 'date', 'after_or_equal:discount_starts_at'],
 
             'stock_qty' => ['nullable', 'integer', 'min:0'],
-            'low_stock_qty' => ['nullable', 'integer', 'min:0'],
-            'stock_visibility' => ['nullable', 'in:quantity,text,hide'],
 
             'variants' => ['nullable', 'array', 'max:200'],
             'variants.*.size_id' => ['nullable', 'exists:sizes,id'],
@@ -154,16 +169,9 @@ class ProductController extends Controller
 
             'is_customizable' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],
-            'is_refundable' => ['nullable', 'boolean'],
             'enable_bargain' => ['nullable', 'boolean'],
             'is_exchangeable' => ['nullable', 'boolean'],
             'exchange_credit_pct' => ['nullable', 'integer', 'min:10', 'max:100'],
-
-            'cash_on_delivery' => ['nullable', 'boolean'],
-            'shipping_type' => ['nullable', 'in:free,flat_rate'],
-            'flat_shipping_cost' => ['nullable', 'numeric', 'min:0'],
-            'est_shipping_days' => ['nullable', 'integer', 'min:1', 'max:365'],
-            'warranty_note' => ['nullable', 'string', 'max:2000'],
 
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:320'],
@@ -179,7 +187,60 @@ class ProductController extends Controller
             throw ValidationException::withMessages(['discount' => 'A flat discount cannot exceed the base price.']);
         }
 
+        $this->ensurePublishable($request, $data, $product);
+
         return $data;
+    }
+
+    /**
+     * A product that goes live needs a category and at least one image.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function ensurePublishable(Request $request, array $data, ?Product $product): void
+    {
+        $publish = $data['publish'] ?? null;
+        $isPublishing = $product ? $publish === 'publish' : $publish !== 'unpublish';
+
+        if (! $isPublishing) {
+            return;
+        }
+
+        $keepsThumbnail = $product?->thumbnail_path && ! $request->boolean('remove_thumbnail');
+        $keepsGallery = array_diff($product?->gallery ?? [], $data['remove_gallery'] ?? []) !== [];
+        $hasImage = $request->hasFile('thumbnail') || $request->hasFile('gallery')
+            || $keepsThumbnail || $keepsGallery || $product?->image_url;
+
+        $errors = array_filter([
+            'category_id' => empty($data['category_id']) ? 'Choose a category before publishing, or use “Save & Unpublish”.' : null,
+            'thumbnail' => $hasImage ? null : 'Add a product image before publishing, or use “Save & Unpublish”.',
+        ]);
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
+    /**
+     * Apply removals and uploads, keeping images only for colors the product still has.
+     *
+     * @param  array<int, string>  $current
+     * @param  list<array<string, mixed>>  $variantRows
+     * @param  list<string>  $storedPaths
+     * @return array<int, string>|null
+     */
+    private function colorImages(Request $request, array $current, array $variantRows, array &$storedPaths): ?array
+    {
+        $colorIds = array_filter(array_column($variantRows, 'color_id'));
+        $images = array_diff_key($current, array_flip($request->input('remove_color_images', [])));
+
+        foreach ($request->file('color_images', []) as $colorId => $file) {
+            if (in_array($colorId, $colorIds)) {
+                $images[$colorId] = $storedPaths[] = $file->store('products', 'public');
+            }
+        }
+
+        return array_intersect_key($images, array_flip($colorIds)) ?: null;
     }
 
     /**
@@ -207,29 +268,23 @@ class ProductController extends Controller
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
             'tier' => $data['tier'],
-            'unit' => $data['unit'] ?? null,
-            'min_qty' => (int) ($data['min_qty'] ?? 1),
-            'barcode' => $data['barcode'] ?? null,
+            'gender' => $data['gender'] ?? null,
+            'fit' => $data['fit'] ?? null,
+            'fabric' => $data['fabric'] ?? null,
+            'care_instructions' => $data['care_instructions'] ?? null,
+            'country_of_origin' => $data['country_of_origin'] ?? null,
+            'model_info' => $data['model_info'] ?? null,
             'tags' => $tags ?: null,
-            'video_url' => $data['video_url'] ?? null,
             'base_price' => $data['base_price'],
             'discount' => (float) ($data['discount'] ?? 0),
             'discount_type' => $data['discount_type'] ?? 'percent',
             'discount_starts_at' => $data['discount_starts_at'] ?? null,
             'discount_ends_at' => $data['discount_ends_at'] ?? null,
             'stock_qty' => $variantRows ? array_sum(array_column($variantRows, 'stock_qty')) : (int) ($data['stock_qty'] ?? 0),
-            'low_stock_qty' => (int) ($data['low_stock_qty'] ?? 1),
-            'stock_visibility' => $data['stock_visibility'] ?? 'quantity',
             'is_customizable' => $request->boolean('is_customizable'),
             'is_featured' => $request->boolean('is_featured'),
-            'is_refundable' => $request->boolean('is_refundable', true),
             'is_exchangeable' => $request->boolean('is_exchangeable', true),
             'exchange_credit_pct' => (int) ($data['exchange_credit_pct'] ?? 70),
-            'cash_on_delivery' => $request->boolean('cash_on_delivery', true),
-            'shipping_type' => $data['shipping_type'] ?? 'free',
-            'flat_shipping_cost' => ($data['shipping_type'] ?? 'free') === 'flat_rate' ? (float) ($data['flat_shipping_cost'] ?? 0) : 0,
-            'est_shipping_days' => $data['est_shipping_days'] ?? null,
-            'warranty_note' => $data['warranty_note'] ?? null,
             'meta_title' => $data['meta_title'] ?? null,
             'meta_description' => $data['meta_description'] ?? null,
         ];
@@ -254,7 +309,7 @@ class ProductController extends Controller
             throw ValidationException::withMessages(['gallery' => 'A product can have at most 8 gallery images.']);
         }
 
-        $oldPaths = array_filter([$product->thumbnail_path, ...$currentGallery]);
+        $oldPaths = $product->mediaPaths();
         $newPaths = [];
 
         try {
@@ -268,6 +323,13 @@ class ProductController extends Controller
                 foreach ($request->file('gallery', []) as $file) {
                     $gallery[] = $newPaths[] = $file->store('products', 'public');
                 }
+
+                $sizeChart = $request->boolean('remove_size_chart') ? null : $product->size_chart_path;
+                if ($request->hasFile('size_chart')) {
+                    $sizeChart = $newPaths[] = $request->file('size_chart')->store('products', 'public');
+                }
+
+                $colorImages = $this->colorImages($request, $product->color_images ?? [], $variantRows, $newPaths);
 
                 $minBargainPrice = null;
                 if ($request->boolean('enable_bargain', true)) {
@@ -288,6 +350,8 @@ class ProductController extends Controller
                     ...$this->attributes($request, $data, $variantRows),
                     'thumbnail_path' => $thumbnail,
                     'gallery' => $gallery ?: null,
+                    'size_chart_path' => $sizeChart,
+                    'color_images' => $colorImages,
                     'min_bargain_price' => $minBargainPrice,
                     'status' => $status,
                 ]);
@@ -300,7 +364,7 @@ class ProductController extends Controller
             throw $e;
         }
 
-        $usedPaths = array_filter([$product->thumbnail_path, ...($product->gallery ?? [])]);
+        $usedPaths = $product->mediaPaths();
         Storage::disk('public')->delete(array_values(array_diff($oldPaths, $usedPaths)));
 
         AuditLog::record('product.updated', $product, ['sku' => $product->sku, 'status' => $product->status], $request->user(), $request->ip());
@@ -381,6 +445,62 @@ class ProductController extends Controller
         return $result;
     }
 
+    /**
+     * Copy a product into a new draft with its own image files and no stock.
+     */
+    public function duplicate(Request $request, Product $product): RedirectResponse
+    {
+        $product->load('variants.size', 'variants.color');
+
+        $base = Str::substr($product->sku, 0, 55);
+        $sku = $base.'-COPY';
+        for ($number = 2; Product::where('sku', $sku)->exists(); $number++) {
+            $sku = $base.'-COPY'.$number;
+        }
+
+        $disk = Storage::disk('public');
+        $copies = [];
+        foreach ($product->mediaPaths() as $path) {
+            if ($disk->exists($path)) {
+                $copies[$path] = 'products/'.Str::random(40).'.'.pathinfo($path, PATHINFO_EXTENSION);
+                $disk->copy($path, $copies[$path]);
+            }
+        }
+        $copyOf = fn (?string $path): ?string => $copies[$path] ?? null;
+
+        $copy = DB::transaction(function () use ($product, $sku, $copyOf): Product {
+            $copy = $product->replicate();
+            $copy->fill([
+                'sku' => $sku,
+                'name' => Str::limit($product->name, 245, '').' (Copy)',
+                'slug' => Str::slug($product->name).'-'.Str::lower(Str::random(6)),
+                'status' => 'draft',
+                'is_featured' => false,
+                'stock_qty' => 0,
+                'thumbnail_path' => $copyOf($product->thumbnail_path),
+                'size_chart_path' => $copyOf($product->size_chart_path),
+                'gallery' => array_values(array_filter(array_map($copyOf, $product->gallery ?? []))) ?: null,
+                'color_images' => array_filter(array_map($copyOf, $product->color_images ?? [])) ?: null,
+            ])->save();
+
+            foreach ($product->variants as $variant) {
+                $copy->variants()->create([
+                    'size_id' => $variant->size_id,
+                    'color_id' => $variant->color_id,
+                    'sku' => Str::upper(Str::substr($sku.'-'.Str::slug($variant->size?->name.' '.$variant->color?->name), 0, 80)),
+                    'price_adjustment' => $variant->price_adjustment,
+                    'stock_qty' => 0,
+                ]);
+            }
+
+            return $copy;
+        });
+
+        AuditLog::record('product.duplicated', $copy, ['sku' => $copy->sku, 'from' => $product->sku], $request->user(), $request->ip());
+
+        return redirect()->route('admin.products.edit', $copy)->with('success', "Copy created as draft {$copy->sku}. Update it, then publish.");
+    }
+
     public function toggleExchange(Request $request, Product $product): RedirectResponse
     {
         $data = $request->validate([
@@ -417,7 +537,7 @@ class ProductController extends Controller
             return redirect()->route('admin.products.index')->with('error', "{$product->sku} cannot be deleted because it has ".implode(', ', $history).'. Edit it and use “Save & Unpublish” instead.');
         }
 
-        $paths = array_filter([$product->thumbnail_path, ...($product->gallery ?? [])]);
+        $paths = $product->mediaPaths();
 
         $product->delete();
         Storage::disk('public')->delete($paths);

@@ -29,10 +29,10 @@
               sizes: @js($sizes),
               colors: @js($colors),
               variants: @js($oldVariants),
+              colorImages: @js((object) $product->color_image_urls),
               tags: @js(array_values(array_filter(array_map('trim', explode(',', (string) old('tags', $savedTags)))))),
               name: @js(old('name', $product->name)),
               sku: @js(old('sku', $product->sku)),
-              shippingType: @js(old('shipping_type', $product->shipping_type ?? 'free')),
               discountType: @js(old('discount_type', $product->discount_type ?? 'percent')),
               stock: @js((int) old('stock_qty', $product->stock_qty ?? 50)),
               basePrice: @js((float) old('base_price', $product->base_price ?? 0)),
@@ -100,18 +100,6 @@
                         <option value="prestige" @selected(old('tier', $product->tier) === 'prestige')>PRESTIGE</option>
                     </select>
                 </div>
-                <div>
-                    <label class="{{ $label }}" for="unit">Unit</label>
-                    <input id="unit" type="text" name="unit" value="{{ old('unit', $isEdit ? $product->unit : 'Pc') }}" placeholder="Pc, Set, Pair" class="{{ $input }}">
-                </div>
-                <div>
-                    <label class="{{ $label }}" for="min_qty">Minimum Purchase Qty</label>
-                    <input id="min_qty" type="number" min="1" name="min_qty" value="{{ old('min_qty', $product->min_qty ?? 1) }}" class="{{ $input }}">
-                </div>
-                <div>
-                    <label class="{{ $label }}" for="barcode">Barcode</label>
-                    <input id="barcode" type="text" name="barcode" value="{{ old('barcode', $product->barcode) }}" class="{{ $input }}">
-                </div>
                 <div class="md:col-span-2">
                     <label class="{{ $label }}">Tags <span class="text-gray-400">(type and press Enter)</span></label>
                     <div class="flex flex-wrap items-center gap-2 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 px-2 py-1.5">
@@ -129,6 +117,59 @@
                 <div class="md:col-span-3">
                     <label class="{{ $label }}" for="description">Description</label>
                     <textarea id="description" name="description" rows="5" class="{{ $input }}">{{ old('description', $product->description) }}</textarea>
+                </div>
+            </div>
+        </section>
+
+        {{-- Fit & fabric --}}
+        <section class="{{ $card }}">
+            <h2 class="{{ $cardTitle }}">Fit, Fabric &amp; Care</h2>
+            <div class="grid md:grid-cols-3 gap-4">
+                <div>
+                    <label class="{{ $label }}" for="gender">Gender</label>
+                    <select id="gender" name="gender" class="{{ $input }}">
+                        <option value="">— Select —</option>
+                        @foreach (\App\Modules\Commerce\Models\Product::GENDERS as $value => $text)
+                            <option value="{{ $value }}" @selected(old('gender', $product->gender) === $value)>{{ $text }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="{{ $label }}" for="fit">Fit</label>
+                    <select id="fit" name="fit" class="{{ $input }}">
+                        <option value="">— Select —</option>
+                        @foreach (\App\Modules\Commerce\Models\Product::FITS as $value => $text)
+                            <option value="{{ $value }}" @selected(old('fit', $product->fit) === $value)>{{ $text }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="{{ $label }}" for="country_of_origin">Made In</label>
+                    <input id="country_of_origin" type="text" name="country_of_origin" maxlength="100" value="{{ old('country_of_origin', $product->country_of_origin) }}" placeholder="Italy" class="{{ $input }}">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="{{ $label }}" for="fabric">Fabric / Material</label>
+                    <input id="fabric" type="text" name="fabric" maxlength="255" value="{{ old('fabric', $product->fabric) }}" placeholder="70% linen, 30% organic cotton" class="{{ $input }}">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="{{ $label }}" for="care_instructions">Care Instructions</label>
+                    <textarea id="care_instructions" name="care_instructions" rows="3" maxlength="2000" placeholder="Machine wash cold. Do not bleach. Iron on low." class="{{ $input }}">{{ old('care_instructions', $product->care_instructions) }}</textarea>
+                </div>
+                <div class="md:col-span-3">
+                    <label class="{{ $label }}" for="model_info">Model Info</label>
+                    <input id="model_info" type="text" name="model_info" maxlength="255" value="{{ old('model_info', $product->model_info) }}" placeholder="Model is 5'9&quot; and wears size M" class="{{ $input }}">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="{{ $label }}" for="size_chart">Size Chart Image (max 2 MB)</label>
+                    <input id="size_chart" type="file" name="size_chart" accept="image/jpeg,image/png,image/webp" class="{{ $input }}">
+                    @if ($product->size_chart_url)
+                        <div class="mt-3 flex items-end gap-4">
+                            <img src="{{ $product->size_chart_url }}" alt="Current size chart" class="h-32 rounded-lg border border-gray-200 dark:border-gray-800">
+                            <label class="inline-flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-300">
+                                <input type="checkbox" name="remove_size_chart" value="1" @checked(old('remove_size_chart')) class="{{ $check }}"> Remove
+                            </label>
+                        </div>
+                    @endif
                 </div>
             </div>
         </section>
@@ -170,10 +211,6 @@
                         </div>
                     </div>
                 @endif
-                <div class="md:col-span-2">
-                    <label class="{{ $label }}" for="video_url">Video Link (YouTube / Vimeo)</label>
-                    <input id="video_url" type="url" name="video_url" value="{{ old('video_url', $product->video_url) }}" placeholder="https://" class="{{ $input }}">
-                </div>
             </div>
         </section>
 
@@ -240,6 +277,24 @@
                 </div>
             </div>
 
+            <div class="mt-6" x-show="pickedColors.length" x-cloak>
+                <p class="{{ $label }}">Image per color <span class="text-gray-400">(optional, max 2 MB each)</span></p>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <template x-for="id in pickedColors" :key="id">
+                        <div>
+                            <p class="mb-1 text-sm text-gray-700 dark:text-gray-300" x-text="colors.find(c => c.id === id)?.name"></p>
+                            <input type="file" :name="`color_images[${id}]`" accept="image/jpeg,image/png,image/webp" class="{{ $input }}">
+                            <template x-if="colorImages[id]">
+                                <label class="mt-2 flex items-end gap-2 text-xs text-gray-700 dark:text-gray-300">
+                                    <img :src="colorImages[id]" alt="Current color image" class="h-20 w-20 rounded-lg object-cover border border-gray-200 dark:border-gray-800">
+                                    <input type="checkbox" name="remove_color_images[]" :value="id" class="{{ $check }}"> Remove
+                                </label>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
             <div class="mt-6 overflow-x-auto" x-show="rows.length" x-cloak>
                 <table class="w-full text-sm text-left">
                     <thead class="text-xs uppercase text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800">
@@ -272,18 +327,6 @@
                     <label class="{{ $label }}" for="stock_qty">Stock Qty <span x-show="rows.length" class="text-gray-400">(sum of variants)</span></label>
                     <input id="stock_qty" type="number" min="0" name="stock_qty" :readonly="rows.length > 0" :value="rows.length ? totalStock() : stock" @input="stock = $event.target.value" class="{{ $input }} read-only:opacity-60">
                 </div>
-                <div>
-                    <label class="{{ $label }}" for="low_stock_qty">Low Stock Warning Qty</label>
-                    <input id="low_stock_qty" type="number" min="0" name="low_stock_qty" value="{{ old('low_stock_qty', $product->low_stock_qty ?? 1) }}" class="{{ $input }}">
-                </div>
-                <div>
-                    <label class="{{ $label }}" for="stock_visibility">Stock Visibility</label>
-                    <select id="stock_visibility" name="stock_visibility" class="{{ $input }}">
-                        <option value="quantity" @selected(old('stock_visibility', $product->stock_visibility ?? 'quantity') === 'quantity')>Show stock quantity</option>
-                        <option value="text" @selected(old('stock_visibility', $product->stock_visibility) === 'text')>Show "In stock" text only</option>
-                        <option value="hide" @selected(old('stock_visibility', $product->stock_visibility) === 'hide')>Hide stock</option>
-                    </select>
-                </div>
             </div>
         </section>
 
@@ -314,42 +357,6 @@
             </div>
         </section>
 
-        {{-- Shipping & policies --}}
-        <section class="{{ $card }}">
-            <h2 class="{{ $cardTitle }}">Shipping &amp; Policies</h2>
-            <div class="grid md:grid-cols-3 gap-4">
-                <div>
-                    <label class="{{ $label }}" for="shipping_type">Shipping</label>
-                    <select id="shipping_type" name="shipping_type" x-model="shippingType" class="{{ $input }}">
-                        <option value="free">Free shipping</option>
-                        <option value="flat_rate">Flat rate</option>
-                    </select>
-                </div>
-                <div x-show="shippingType === 'flat_rate'">
-                    <label class="{{ $label }}" for="flat_shipping_cost">Shipping Cost ($)</label>
-                    <input id="flat_shipping_cost" type="number" step="0.01" min="0" name="flat_shipping_cost" value="{{ old('flat_shipping_cost', $product->flat_shipping_cost ?? 0) }}" class="{{ $input }}">
-                </div>
-                <div>
-                    <label class="{{ $label }}" for="est_shipping_days">Estimated Shipping Days</label>
-                    <input id="est_shipping_days" type="number" min="1" name="est_shipping_days" value="{{ old('est_shipping_days', $product->est_shipping_days) }}" class="{{ $input }}">
-                </div>
-                <div class="md:col-span-3 flex flex-wrap items-center gap-6">
-                    <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
-                        <input type="hidden" name="cash_on_delivery" value="0">
-                        <input type="checkbox" name="cash_on_delivery" value="1" @checked(old('cash_on_delivery', $product->cash_on_delivery ?? true)) class="{{ $check }}"> Cash on delivery
-                    </label>
-                    <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
-                        <input type="hidden" name="is_refundable" value="0">
-                        <input type="checkbox" name="is_refundable" value="1" @checked(old('is_refundable', $product->is_refundable ?? true)) class="{{ $check }}"> Refundable
-                    </label>
-                </div>
-                <div class="md:col-span-3">
-                    <label class="{{ $label }}" for="warranty_note">Warranty / Care Note</label>
-                    <textarea id="warranty_note" name="warranty_note" rows="2" class="{{ $input }}">{{ old('warranty_note', $product->warranty_note) }}</textarea>
-                </div>
-            </div>
-        </section>
-
         {{-- SEO --}}
         <section class="{{ $card }}">
             <h2 class="{{ $cardTitle }}">SEO Meta Tags</h2>
@@ -376,6 +383,7 @@
         document.addEventListener('alpine:init', () => {
             Alpine.data('productForm', (init) => ({
                 sizes: init.sizes,
+                colorImages: init.colorImages,
                 colors: init.colors,
                 name: init.name,
                 sku: init.sku,
@@ -385,7 +393,6 @@
                 basePrice: init.basePrice,
                 discount: init.discount,
                 discountType: init.discountType,
-                shippingType: init.shippingType,
                 exchangeable: init.exchangeable,
                 stock: init.stock,
                 thumb: null,

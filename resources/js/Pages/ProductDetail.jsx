@@ -32,6 +32,16 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
 
     const fmt = (val) => formatCurrency(val, currency);
 
+    const capitalize = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : null);
+    const apparelDetails = [
+        ['Gender', capitalize(product.gender)],
+        ['Fit', capitalize(product.fit)],
+        ['Fabric', product.fabric],
+        ['Made In', product.country_of_origin],
+        ['Model', product.model_info],
+        ['Care', product.care_instructions],
+    ].filter(([, value]) => value);
+
     const submitToCart = (buyNow = false) => {
         router.post(
             '/cart',
@@ -237,6 +247,35 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                                         );
                                     })}
                                 </div>
+                            </div>
+                        )}
+
+                        {(apparelDetails.length > 0 || product.size_chart_url) && (
+                            <div className="space-y-3 pt-5 border-t border-[#383115]/15">
+                                <div className="text-[11px] uppercase tracking-[0.18em] ltj-muted">
+                                    Details &amp; Care
+                                </div>
+                                <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-4">
+                                    {apparelDetails.map(([label, value]) => (
+                                        <div key={label} className={label === 'Care' ? 'sm:col-span-2' : ''}>
+                                            <dt className="text-[10px] uppercase tracking-[0.18em] ltj-muted">{label}</dt>
+                                            <dd className="text-sm ltj-ink mt-0.5 whitespace-pre-line">{value}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                                {product.size_chart_url && (
+                                    <details>
+                                        <summary className="text-xs uppercase tracking-[0.14em] ltj-ink underline underline-offset-4 cursor-pointer">
+                                            Size Guide
+                                        </summary>
+                                        <img
+                                            src={product.size_chart_url}
+                                            alt={`Size chart for ${product.name}`}
+                                            loading="lazy"
+                                            className="mt-3 w-full rounded-sm border border-[#383115]/15 bg-white"
+                                        />
+                                    </details>
+                                )}
                             </div>
                         )}
 

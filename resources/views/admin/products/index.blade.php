@@ -96,6 +96,12 @@
                                         @can('products.update')
                                             <x-ui.icon-action :href="route('admin.products.edit', $product)" label="Edit {{ $product->name }}"><x-svg.pencil class="size-4" /></x-ui.icon-action>
                                         @endcan
+                                        @can('products.create')
+                                            <form method="POST" action="{{ route('admin.products.duplicate', $product) }}">
+                                                @csrf
+                                                <x-ui.icon-action label="Duplicate {{ $product->name }}"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path stroke-linecap="round" d="M15 5.5A1.5 1.5 0 0013.500 4h-8A1.5 1.5 0 004 5.500v8A1.5 1.5 0 005.500 15"/></svg></x-ui.icon-action>
+                                            </form>
+                                        @endcan
                                         @can('products.delete')
                                             <form method="POST" action="{{ route('admin.products.destroy', $product) }}" data-confirm="Delete {{ $product->name }}?">
                                                 @csrf

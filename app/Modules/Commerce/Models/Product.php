@@ -13,6 +13,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
+    public const GENDERS = ['women' => 'Women', 'men' => 'Men', 'unisex' => 'Unisex', 'kids' => 'Kids'];
+
+    public const FITS = ['slim' => 'Slim', 'regular' => 'Regular', 'relaxed' => 'Relaxed', 'oversized' => 'Oversized'];
+
     protected $fillable = [
         'collection_id',
         'category_id',
@@ -23,6 +27,13 @@ class Product extends Model
         'description',
         'image_url',
         'tier',
+        'gender',
+        'fit',
+        'fabric',
+        'care_instructions',
+        'country_of_origin',
+        'model_info',
+        'size_chart_path',
         'base_price',
         'min_bargain_price',
         'auto_accept_bargain_price',
@@ -39,6 +50,7 @@ class Product extends Model
         'tags',
         'thumbnail_path',
         'gallery',
+        'color_images',
         'video_url',
         'discount',
         'discount_type',
@@ -57,7 +69,7 @@ class Product extends Model
         'meta_description',
     ];
 
-    protected $appends = ['final_price', 'thumbnail_url', 'gallery_urls'];
+    protected $appends = ['final_price', 'thumbnail_url', 'gallery_urls', 'size_chart_url', 'color_image_urls'];
 
     protected function casts(): array
     {
@@ -73,6 +85,7 @@ class Product extends Model
             'stock_qty' => 'integer',
             'tags' => 'array',
             'gallery' => 'array',
+            'color_images' => 'array',
             'discount' => 'decimal:2',
             'discount_starts_at' => 'datetime',
             'discount_ends_at' => 'datetime',
@@ -123,6 +136,34 @@ class Product extends Model
     public function getGalleryUrlsAttribute(): array
     {
         return collect($this->gallery ?? [])->map(fn (string $path): string => asset('storage/'.$path))->all();
+    }
+
+    public function getSizeChartUrlAttribute(): ?string
+    {
+        return $this->size_chart_path ? asset('storage/'.$this->size_chart_path) : null;
+    }
+
+    /**
+     * @return array<int, string> Image URL keyed by color ID.
+     */
+    public function getColorImageUrlsAttribute(): array
+    {
+        return array_map(fn (string $path): string => asset('storage/'.$path), $this->color_images ?? []);
+    }
+
+    /**
+     * Every file on the public disk that this product points at.
+     *
+     * @return list<string>
+     */
+    public function mediaPaths(): array
+    {
+        return array_values(array_unique(array_filter([
+            $this->thumbnail_path,
+            $this->size_chart_path,
+            ...($this->gallery ?? []),
+            ...array_values($this->color_images ?? []),
+        ])));
     }
 
     public function variants(): HasMany

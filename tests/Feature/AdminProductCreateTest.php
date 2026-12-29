@@ -68,8 +68,6 @@ class AdminProductCreateTest extends TestCase
                 ['size_id' => $m->id, 'color_id' => $black->id, 'sku' => '', 'price_adjustment' => 0, 'stock_qty' => 5],
                 ['size_id' => $l->id, 'color_id' => $black->id, 'sku' => 'LTJ-T-1-LB', 'price_adjustment' => 10, 'stock_qty' => 7],
             ],
-            'shipping_type' => 'flat_rate',
-            'flat_shipping_cost' => 4.5,
             'publish' => 'publish',
         ])->assertRedirect('/admin/products')->assertSessionHasNoErrors();
 
@@ -83,7 +81,6 @@ class AdminProductCreateTest extends TestCase
         $this->assertSame('LTJ-T-1-M-BLACK', $product->variants->first()->sku);
         $this->assertCount(2, $product->gallery);
         Storage::disk('public')->assertExists($product->thumbnail_path);
-        $this->assertEquals(4.5, (float) $product->flat_shipping_cost);
     }
 
     public function test_unpublish_saves_draft_hidden_from_shop(): void
@@ -105,7 +102,7 @@ class AdminProductCreateTest extends TestCase
         ])->assertSessionHasErrors('discount');
 
         $this->actingAs($admin)->post('/admin/products', [
-            'sku' => 'LTJ-X-2', 'name' => 'X', 'tier' => 'fast', 'base_price' => 10,
+            'sku' => 'LTJ-X-2', 'name' => 'X', 'tier' => 'fast', 'base_price' => 10, 'publish' => 'unpublish',
             'variants' => [
                 ['size_id' => $m->id, 'stock_qty' => 1],
                 ['size_id' => $m->id, 'stock_qty' => 2],
@@ -190,6 +187,8 @@ class AdminProductCreateTest extends TestCase
 
         $this->put("/admin/products/{$product->id}", [
             'sku' => 'LTJ-E-1', 'name' => 'New Name', 'tier' => 'fast', 'base_price' => 100, 'stock_qty' => 9, 'enable_bargain' => 0, 'publish' => 'publish',
+            'category_id' => Category::create(['name' => 'Coats', 'slug' => 'coats', 'status' => 'active'])->id,
+            'thumbnail' => UploadedFile::fake()->image('new.jpg'),
         ])->assertSessionHasNoErrors();
 
         $product->refresh();
@@ -211,5 +210,81 @@ class AdminProductCreateTest extends TestCase
 
         $this->delete("/admin/products/{$plain->id}")->assertSessionHas('success');
         $this->assertDatabaseMissing('products', ['id' => $plain->id]);
+    }
+
+    public function test_apparel_details_are_saved_shown_and_size_chart_can_be_removed(): void
+    {
+        Storage::fake('public');
+        $category = Category::create(['name' => 'Tees', 'slug' => 'tees', 'status' => 'active']);
+        $data = ['category_id' => $category->id, 'sku' => 'LTJ-F-1', 'name' => 'Fit Tee', 'tier' => 'fast', 'base_price' => 10, 'stock_qty' => 1];
+
+        $this->actingAs($this->admin())->post('/admin/products', [
+            ...$data,
+            'gender' => 'women',
+            'fit' => 'oversized',
+            'fabric' => '100% organic cotton',
+            'care_instructions' => 'Wash cold.',
+            'country_of_origin' => 'Italy',
+            'model_info' => 'Model wears M',
+            'size_chart' => UploadedFile::fake()->image('chart.png'),
+            'thumbnail' => UploadedFile::fake()->image('tee.jpg'),
+        ])->assertSessionHasNoErrors();
+
+        $product = Product::where('sku', 'LTJ-F-1')->firstOrFail();
+        $chart = $product->size_chart_path;
+        Storage::disk('public')->assertExists($chart);
+
+        $this->get("/products/{$product->slug}")->assertOk()->assertInertia(fn ($page) => $page
+            ->where('product.fabric', '100% organic cotton')
+            ->where('product.fit', 'oversized')
+            ->where('product.size_chart_url', asset('storage/'.$chart)));
+        $this->get("/admin/products/{$product->id}/edit")->assertOk()->assertSee('100% organic cotton');
+
+        $this->put("/admin/products/{$product->id}", [...$data, 'gender' => 'alien'])->assertSessionHasErrors('gender');
+        $this->put("/admin/products/{$product->id}", [...$data, 'gender' => 'men', 'remove_size_chart' => 1])->assertSessionHasNoErrors();
+
+        $product->refresh();
+        $this->assertSame('men', $product->gender);
+        $this->assertNull($product->size_chart_path);
+        Storage::disk('public')->assertMissing($chart);
+    }
+
+    public function test_publishing_requires_a_category_and_an_image(): void
+    {
+        $this->actingAs($this->admin())->post('/admin/products', [
+            'sku' => 'LTJ-R-1', 'name' => 'Bare', 'tier' => 'fast', 'base_price' => 10, 'publish' => 'publish',
+        ])->assertSessionHasErrors(['category_id', 'thumbnail']);
+
+        $this->assertDatabaseMissing('products', ['sku' => 'LTJ-R-1']);
+    }
+
+    public function test_color_images_are_saved_and_a_duplicate_gets_its_own_files(): void
+    {
+        Storage::fake('public');
+        $category = Category::create(['name' => 'Tees', 'slug' => 'tees', 'status' => 'active']);
+        $red = Color::create(['name' => 'Red', 'hex_code' => '#ff0000', 'status' => 'active']);
+
+        $this->actingAs($this->admin())->post('/admin/products', [
+            'sku' => 'LTJ-C-1', 'name' => 'Color Tee', 'tier' => 'fast', 'base_price' => 10, 'category_id' => $category->id,
+            'thumbnail' => UploadedFile::fake()->image('t.jpg'),
+            'variants' => [['color_id' => $red->id, 'stock_qty' => 4]],
+            'color_images' => [$red->id => UploadedFile::fake()->image('red.jpg')],
+        ])->assertSessionHasNoErrors();
+
+        $product = Product::where('sku', 'LTJ-C-1')->firstOrFail();
+        Storage::disk('public')->assertExists($product->color_images[$red->id]);
+        $this->get("/admin/products/{$product->id}/edit")->assertOk()->assertSee('color_images');
+
+        $this->post("/admin/products/{$product->id}/copy")->assertSessionHas('success');
+        $copy = Product::where('sku', 'LTJ-C-1-COPY')->firstOrFail();
+
+        $this->assertSame('draft', $copy->status);
+        $this->assertSame(0, $copy->stock_qty);
+        $this->assertSame(1, $copy->variants()->count());
+        $this->assertNotSame($product->color_images[$red->id], $copy->color_images[$red->id]);
+
+        $this->delete("/admin/products/{$copy->id}")->assertSessionHas('success');
+        Storage::disk('public')->assertExists($product->thumbnail_path);
+        Storage::disk('public')->assertExists($product->color_images[$red->id]);
     }
 }

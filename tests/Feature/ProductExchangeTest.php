@@ -79,6 +79,7 @@ class ProductExchangeTest extends TestCase
             'stock_qty' => 10,
             'is_exchangeable' => '1',
             'exchange_credit_pct' => 80,
+            'publish' => 'unpublish',
         ])->assertRedirect('/admin/products');
 
         $product = Product::where('sku', 'LTJ-SKU-EX-1')->firstOrFail();
