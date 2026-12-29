@@ -104,16 +104,18 @@
                                     </span>
                                 </td>
                                 <td class="px-5 py-3.5 text-right">
-                                    <div class="inline-flex items-center gap-3">
+                                    <div class="inline-flex items-center gap-1">
                                         @can('roles.view')
-                                            <a href="{{ route('admin.roles.edit', $role) }}" class="text-xs text-brand-500 dark:text-brand-400 hover:underline">
-                                                @can('roles.update') Edit Permissions @else View @endcan
-                                            </a>
+                                            @can('roles.update')
+                                                <x-ui.icon-action :href="route('admin.roles.edit', $role)" label="Edit permissions of {{ $role->name }}"><x-svg.pencil class="size-4" /></x-ui.icon-action>
+                                            @else
+                                                <x-ui.icon-action :href="route('admin.roles.edit', $role)" label="View {{ $role->name }}"><x-svg.eye class="size-4" /></x-ui.icon-action>
+                                            @endcan
                                         @endcan
                                         @can('roles.create')
                                             <form method="POST" action="{{ route('admin.roles.copy', $role) }}" class="inline">
                                                 @csrf
-                                                <button type="submit" class="text-xs text-blue-light-500 hover:underline cursor-pointer">Copy</button>
+                                                <x-ui.icon-action label="Copy {{ $role->name }}"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path stroke-linecap="round" d="M15 5.5A1.5 1.5 0 0013.500 4h-8A1.5 1.5 0 004 5.500v8A1.5 1.5 0 005.500 15"/></svg></x-ui.icon-action>
                                             </form>
                                         @endcan
                                         @can('roles.delete')
@@ -122,7 +124,7 @@
                                                       data-confirm="Delete role {{ $role->name }}?">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="text-xs text-error-600 dark:text-error-500 hover:text-error-600 hover:dark:text-error-500 cursor-pointer">Delete</button>
+                                                    <x-ui.icon-action tone="danger" label="Delete {{ $role->name }}"><x-svg.trash-bin class="size-4" /></x-ui.icon-action>
                                                 </form>
                                             @endif
                                         @endcan

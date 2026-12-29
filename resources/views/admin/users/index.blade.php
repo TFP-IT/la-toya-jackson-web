@@ -155,10 +155,7 @@
                                     <div class="inline-flex items-center gap-2">
                                         @can('users.assign_role')
                                             @if (! $isSelf)
-                                                <button type="button" @click="editingRoles = ! editingRoles"
-                                                        class="text-xs text-brand-500 dark:text-brand-400 hover:underline cursor-pointer">
-                                                    Roles
-                                                </button>
+                                                <x-ui.icon-action type="button" @click="editingRoles = ! editingRoles" label="Change roles of {{ $user->name }}"><x-svg.key class="size-4" /></x-ui.icon-action>
                                             @endif
                                         @endcan
                                         @can('users.update')
@@ -167,10 +164,13 @@
                                                     @csrf
                                                     @method('PATCH')
                                                     <input type="hidden" name="status" value="{{ $user->isActive() ? 'inactive' : 'active' }}">
-                                                    <button type="submit"
-                                                            class="px-2.5 py-1 rounded-lg text-xs cursor-pointer {{ $user->isActive() ? 'bg-error-50 dark:bg-error-500/15 text-error-600 dark:text-error-500 hover:bg-error-50 hover:dark:bg-error-500/15' : 'bg-success-50 dark:bg-success-500/15 text-success-600 dark:text-success-500 hover:bg-success-50 hover:dark:bg-success-500/15' }}">
-                                                        {{ $user->isActive() ? 'Deactivate' : 'Activate' }}
-                                                    </button>
+                                                    <x-ui.icon-action :tone="$user->isActive() ? 'danger' : 'success'" label="{{ $user->isActive() ? 'Deactivate' : 'Activate' }} {{ $user->name }}">
+                                                        @if ($user->isActive())
+                                                            <x-svg.eye-close class="size-4" />
+                                                        @else
+                                                            <x-svg.check-circle class="size-4" />
+                                                        @endif
+                                                    </x-ui.icon-action>
                                                 </form>
                                             @endif
                                         @endcan

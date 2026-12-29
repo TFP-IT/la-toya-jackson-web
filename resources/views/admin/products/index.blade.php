@@ -92,15 +92,23 @@
                                     @endcan
                                 </td>
                                 <td class="px-5 py-3.5 text-right">
-                                    @can('products.delete')
-                                        <form method="POST" action="{{ route('admin.products.destroy', $product) }}" data-confirm="Delete this product?">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-xs text-error-600 dark:text-error-500 hover:text-error-600 hover:dark:text-error-500 cursor-pointer">Delete</button>
-                                        </form>
-                                    @else
-                                        <span class="text-xs text-gray-500 dark:text-gray-400">Read-only</span>
-                                    @endcan
+                                    <div class="flex items-center justify-end gap-1">
+                                        @can('products.update')
+                                            <x-ui.icon-action :href="route('admin.products.edit', $product)" label="Edit {{ $product->name }}"><x-svg.pencil class="size-4" /></x-ui.icon-action>
+                                        @endcan
+                                        @can('products.delete')
+                                            <form method="POST" action="{{ route('admin.products.destroy', $product) }}" data-confirm="Delete {{ $product->name }}?">
+                                                @csrf
+                                                @method('DELETE')
+                                                <x-ui.icon-action tone="danger" label="Delete {{ $product->name }}"><x-svg.trash-bin class="size-4" /></x-ui.icon-action>
+                                            </form>
+                                        @endcan
+                                        @cannot('products.update')
+                                            @cannot('products.delete')
+                                                <span class="text-xs text-gray-500 dark:text-gray-400">Read-only</span>
+                                            @endcannot
+                                        @endcannot
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

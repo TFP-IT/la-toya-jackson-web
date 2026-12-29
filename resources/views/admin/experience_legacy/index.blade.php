@@ -83,7 +83,7 @@
                                             <form method="POST" action="{{ route('admin.outlets.destroy', $outlet) }}" data-confirm="Delete this outlet?">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-xs text-error-600 dark:text-error-500 hover:text-error-600 hover:dark:text-error-500 cursor-pointer">Delete</button>
+                                                <x-ui.icon-action tone="danger" label="Delete {{ $outlet->name }}"><x-svg.trash-bin class="size-4" /></x-ui.icon-action>
                                             </form>
                                         @else
                                             <span class="text-xs text-gray-500 dark:text-gray-400">Read-only</span>
@@ -184,7 +184,7 @@
                                                         <option value="{{ $status }}" @selected($clearance->status === $status)>{{ ucfirst($status) }}</option>
                                                     @endforeach
                                                 </select>
-                                                <button type="submit" class="px-3 py-1 rounded-lg bg-brand-500 text-white text-xs font-semibold cursor-pointer">Update</button>
+                                                <x-ui.icon-action tone="success" label="Update status"><x-svg.check class="size-4" /></x-ui.icon-action>
                                             </form>
                                         @else
                                             <span class="text-xs text-gray-500 dark:text-gray-400">Read-only</span>

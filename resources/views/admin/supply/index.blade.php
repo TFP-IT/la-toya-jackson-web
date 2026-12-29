@@ -83,7 +83,7 @@
                                             <form method="POST" action="{{ route('admin.supply.factories.destroy', $factory) }}" data-confirm="Remove factory?">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-xs text-error-600 dark:text-error-500 hover:text-error-600 hover:dark:text-error-500 cursor-pointer">Delete</button>
+                                                <x-ui.icon-action tone="danger" label="Delete {{ $factory->name }}"><x-svg.trash-bin class="size-4" /></x-ui.icon-action>
                                             </form>
                                         @else
                                             <span class="text-xs text-gray-500 dark:text-gray-400">Read-only</span>
@@ -155,7 +155,7 @@
                                             <form method="POST" action="{{ route('admin.supply.materials.destroy', $material) }}" class="inline" data-confirm="Delete material?">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-xs text-error-600 dark:text-error-500 hover:text-error-600 hover:dark:text-error-500 cursor-pointer">Delete</button>
+                                                <x-ui.icon-action tone="danger" label="Delete {{ $material->name }}"><x-svg.trash-bin class="size-4" /></x-ui.icon-action>
                                             </form>
                                         @else
                                             <span class="text-xs text-gray-500 dark:text-gray-400">Read-only</span>
