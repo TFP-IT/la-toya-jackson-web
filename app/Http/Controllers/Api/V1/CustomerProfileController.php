@@ -2,21 +2,23 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\V1\Concerns\ApiResponses;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Api\V1\Auth\UpdateProfileRequest;
+use App\Http\Requests\Api\V1\Profile\UpdateProfileRequest;
 use App\Http\Resources\Api\V1\CustomerResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CustomerProfileController extends Controller
 {
+    use ApiResponses;
+
     public function show(Request $request): JsonResponse
     {
-        return response()->json([
-            'success' => true,
-            'message' => 'Customer profile retrieved.',
-            'data' => new CustomerResource($request->user()),
-        ]);
+        return $this->ok(
+            'Customer profile retrieved.',
+            new CustomerResource($request->user()),
+        );
     }
 
     public function update(UpdateProfileRequest $request): JsonResponse
@@ -24,10 +26,9 @@ class CustomerProfileController extends Controller
         $user = $request->user();
         $user->update($request->validated());
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Customer profile updated successfully.',
-            'data' => new CustomerResource($user->fresh()),
-        ]);
+        return $this->ok(
+            'Customer profile updated successfully.',
+            new CustomerResource($user->fresh()),
+        );
     }
 }

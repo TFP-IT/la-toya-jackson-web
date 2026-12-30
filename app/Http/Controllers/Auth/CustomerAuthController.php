@@ -3,21 +3,23 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\AuthOtp;
 use App\Models\User;
 use App\Modules\Commerce\Models\CartItem;
-use App\Notifications\OtpCodeNotification;
+use App\Services\Auth\CustomerOtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class CustomerAuthController extends Controller
 {
+    public function __construct(
+        private readonly CustomerOtpService $otpService,
+    ) {}
+
     public function showLogin(): Response
     {
         return Inertia::render('Auth/Login');
@@ -96,26 +98,14 @@ class CustomerAuthController extends Controller
             'email' => ['required', 'email', 'max:255'],
         ]);
 
-        $email = strtolower(trim($data['email']));
-        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-
-        AuthOtp::where('email', $email)->delete();
-
-        AuthOtp::create([
-            'email' => $email,
-            'code_hash' => Hash::make($code),
-            'expires_at' => now()->addMinutes(10),
-            'attempts' => 0,
-        ]);
-
-        Notification::route('mail', $email)->notify(new OtpCodeNotification($code, 10));
+        $result = $this->otpService->send($data['email']);
 
         $redirect = back()
-            ->with('otp_sent_email', $email)
-            ->with('success', "We emailed a 6-digit verification code to {$email}.");
+            ->with('otp_sent_email', $result['email'])
+            ->with('success', "We emailed a 6-digit verification code to {$result['email']}.");
 
-        if (app()->environment('local') && config('mail.default') === 'log') {
-            $redirect->with('demo_otp_preview', $code);
+        if ($result['demo_otp_preview'] !== null) {
+            $redirect->with('demo_otp_preview', $result['demo_otp_preview']);
         }
 
         return $redirect;
@@ -129,34 +119,17 @@ class CustomerAuthController extends Controller
         ]);
 
         $email = strtolower(trim($data['email']));
-        $otp = AuthOtp::where('email', $email)
-            ->where('expires_at', '>', now())
-            ->latest()
-            ->first();
+        $verification = $this->otpService->verify($email, $data['code']);
 
-        if (! $otp) {
-            return back()->withErrors([
-                'code' => 'That verification code has expired or was not found. Request a new code.',
-            ])->with('otp_sent_email', $email);
+        if (! $verification['valid']) {
+            $redirect = back()->withErrors(['code' => $verification['error']]);
+
+            if ($verification['reason'] !== 'max_attempts') {
+                $redirect->with('otp_sent_email', $email);
+            }
+
+            return $redirect;
         }
-
-        if ($otp->attempts >= 5) {
-            $otp->delete();
-
-            return back()->withErrors([
-                'code' => 'Too many invalid attempts. Please request a fresh verification code.',
-            ]);
-        }
-
-        if (! Hash::check($data['code'], $otp->code_hash)) {
-            $otp->increment('attempts');
-
-            return back()->withErrors([
-                'code' => 'Invalid 6-digit code. Please double-check and try again.',
-            ])->with('otp_sent_email', $email);
-        }
-
-        AuthOtp::where('email', $email)->delete();
 
         $guestSessionId = $request->session()->getId();
 

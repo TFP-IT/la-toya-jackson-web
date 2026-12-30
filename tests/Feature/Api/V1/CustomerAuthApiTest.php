@@ -297,4 +297,21 @@ class CustomerAuthApiTest extends TestCase
             ->assertJsonPath('data.name', 'New Name')
             ->assertJsonPath('data.phone', '+8801700000000');
     }
+
+    public function test_email_is_normalized_before_validation(): void
+    {
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Normalized User',
+            'email' => '  Mixed.Case@Example.COM  ',
+            'password' => 'SecretPass123!',
+            'password_confirmation' => 'SecretPass123!',
+        ])->assertCreated()
+            ->assertJsonPath('data.user.email', 'mixed.case@example.com');
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => '  MIXED.CASE@example.com ',
+            'password' => 'SecretPass123!',
+        ])->assertOk()
+            ->assertJsonPath('data.user.email', 'mixed.case@example.com');
+    }
 }
