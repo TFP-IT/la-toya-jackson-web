@@ -397,7 +397,10 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $this->call(CategorySeeder::class);
+        $this->call([
+            CategorySeeder::class,
+            AttributeSeeder::class,
+        ]);
 
         $couponsSeed = [
             [

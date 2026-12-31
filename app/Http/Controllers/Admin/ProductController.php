@@ -4,15 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Modules\Commerce\Models\Attribute;
+use App\Modules\Commerce\Models\AttributeValue;
 use App\Modules\Commerce\Models\Brand;
 use App\Modules\Commerce\Models\Category;
 use App\Modules\Commerce\Models\Collection;
-use App\Modules\Commerce\Models\Color;
 use App\Modules\Commerce\Models\Product;
 use App\Modules\Commerce\Models\ProductVariant;
-use App\Modules\Commerce\Models\Size;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -45,31 +46,61 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        return $this->form($product->load('variants'));
+        return $this->form($product->load('variants.values'));
     }
 
     private function form(Product $product): View
     {
-        $sizeIds = $product->exists ? $product->variants->pluck('size_id')->filter()->all() : [];
-        $colorIds = $product->exists ? $product->variants->pluck('color_id')->filter()->all() : [];
+        $valueIds = $product->exists ? $product->variants->flatMap->values->pluck('id')->unique()->values()->all() : [];
+        $usedAttributeIds = $product->exists ? $product->variants->flatMap->values->pluck('attribute_id')->unique()->values()->all() : [];
 
         // Inactive records already used by this product stay selectable, so saving does not drop them.
         $activeOr = fn (array $ids) => fn ($query) => $query->where('status', 'active')->orWhereIn('id', $ids);
 
+        $categories = Category::with(['parent.productAttributes', 'productAttributes'])
+            ->where($activeOr(array_filter([$product->category_id])))
+            ->orderBy('name')
+            ->get()
+            ->sortBy('full_name')
+            ->values();
+
         return view('admin.products.form', [
             'product' => $product,
             'collections' => Collection::orderBy('name')->get(),
-            'categories' => Category::with('parent')->where($activeOr(array_filter([$product->category_id])))->orderBy('name')->get()->sortBy('full_name')->values(),
+            'categories' => $categories,
             'brands' => Brand::where($activeOr(array_filter([$product->brand_id])))->orderBy('name')->get(),
-            'sizes' => Size::where($activeOr($sizeIds))->orderBy('sort_order')->orderBy('name')->get(['id', 'name']),
-            'colors' => Color::where($activeOr($colorIds))->orderBy('name')->get(['id', 'name', 'hex_code']),
+            'variantAttributes' => Attribute::with(['values' => fn ($query) => $query->where($activeOr($valueIds))])
+                ->where($activeOr($usedAttributeIds))
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(),
+            'categoryAttributes' => $categories->mapWithKeys(fn (Category $category): array => [
+                $category->id => $this->allowedAttributeIds($category, $product),
+            ]),
         ]);
+    }
+
+    /**
+     * Attributes a product in this category may vary by. A product keeps the ones it already
+     * uses for as long as it stays in the same category.
+     *
+     * @return list<int>
+     */
+    private function allowedAttributeIds(Category $category, ?Product $product): array
+    {
+        $ids = $category->effectiveAttributeIds();
+
+        if ($product?->exists && $product->category_id === $category->id) {
+            $ids = [...$ids, ...$product->variants()->with('values')->get()->flatMap->values->pluck('attribute_id')];
+        }
+
+        return array_values(array_unique($ids));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateProduct($request);
-        $variantRows = $this->normalizeVariants($data['variants'] ?? [], $data['sku']);
+        $variantRows = $this->normalizeVariants($data);
 
         $paths = [];
         try {
@@ -101,7 +132,7 @@ class ProductController extends Controller
                     'status' => ($data['publish'] ?? 'publish') === 'unpublish' ? 'draft' : 'active',
                 ]);
 
-                $product->variants()->createMany($variantRows);
+                $this->syncVariants($product, $variantRows);
 
                 return $product;
             });
@@ -161,8 +192,8 @@ class ProductController extends Controller
             'stock_qty' => ['nullable', 'integer', 'min:0'],
 
             'variants' => ['nullable', 'array', 'max:200'],
-            'variants.*.size_id' => ['nullable', 'exists:sizes,id'],
-            'variants.*.color_id' => ['nullable', 'exists:colors,id'],
+            'variants.*.value_ids' => ['nullable', 'array', 'max:10'],
+            'variants.*.value_ids.*' => ['integer'],
             'variants.*.sku' => ['nullable', 'string', 'max:80', 'distinct'],
             'variants.*.price_adjustment' => ['nullable', 'numeric', 'min:-9999999', 'max:9999999'],
             'variants.*.stock_qty' => ['required_with:variants', 'integer', 'min:0'],
@@ -231,7 +262,7 @@ class ProductController extends Controller
      */
     private function colorImages(Request $request, array $current, array $variantRows, array &$storedPaths): ?array
     {
-        $colorIds = array_filter(array_column($variantRows, 'color_id'));
+        $colorIds = array_merge([], ...array_column($variantRows, 'color_ids'));
         $images = array_diff_key($current, array_flip($request->input('remove_color_images', [])));
 
         foreach ($request->file('color_images', []) as $colorId => $file) {
@@ -301,7 +332,7 @@ class ProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $data = $this->validateProduct($request, $product);
-        $variantRows = $this->normalizeVariants($data['variants'] ?? [], $data['sku'], $product);
+        $variantRows = $this->normalizeVariants($data, $product);
 
         $currentGallery = $product->gallery ?? [];
         $keptGallery = array_values(array_diff($currentGallery, $data['remove_gallery'] ?? []));
@@ -373,15 +404,14 @@ class ProductController extends Controller
     }
 
     /**
-     * Match variants on size and color so that unchanged combinations keep their IDs.
+     * Match variants on their attribute values so that unchanged combinations keep their IDs.
      *
      * @param  list<array<string, mixed>>  $rows
      */
     private function syncVariants(Product $product, array $rows): void
     {
-        $key = fn (mixed $sizeId, mixed $colorId): string => $sizeId.'-'.$colorId;
-        $existing = $product->variants()->get()->keyBy(fn (ProductVariant $variant) => $key($variant->size_id, $variant->color_id));
-        $wanted = collect($rows)->keyBy(fn (array $row) => $key($row['size_id'], $row['color_id']));
+        $existing = $product->variants()->get()->keyBy(fn (ProductVariant $variant) => $variant->combination_key ?? 'orphan-'.$variant->id);
+        $wanted = collect($rows)->keyBy('combination_key');
 
         $existing->diffKeys($wanted)->each->delete();
 
@@ -389,40 +419,61 @@ class ProductController extends Controller
         $existing->intersectByKeys($wanted)->each(fn (ProductVariant $variant) => $variant->update(['sku' => 'tmp-'.$variant->id]));
 
         foreach ($wanted as $combination => $row) {
-            $existing->has($combination)
-                ? $existing[$combination]->update($row)
-                : $product->variants()->create($row);
+            $attributes = Arr::except($row, ['value_ids', 'color_ids']);
+
+            if ($existing->has($combination)) {
+                $existing[$combination]->update($attributes);
+            } else {
+                $product->variants()->create($attributes)->values()->attach($row['value_ids']);
+            }
         }
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, mixed>  $data  Validated product input.
      * @return list<array<string, mixed>>
      */
-    private function normalizeVariants(array $rows, string $productSku, ?Product $product = null): array
+    private function normalizeVariants(array $data, ?Product $product = null): array
     {
-        $sizes = Size::pluck('name', 'id');
-        $colors = Color::pluck('name', 'id');
+        $rows = array_values($data['variants'] ?? []);
+        $values = AttributeValue::with('attribute')
+            ->findMany(collect($rows)->pluck('value_ids')->flatten())
+            ->keyBy('id');
+
+        $category = empty($data['category_id']) ? null : Category::with(['parent.productAttributes', 'productAttributes'])->find($data['category_id']);
+        $allowed = $category ? $this->allowedAttributeIds($category, $product) : null;
+
         $seen = [];
         $result = [];
 
-        foreach (array_values($rows) as $index => $row) {
-            $sizeId = ($row['size_id'] ?? null) ?: null;
-            $colorId = ($row['color_id'] ?? null) ?: null;
+        foreach ($rows as $index => $row) {
+            $fail = fn (string $message) => throw ValidationException::withMessages(["variants.$index.value_ids" => $message]);
 
-            if ($sizeId === null && $colorId === null) {
-                throw ValidationException::withMessages(["variants.$index.size_id" => 'Each variant needs a size or a color.']);
+            $ids = array_values(array_unique(array_map('intval', $row['value_ids'] ?? [])));
+            if ($ids === []) {
+                $fail('Each variant needs at least one attribute value.');
             }
 
-            $key = $sizeId.'-'.$colorId;
+            $chosen = $values->only($ids)->sortBy([['attribute.sort_order', 'asc'], ['attribute_id', 'asc']]);
+            if ($chosen->count() !== count($ids)) {
+                $fail('A selected attribute value no longer exists.');
+            }
+            if ($chosen->pluck('attribute_id')->unique()->count() !== $chosen->count()) {
+                $fail('A variant can have only one value per attribute.');
+            }
+            if ($allowed !== null && $chosen->pluck('attribute_id')->diff($allowed)->isNotEmpty()) {
+                $fail('This category does not use one of the selected attributes.');
+            }
+
+            $key = ProductVariant::combinationKey($ids);
             if (isset($seen[$key])) {
-                throw ValidationException::withMessages(["variants.$index.size_id" => 'Duplicate size/color combination.']);
+                $fail('Duplicate variant combination.');
             }
             $seen[$key] = true;
 
             $sku = trim((string) ($row['sku'] ?? ''));
             if ($sku === '') {
-                $sku = Str::upper($productSku.'-'.Str::slug(($sizes[$sizeId] ?? '').' '.($colors[$colorId] ?? '')));
+                $sku = Str::substr(Str::upper($data['sku'].'-'.Str::slug($chosen->pluck('value')->implode(' '))), 0, 80);
             }
 
             $takenElsewhere = ProductVariant::where('sku', $sku)
@@ -434,8 +485,9 @@ class ProductController extends Controller
             }
 
             $result[] = [
-                'size_id' => $sizeId,
-                'color_id' => $colorId,
+                'combination_key' => $key,
+                'value_ids' => $ids,
+                'color_ids' => $chosen->filter(fn (AttributeValue $value) => $value->attribute->input_type === 'color')->pluck('id')->all(),
                 'sku' => $sku,
                 'price_adjustment' => (float) ($row['price_adjustment'] ?? 0),
                 'stock_qty' => (int) ($row['stock_qty'] ?? 0),
@@ -450,7 +502,7 @@ class ProductController extends Controller
      */
     public function duplicate(Request $request, Product $product): RedirectResponse
     {
-        $product->load('variants.size', 'variants.color');
+        $product->load('variants.values.attribute');
 
         $base = Str::substr($product->sku, 0, 55);
         $sku = $base.'-COPY';
@@ -485,12 +537,11 @@ class ProductController extends Controller
 
             foreach ($product->variants as $variant) {
                 $copy->variants()->create([
-                    'size_id' => $variant->size_id,
-                    'color_id' => $variant->color_id,
-                    'sku' => Str::upper(Str::substr($sku.'-'.Str::slug($variant->size?->name.' '.$variant->color?->name), 0, 80)),
+                    'combination_key' => $variant->combination_key,
+                    'sku' => Str::upper(Str::substr($sku.'-'.Str::slug(implode(' ', array_column($variant->options(), 'value'))), 0, 80)),
                     'price_adjustment' => $variant->price_adjustment,
                     'stock_qty' => 0,
-                ]);
+                ])->values()->attach($variant->values->modelKeys());
             }
 
             return $copy;
@@ -551,11 +602,13 @@ class ProductController extends Controller
     {
         $categories = Category::whereNull('parent_id')
             ->withCount('products')
-            ->with(['children' => fn ($q) => $q->withCount('products')])
+            ->with(['productAttributes', 'children' => fn ($q) => $q->withCount('products')->with('productAttributes')])
             ->orderBy('name')
             ->get();
 
-        return view('admin.categories.index', compact('categories'));
+        $variantAttributes = Attribute::where('status', 'active')->orderBy('sort_order')->orderBy('name')->get();
+
+        return view('admin.categories.index', compact('categories', 'variantAttributes'));
     }
 
     public function storeCategory(Request $request): RedirectResponse
@@ -569,6 +622,8 @@ class ProductController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
             'status' => ['required', 'in:active,inactive'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'attribute_ids' => ['nullable', 'array'],
+            'attribute_ids.*' => ['integer', 'exists:attributes,id'],
         ]);
 
         if ($request->hasFile('image')) {
@@ -579,7 +634,7 @@ class ProductController extends Controller
         $data['parent_id'] = $data['parent_id'] ?? null;
         $data['slug'] = Str::slug($data['name']).'-'.Str::lower(Str::random(4));
 
-        Category::create($data);
+        Category::create(Arr::except($data, 'attribute_ids'))->productAttributes()->sync($data['attribute_ids'] ?? []);
 
         return redirect()->route('admin.categories.index')->with('success', $data['parent_id'] ? 'Subcategory created.' : 'Category created.');
     }
@@ -591,6 +646,18 @@ class ProductController extends Controller
         $category->update($data);
 
         return redirect()->route('admin.categories.index')->with('success', 'Category status updated.');
+    }
+
+    public function updateCategoryAttributes(Request $request, Category $category): RedirectResponse
+    {
+        $data = $request->validate([
+            'attribute_ids' => ['nullable', 'array'],
+            'attribute_ids.*' => ['integer', 'exists:attributes,id'],
+        ]);
+
+        $category->productAttributes()->sync($data['attribute_ids'] ?? []);
+
+        return redirect()->route('admin.categories.index')->with('success', "Attributes updated for {$category->name}.");
     }
 
     public function destroyCategory(Category $category): RedirectResponse

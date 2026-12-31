@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import CouponTicket from '@/Components/shop/CouponTicket';
 import { EditorialPageHeader, EditorialSectionHeader } from '@/Components/ui';
 import { formatCurrency } from '@/lib/formatCurrency';
+import { variantSummary } from '@/lib/variantSummary';
 
 export default function Cart({ items = [], subtotal = 0, pricing = {}, availableCoupons = [] }) {
     const { auth, currency } = usePage().props;
@@ -105,11 +106,11 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                                         <span className="ltj-gold-ink font-medium">
                                                             {item.product?.sku}
                                                         </span>
-                                                        {item.customization_snapshot?.size && (
+                                                        {variantSummary(item.customization_snapshot) && (
                                                             <>
                                                                 <span aria-hidden="true">·</span>
                                                                 <span className="ltj-ink">
-                                                                    Size {item.customization_snapshot.size}
+                                                                    {variantSummary(item.customization_snapshot)}
                                                                 </span>
                                                             </>
                                                         )}

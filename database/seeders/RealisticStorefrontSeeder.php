@@ -3,17 +3,17 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Modules\Commerce\Models\Attribute;
+use App\Modules\Commerce\Models\AttributeValue;
 use App\Modules\Commerce\Models\Brand;
 use App\Modules\Commerce\Models\Category;
 use App\Modules\Commerce\Models\Collection;
-use App\Modules\Commerce\Models\Color;
 use App\Modules\Commerce\Models\Coupon;
 use App\Modules\Commerce\Models\Order;
 use App\Modules\Commerce\Models\OrderItem;
 use App\Modules\Commerce\Models\Product;
 use App\Modules\Commerce\Models\ProductReview;
 use App\Modules\Commerce\Models\ProductVariant;
-use App\Modules\Commerce\Models\Size;
 use App\Modules\Commerce\Models\Wishlist;
 use App\Modules\CommercialEngines\Models\Auction;
 use App\Modules\CommercialEngines\Models\AuctionBid;
@@ -218,7 +218,7 @@ class RealisticStorefrontSeeder extends Seeder
     }
 
     /**
-     * @return array{brands: array<string, Brand>, sizes: array<string, Size>, colors: array<string, Color>, categories: array<string, int>}
+     * @return array{brands: array<string, Brand>, sizes: array<string, AttributeValue>, colors: array<string, AttributeValue>, categories: array<string, int>}
      */
     private function seedCatalogMetadata(): array
     {
@@ -237,41 +237,9 @@ class RealisticStorefrontSeeder extends Seeder
             );
         }
 
-        $sizeRows = [
-            ['name' => 'XS', 'sort_order' => 0],
-            ['name' => 'S', 'sort_order' => 1],
-            ['name' => 'M', 'sort_order' => 2],
-            ['name' => 'L', 'sort_order' => 3],
-            ['name' => 'XL', 'sort_order' => 4],
-            ['name' => 'XXL', 'sort_order' => 5],
-        ];
-
-        $sizes = [];
-        foreach ($sizeRows as $row) {
-            $sizes[$row['name']] = Size::firstOrCreate(
-                ['name' => $row['name']],
-                ['sort_order' => $row['sort_order'], 'status' => 'active']
-            );
-        }
-
-        $colorRows = [
-            'Obsidian' => '#111115',
-            'Champagne' => '#E7C888',
-            'Crimson' => '#B80B1E',
-            'Ivory' => '#F5EFE6',
-            'Blush Rose' => '#F2B8C6',
-            'Sage Mint' => '#A7D7C5',
-            'Slate Navy' => '#1E293B',
-            'Espresso' => '#2E2118',
-        ];
-
-        $colors = [];
-        foreach ($colorRows as $name => $hex) {
-            $colors[$name] = Color::firstOrCreate(
-                ['name' => $name],
-                ['hex_code' => $hex, 'status' => 'active']
-            );
-        }
+        // Created by AttributeSeeder, keyed here by value for the colorway table below.
+        $sizes = Attribute::where('name', 'Clothing Size')->firstOrFail()->values->keyBy('value')->all();
+        $colors = Attribute::where('name', 'Color')->firstOrFail()->values->keyBy('value')->all();
 
         $categories = Category::pluck('id', 'name')->all();
 
@@ -279,7 +247,7 @@ class RealisticStorefrontSeeder extends Seeder
     }
 
     /**
-     * @param  array{brands: array<string, Brand>, sizes: array<string, Size>, colors: array<string, Color>, categories: array<string, int>}  $meta
+     * @param  array{brands: array<string, Brand>, sizes: array<string, AttributeValue>, colors: array<string, AttributeValue>, categories: array<string, int>}  $meta
      * @return array<string, Product>
      */
     private function seedAdditionalProductsAndVariants(array $meta): array
@@ -373,7 +341,7 @@ class RealisticStorefrontSeeder extends Seeder
      * Give every garment the full size run in each of its colorways.
      *
      * @param  array<string, Product>  $products
-     * @param  array{sizes: array<string, Size>, colors: array<string, Color>}  $meta
+     * @param  array{sizes: array<string, AttributeValue>, colors: array<string, AttributeValue>}  $meta
      */
     private function seedProductVariants(array $products, array $meta): void
     {
@@ -400,11 +368,11 @@ class RealisticStorefrontSeeder extends Seeder
 
             foreach ($sizeNames as $sizeName) {
                 foreach ($colorNames as $colorName) {
-                    ProductVariant::firstOrCreate(
+                    $valueIds = [$meta['sizes'][$sizeName]->id, $meta['colors'][$colorName]->id];
+                    $variant = ProductVariant::firstOrCreate(
                         [
                             'product_id' => $product->id,
-                            'size_id' => $meta['sizes'][$sizeName]->id,
-                            'color_id' => $meta['colors'][$colorName]->id,
+                            'combination_key' => ProductVariant::combinationKey($valueIds),
                         ],
                         [
                             'sku' => strtoupper($productSku.'-'.$sizeName.'-'.substr($colorName, 0, 3)),
@@ -412,6 +380,7 @@ class RealisticStorefrontSeeder extends Seeder
                             'stock_qty' => $stockPerVariant,
                         ]
                     );
+                    $variant->values()->syncWithoutDetaching($valueIds);
                 }
             }
         }
@@ -985,7 +954,7 @@ class RealisticStorefrontSeeder extends Seeder
                 }
             }
 
-            if ($gallery !== []) {
+            if ($gallery !== [] && $product->thumbnail_path === null) {
                 $product->update([
                     'thumbnail_path' => $gallery[0],
                     'gallery' => $gallery,

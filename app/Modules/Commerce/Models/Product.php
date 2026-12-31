@@ -144,7 +144,7 @@ class Product extends Model
     }
 
     /**
-     * @return array<int, string> Image URL keyed by color ID.
+     * @return array<int, string> Image URL keyed by color attribute value ID.
      */
     public function getColorImageUrlsAttribute(): array
     {

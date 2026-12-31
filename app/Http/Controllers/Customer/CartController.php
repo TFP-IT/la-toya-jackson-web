@@ -10,6 +10,7 @@ use App\Modules\Commerce\Models\ProductVariant;
 use App\Modules\Commerce\Services\CartPricingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -74,7 +75,7 @@ class CartController extends Controller
 
         $variant = null;
         if (! empty($data['variant_id'])) {
-            $variant = ProductVariant::with(['size:id,name', 'color:id,name,hex_code'])
+            $variant = ProductVariant::with('values.attribute')
                 ->where('product_id', $product->id)
                 ->findOrFail($data['variant_id']);
         }
@@ -83,13 +84,10 @@ class CartController extends Controller
         if ($variant) {
             $snapshot['variant_id'] = $variant->id;
             $snapshot['variant_sku'] = $variant->sku;
-            if ($variant->size) {
-                $snapshot['size'] = $variant->size->name;
-            }
-            if ($variant->color) {
-                $snapshot['color'] = $variant->color->name;
-                $snapshot['color_hex'] = $variant->color->hex_code;
-            }
+            $snapshot['options'] = array_map(
+                fn (array $option): array => Arr::only($option, ['name', 'value', 'hex']),
+                $variant->options(),
+            );
         }
 
         $monogram = trim((string) ($data['personalization_text'] ?? ''));

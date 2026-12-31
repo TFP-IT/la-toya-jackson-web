@@ -26,6 +26,31 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
     });
 
     const selectedVariant = variants.find((v) => v.id === selectedVariantId) || null;
+    const selectedValueIds = (selectedVariant?.options || []).map((option) => option.value_id);
+
+    // One row of choices per attribute, built from the values this product actually has.
+    const attributeGroups = [];
+    variants.forEach((variant) => {
+        variant.options.forEach((option) => {
+            let group = attributeGroups.find((g) => g.id === option.attribute_id);
+            if (!group) {
+                group = { id: option.attribute_id, name: option.name, values: [] };
+                attributeGroups.push(group);
+            }
+            if (!group.values.some((v) => v.value_id === option.value_id)) {
+                group.values.push(option);
+            }
+        });
+    });
+
+    // Picking a value moves to the variant that has it and keeps the most of the other choices.
+    const variantFor = (valueId) => {
+        const overlap = (variant) => variant.options.filter((o) => selectedValueIds.includes(o.value_id)).length;
+
+        return variants
+            .filter((variant) => variant.options.some((o) => o.value_id === valueId))
+            .sort((a, b) => overlap(b) - overlap(a))[0];
+    };
     const basePrice = Number(product.final_price ?? product.base_price ?? 0);
     const unitPrice = Math.max(0, basePrice + Number(selectedVariant?.price_adjustment || 0));
     const isWishlisted = wishlistProductIds.includes(product.id);
@@ -211,44 +236,40 @@ export default function ProductDetail({ product, availableCoupons = [], relatedP
                             </div>
                         </div>
 
-                        {/* Variant Size & Color Selector */}
-                        {variants.length > 0 && (
-                            <div className="space-y-3">
-                                <div className="text-[11px] uppercase tracking-[0.18em] ltj-muted">
-                                    Size & Finish
-                                </div>
+                        {/* Variant selector */}
+                        {attributeGroups.map((group) => (
+                            <div key={group.id} className="space-y-3" role="group" aria-label={group.name}>
+                                <div className="text-[11px] uppercase tracking-[0.18em] ltj-muted">{group.name}</div>
                                 <div className="flex flex-wrap gap-2">
-                                    {variants.map((variant) => {
-                                        const active = variant.id === selectedVariant?.id;
+                                    {group.values.map((option) => {
+                                        const active = selectedValueIds.includes(option.value_id);
                                         return (
                                             <button
-                                                key={variant.id}
+                                                key={option.value_id}
                                                 type="button"
-                                                onClick={() => setSelectedVariantId(variant.id)}
+                                                aria-pressed={active}
+                                                onClick={() => setSelectedVariantId(variantFor(option.value_id).id)}
                                                 className={`px-3.5 py-2 rounded-sm text-xs flex items-center gap-2 border transition cursor-pointer ${
                                                     active
                                                         ? 'bg-[#383115] border-[#383115] text-[#FAF5E4]'
                                                         : 'bg-white/75 border-[#383115]/18 ltj-ink hover:border-[#383115]'
                                                 }`}
                                             >
-                                                {variant.color?.hex_code && (
+                                                {option.hex && (
                                                     <span
                                                         className={`w-2.5 h-2.5 rounded-full border ${
                                                             active ? 'border-white/50' : 'border-black/25'
                                                         }`}
-                                                        style={{ backgroundColor: variant.color.hex_code }}
+                                                        style={{ backgroundColor: option.hex }}
                                                     />
                                                 )}
-                                                <span>{variant.size?.name || 'One Size'}</span>
-                                                {variant.color?.name && (
-                                                    <span className="opacity-75">· {variant.color.name}</span>
-                                                )}
+                                                <span>{option.value}</span>
                                             </button>
                                         );
                                     })}
                                 </div>
                             </div>
-                        )}
+                        ))}
 
                         {(apparelDetails.length > 0 || product.size_chart_url) && (
                             <div className="space-y-3 pt-5 border-t border-[#383115]/15">

@@ -12,8 +12,7 @@
                 ['name' => 'All Products', 'icon' => 'box', 'route' => 'admin.products.index', 'active' => 'admin.products.*', 'can' => 'products.view'],
                 ['name' => 'Categories', 'icon' => 'list', 'route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'can' => 'categories.view'],
                 ['name' => 'Brands', 'icon' => 'target', 'route' => 'admin.brands.index', 'active' => 'admin.brands.*', 'can' => 'brands.view'],
-                ['name' => 'Sizes', 'icon' => 'aspect-square', 'route' => 'admin.sizes.index', 'active' => 'admin.sizes.*', 'can' => 'sizes.view'],
-                ['name' => 'Colors', 'icon' => 'pencil', 'route' => 'admin.colors.index', 'active' => 'admin.colors.*', 'can' => 'colors.view'],
+                ['name' => 'Attributes', 'icon' => 'aspect-square', 'route' => 'admin.attributes.index', 'active' => 'admin.attributes.*', 'can' => 'attributes.view'],
             ],
         ],
         [

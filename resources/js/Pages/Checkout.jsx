@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, HeartHandshake, Plus } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import { formatCurrency } from '@/lib/formatCurrency';
+import { variantSummary } from '@/lib/variantSummary';
 
 export default function Checkout({
     items = [],
@@ -300,7 +301,7 @@ export default function Checkout({
                                                 </div>
                                                 <div className="text-[11px] ltj-muted">
                                                     Qty {item.quantity}
-                                                    {item.customization_snapshot?.size ? ` · ${item.customization_snapshot.size}` : ''}
+                                                    {variantSummary(item.customization_snapshot) ? ` · ${variantSummary(item.customization_snapshot)}` : ''}
                                                 </div>
                                                 {item.customization_snapshot?.monogram && (
                                                     <div className="text-[10px] font-serif italic ltj-gold-ink">

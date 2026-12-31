@@ -11,23 +11,29 @@
     $check = 'rounded border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900';
     $isEdit = $product->exists;
     $savedVariants = $isEdit
-        ? $product->variants->filter(fn ($v) => $v->size_id || $v->color_id)->map->only(['size_id', 'color_id', 'sku', 'price_adjustment', 'stock_qty'])
+        ? $product->variants->filter(fn ($v) => $v->values->isNotEmpty())->map(fn ($v) => [...$v->only(['sku', 'price_adjustment', 'stock_qty']), 'value_ids' => $v->values->modelKeys()])
         : collect();
     $savedTags = implode(',', $product->tags ?? []);
     $oldVariants = collect(session()->hasOldInput() ? old('variants', []) : $savedVariants)->values()->map(fn ($v) => [
-        'size_id' => $v['size_id'] ?? '',
-        'color_id' => $v['color_id'] ?? '',
+        'value_ids' => array_map('intval', array_values($v['value_ids'] ?? [])),
         'sku' => $v['sku'] ?? '',
         'price_adjustment' => $v['price_adjustment'] ?? 0,
         'stock_qty' => $v['stock_qty'] ?? 0,
+    ])->all();
+    $attributeOptions = $variantAttributes->map(fn ($attribute) => [
+        'id' => $attribute->id,
+        'name' => $attribute->name,
+        'type' => $attribute->input_type,
+        'values' => $attribute->values->map(fn ($value) => ['id' => $value->id, 'value' => $value->value, 'hex' => $value->hex_code])->all(),
     ])->all();
 @endphp
 
 @section('content')
     <form method="POST" action="{{ $isEdit ? route('admin.products.update', $product) : route('admin.products.store') }}" enctype="multipart/form-data" class="space-y-6"
           x-data="productForm({
-              sizes: @js($sizes),
-              colors: @js($colors),
+              attributes: @js($attributeOptions),
+              categoryAttributes: @js((object) $categoryAttributes->all()),
+              categoryId: @js((string) old('category_id', $product->category_id)),
               variants: @js($oldVariants),
               colorImages: @js((object) $product->color_image_urls),
               tags: @js(array_values(array_filter(array_map('trim', explode(',', (string) old('tags', $savedTags)))))),
@@ -77,7 +83,7 @@
                 </div>
                 <div>
                     <label class="{{ $label }}" for="category_id">Category</label>
-                    <select id="category_id" name="category_id" class="{{ $input }}">
+                    <select id="category_id" name="category_id" x-model="categoryId" class="{{ $input }}">
                         <option value="">— None —</option>
                         @foreach ($categories as $category)
                             <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->full_name }}</option>
@@ -246,48 +252,45 @@
                 </div>
             </div>
 
-            <div class="mt-6 grid md:grid-cols-2 gap-6">
-                <div>
-                    <p class="{{ $label }}">Sizes</p>
-                    <div class="flex flex-wrap gap-2">
-                        @forelse ($sizes as $size)
-                            <label class="cursor-pointer">
-                                <input type="checkbox" class="peer sr-only" :checked="pickedSizes.includes({{ $size->id }})" @change="toggle(pickedSizes, {{ $size->id }})">
-                                <span class="inline-flex min-w-10 justify-center rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300 peer-checked:border-brand-500 peer-checked:bg-brand-50 dark:peer-checked:bg-brand-500/15 peer-checked:text-brand-500">{{ $size->name }}</span>
-                            </label>
-                        @empty
-                            <p class="text-xs text-gray-500 dark:text-gray-400">No active sizes. <a class="text-brand-500 underline" href="{{ route('admin.sizes.index') }}">Add sizes</a></p>
-                        @endforelse
+            <div class="mt-6 space-y-4">
+                <template x-for="attribute in visibleAttributes()" :key="attribute.id">
+                    <div>
+                        <p class="{{ $label }}" x-text="attribute.name"></p>
+                        <div class="flex flex-wrap gap-2">
+                            <template x-for="value in attribute.values" :key="value.id">
+                                <label class="cursor-pointer">
+                                    <input type="checkbox" class="peer sr-only" :checked="picked.includes(value.id)" @change="toggle(value.id)">
+                                    <span class="inline-flex min-w-10 items-center justify-center gap-2 rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300 peer-checked:border-brand-500 peer-checked:bg-brand-50 dark:peer-checked:bg-brand-500/15 peer-checked:text-brand-500">
+                                        <span x-show="value.hex" class="h-3.5 w-3.5 rounded-full border border-gray-300" :style="value.hex ? `background-color: ${value.hex}` : ''"></span>
+                                        <span x-text="value.value"></span>
+                                    </span>
+                                </label>
+                            </template>
+                        </div>
                     </div>
-                </div>
-                <div>
-                    <p class="{{ $label }}">Colors</p>
-                    <div class="flex flex-wrap gap-2">
-                        @forelse ($colors as $color)
-                            <label class="cursor-pointer">
-                                <input type="checkbox" class="peer sr-only" :checked="pickedColors.includes({{ $color->id }})" @change="toggle(pickedColors, {{ $color->id }})">
-                                <span class="inline-flex items-center gap-2 rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300 peer-checked:border-brand-500 peer-checked:bg-brand-50 dark:peer-checked:bg-brand-500/15 peer-checked:text-brand-500">
-                                    <span class="h-3.5 w-3.5 rounded-full border border-gray-300" style="background-color: {{ $color->hex_code }}"></span>{{ $color->name }}
-                                </span>
-                            </label>
-                        @empty
-                            <p class="text-xs text-gray-500 dark:text-gray-400">No active colors. <a class="text-brand-500 underline" href="{{ route('admin.colors.index') }}">Add colors</a></p>
-                        @endforelse
-                    </div>
-                </div>
+                </template>
+                <p x-show="!categoryId && !visibleAttributes().length" x-cloak class="text-xs text-gray-500 dark:text-gray-400">
+                    Choose a category above to see its sizes, colors and other options.
+                </p>
+                <p x-show="categoryId && !visibleAttributes().length" x-cloak class="text-xs text-gray-500 dark:text-gray-400">
+                    This category has no attributes. <a class="text-brand-500 underline" href="{{ route('admin.categories.index') }}">Assign them in Categories</a>, or sell it as a single item with the stock quantity below.
+                </p>
+                <p x-show="hasHiddenVariants()" x-cloak role="alert" class="text-xs text-error-600 dark:text-error-500">
+                    This category does not use some of the saved variants' attributes. Saving will remove those variants.
+                </p>
             </div>
 
-            <div class="mt-6" x-show="pickedColors.length" x-cloak>
+            <div class="mt-6" x-show="pickedColors().length" x-cloak>
                 <p class="{{ $label }}">Image per color <span class="text-gray-400">(optional, max 2 MB each)</span></p>
                 <div class="grid md:grid-cols-3 gap-4">
-                    <template x-for="id in pickedColors" :key="id">
+                    <template x-for="color in pickedColors()" :key="color.id">
                         <div>
-                            <p class="mb-1 text-sm text-gray-700 dark:text-gray-300" x-text="colors.find(c => c.id === id)?.name"></p>
-                            <input type="file" :name="`color_images[${id}]`" accept="image/jpeg,image/png,image/webp" class="{{ $input }}">
-                            <template x-if="colorImages[id]">
+                            <p class="mb-1 text-sm text-gray-700 dark:text-gray-300" x-text="color.value"></p>
+                            <input type="file" :name="`color_images[${color.id}]`" accept="image/jpeg,image/png,image/webp" class="{{ $input }}">
+                            <template x-if="colorImages[color.id]">
                                 <label class="mt-2 flex items-end gap-2 text-xs text-gray-700 dark:text-gray-300">
-                                    <img :src="colorImages[id]" alt="Current color image" class="h-20 w-20 rounded-lg object-cover border border-gray-200 dark:border-gray-800">
-                                    <input type="checkbox" name="remove_color_images[]" :value="id" class="{{ $check }}"> Remove
+                                    <img :src="colorImages[color.id]" alt="Current color image" class="h-20 w-20 rounded-lg object-cover border border-gray-200 dark:border-gray-800">
+                                    <input type="checkbox" name="remove_color_images[]" :value="color.id" class="{{ $check }}"> Remove
                                 </label>
                             </template>
                         </div>
@@ -306,12 +309,13 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-                        <template x-for="(row, i) in rows" :key="row.size_id + '-' + row.color_id">
+                        <template x-for="(row, i) in rows" :key="key(row.value_ids)">
                             <tr>
                                 <td class="py-2 pr-3 text-gray-800 dark:text-white/90" x-text="label(row)"></td>
                                 <td class="py-2 pr-3">
-                                    <input type="hidden" :name="`variants[${i}][size_id]`" :value="row.size_id">
-                                    <input type="hidden" :name="`variants[${i}][color_id]`" :value="row.color_id">
+                                    <template x-for="id in row.value_ids" :key="id">
+                                        <input type="hidden" :name="`variants[${i}][value_ids][]`" :value="id">
+                                    </template>
                                     <input type="text" :name="`variants[${i}][sku]`" x-model="row.sku" class="{{ $input }}">
                                 </td>
                                 <td class="py-2 pr-3"><input type="number" step="0.01" :name="`variants[${i}][price_adjustment]`" x-model.number="row.price_adjustment" class="{{ $input }}"></td>
@@ -382,9 +386,10 @@
     <script>
         document.addEventListener('alpine:init', () => {
             Alpine.data('productForm', (init) => ({
-                sizes: init.sizes,
+                attributes: init.attributes,
+                categoryAttributes: init.categoryAttributes,
+                categoryId: init.categoryId,
                 colorImages: init.colorImages,
-                colors: init.colors,
                 name: init.name,
                 sku: init.sku,
                 skuTouched: init.sku !== '',
@@ -397,17 +402,14 @@
                 stock: init.stock,
                 thumb: null,
                 gallery: [],
-                pickedSizes: [...new Set(init.variants.map(v => Number(v.size_id)).filter(Boolean))],
-                pickedColors: [...new Set(init.variants.map(v => Number(v.color_id)).filter(Boolean))],
-                rows: init.variants.map(v => ({
-                    size_id: v.size_id ? Number(v.size_id) : '',
-                    color_id: v.color_id ? Number(v.color_id) : '',
-                    sku: v.sku, price_adjustment: v.price_adjustment, stock_qty: v.stock_qty,
-                })),
+                picked: [...new Set(init.variants.flatMap(v => v.value_ids))],
+                rows: init.variants.map(v => ({ ...v })),
+                // Keeps what was typed for a combination while it is unticked.
+                cache: {},
 
                 init() {
-                    this.$watch('pickedSizes', () => this.rebuild());
-                    this.$watch('pickedColors', () => this.rebuild());
+                    this.$watch('picked', () => this.rebuild());
+                    this.$watch('categoryId', () => this.rebuild());
                 },
                 suggestSku() {
                     if (this.skuTouched) { return; }
@@ -419,28 +421,44 @@
                     if (t && !this.tags.includes(t) && this.tags.length < 30) { this.tags.push(t); }
                     this.tagDraft = '';
                 },
-                toggle(list, id) {
-                    const i = list.indexOf(id);
-                    i === -1 ? list.push(id) : list.splice(i, 1);
+                toggle(id) {
+                    const i = this.picked.indexOf(id);
+                    i === -1 ? this.picked.push(id) : this.picked.splice(i, 1);
+                },
+                visibleAttributes() {
+                    // Without a category, only what a saved draft already uses is offered.
+                    if (!this.categoryId) {
+                        const used = init.variants.flatMap(v => v.value_ids);
+                        return this.attributes.filter(a => a.values.some(v => used.includes(v.id)));
+                    }
+                    const allowed = this.categoryAttributes[this.categoryId] ?? [];
+                    return this.attributes.filter(a => allowed.includes(a.id));
+                },
+                pickedColors() {
+                    return this.visibleAttributes().filter(a => a.type === 'color').flatMap(a => a.values).filter(v => this.picked.includes(v.id));
+                },
+                hasHiddenVariants() {
+                    const visible = this.visibleAttributes().flatMap(a => a.values.map(v => v.id));
+                    return init.variants.some(v => v.value_ids.some(id => !visible.includes(id)));
+                },
+                key(ids) {
+                    return [...ids].sort((a, b) => a - b).join('-');
                 },
                 rebuild() {
-                    const sizeIds = this.pickedSizes.length ? this.pickedSizes : [''];
-                    const colorIds = this.pickedColors.length ? this.pickedColors : [''];
-                    const next = [];
-                    if (this.pickedSizes.length || this.pickedColors.length) {
-                        for (const s of sizeIds) {
-                            for (const c of colorIds) {
-                                const old = this.rows.find(r => r.size_id === s && r.color_id === c);
-                                next.push(old ?? { size_id: s, color_id: c, sku: '', price_adjustment: 0, stock_qty: 0 });
-                            }
+                    this.rows.forEach(r => this.cache[this.key(r.value_ids)] = r);
+                    let combinations = [[]];
+                    for (const attribute of this.visibleAttributes()) {
+                        const ids = attribute.values.map(v => v.id).filter(id => this.picked.includes(id));
+                        if (ids.length) {
+                            combinations = combinations.flatMap(c => ids.map(id => [...c, id]));
                         }
                     }
-                    this.rows = next;
+                    this.rows = combinations
+                        .filter(ids => ids.length)
+                        .map(ids => this.cache[this.key(ids)] ?? { value_ids: ids, sku: '', price_adjustment: 0, stock_qty: 0 });
                 },
                 label(row) {
-                    const s = this.sizes.find(x => x.id === row.size_id)?.name;
-                    const c = this.colors.find(x => x.id === row.color_id)?.name;
-                    return [s, c].filter(Boolean).join(' / ');
+                    return this.attributes.flatMap(a => a.values).filter(v => row.value_ids.includes(v.id)).map(v => v.value).join(' / ');
                 },
                 totalStock() {
                     return this.rows.reduce((sum, r) => sum + (Number(r.stock_qty) || 0), 0);

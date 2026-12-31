@@ -36,15 +36,10 @@ class RbacSeeder extends Seeder
             'brands.update' => ['brands', 'Edit brands and toggle brand status'],
             'brands.delete' => ['brands', 'Delete product brands'],
 
-            'sizes.view' => ['sizes', 'View garment sizes'],
-            'sizes.create' => ['sizes', 'Create garment sizes'],
-            'sizes.update' => ['sizes', 'Toggle garment size status'],
-            'sizes.delete' => ['sizes', 'Delete garment sizes'],
-
-            'colors.view' => ['colors', 'View product colors'],
-            'colors.create' => ['colors', 'Create product colors'],
-            'colors.update' => ['colors', 'Toggle product color status'],
-            'colors.delete' => ['colors', 'Delete product colors'],
+            'attributes.view' => ['attributes', 'View product attributes and values'],
+            'attributes.create' => ['attributes', 'Create attributes and values'],
+            'attributes.update' => ['attributes', 'Edit attributes and values'],
+            'attributes.delete' => ['attributes', 'Delete unused attributes and values'],
 
             // Commercial Engines & Orders
             'bargains.view' => ['bargains', 'View bargain offers queue'],
@@ -123,7 +118,7 @@ class RbacSeeder extends Seeder
                 'is_system' => false,
                 'permissions' => [
                     'admin.access',
-                    'products.view', 'categories.view', 'brands.view', 'sizes.view', 'colors.view', 'bargains.view', 'exchanges.view', 'orders.view',
+                    'products.view', 'categories.view', 'brands.view', 'attributes.view', 'bargains.view', 'exchanges.view', 'orders.view',
                     'designs.view', 'humanity.view', 'supply.view', 'intelligence.view',
                     'pipeline.view', 'royalties.view', 'experience.view',
                     'roles.view', 'users.view', 'users.create', 'users.update', 'users.assign_role', 'audit.view',
@@ -135,7 +130,7 @@ class RbacSeeder extends Seeder
                 'permissions' => [
                     'admin.access', 'designs.view', 'designs.approve',
                     'products.view', 'products.create', 'products.update',
-                    'categories.view', 'brands.view', 'sizes.view', 'colors.view', 'pipeline.view',
+                    'categories.view', 'brands.view', 'attributes.view', 'pipeline.view',
                 ],
             ],
             'merchandiser' => [
@@ -146,8 +141,7 @@ class RbacSeeder extends Seeder
                     'products.view', 'products.create', 'products.update', 'products.delete',
                     'categories.view', 'categories.create', 'categories.update', 'categories.delete',
                     'brands.view', 'brands.create', 'brands.update', 'brands.delete',
-                    'sizes.view', 'sizes.create', 'sizes.update', 'sizes.delete',
-                    'colors.view', 'colors.create', 'colors.update', 'colors.delete',
+                    'attributes.view', 'attributes.create', 'attributes.update', 'attributes.delete',
                     'bargains.view', 'bargains.update', 'exchanges.view', 'exchanges.update', 'intelligence.view', 'pipeline.view', 'experience.view',
                 ],
             ],
@@ -180,7 +174,7 @@ class RbacSeeder extends Seeder
                 'description' => 'Read-only access to catalog, orders, humanity impacts, and member accounts.',
                 'is_system' => false,
                 'permissions' => [
-                    'admin.access', 'products.view', 'categories.view', 'brands.view', 'sizes.view', 'colors.view', 'bargains.view',
+                    'admin.access', 'products.view', 'categories.view', 'brands.view', 'attributes.view', 'bargains.view',
                     'exchanges.view', 'exchanges.update', 'orders.view', 'humanity.view', 'users.view',
                 ],
             ],
@@ -188,7 +182,7 @@ class RbacSeeder extends Seeder
                 'description' => 'Read-only compliance access across operations, exports, and audit logs.',
                 'is_system' => false,
                 'permissions' => [
-                    'admin.access', 'products.view', 'categories.view', 'brands.view', 'sizes.view', 'colors.view', 'bargains.view', 'exchanges.view', 'orders.view',
+                    'admin.access', 'products.view', 'categories.view', 'brands.view', 'attributes.view', 'bargains.view', 'exchanges.view', 'orders.view',
                     'designs.view', 'humanity.view', 'humanity.export', 'supply.view', 'intelligence.view',
                     'pipeline.view', 'royalties.view', 'experience.view', 'roles.view', 'users.view', 'audit.view',
                 ],

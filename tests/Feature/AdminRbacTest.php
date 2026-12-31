@@ -52,7 +52,7 @@ class AdminRbacTest extends TestCase
         $this->actingAs($humanity)->get('/admin/humanity/export')->assertStatus(200);
         $this->actingAs($humanity)->get('/admin/products')->assertStatus(403);
         $this->actingAs($humanity)->get('/admin/brands')->assertStatus(403);
-        $this->actingAs($humanity)->get('/admin/sizes')->assertStatus(403);
+        $this->actingAs($humanity)->get('/admin/attributes')->assertStatus(403);
         $this->actingAs($humanity)->post('/admin/products', [])->assertStatus(403);
         $this->actingAs($humanity)->get('/admin/roles')->assertStatus(403);
 
@@ -60,10 +60,10 @@ class AdminRbacTest extends TestCase
         $this->actingAs($auditor)->get('/admin/audit-logs')->assertStatus(200);
         $this->actingAs($auditor)->get('/admin/products')->assertStatus(200);
         $this->actingAs($auditor)->get('/admin/brands')->assertStatus(200);
-        $this->actingAs($auditor)->get('/admin/sizes')->assertStatus(200);
+        $this->actingAs($auditor)->get('/admin/attributes')->assertStatus(200);
         $this->actingAs($auditor)->post('/admin/products', [])->assertStatus(403);
         $this->actingAs($auditor)->post('/admin/brands', [])->assertStatus(403);
-        $this->actingAs($auditor)->post('/admin/sizes', [])->assertStatus(403);
+        $this->actingAs($auditor)->post('/admin/attributes', [])->assertStatus(403);
         $this->actingAs($auditor)->post('/admin/roles', [])->assertStatus(403);
 
         $merchandiser = $this->createStaffUser('merchandiser');
@@ -72,11 +72,11 @@ class AdminRbacTest extends TestCase
             'name' => 'Maison Test',
             'status' => 'active',
         ])->assertRedirect('/admin/brands');
-        $this->actingAs($merchandiser)->post('/admin/sizes', [
-            'name' => 'XXL',
-            'sort_order' => 6,
+        $this->actingAs($merchandiser)->post('/admin/attributes', [
+            'name' => 'Ring Size',
+            'input_type' => 'text',
             'status' => 'active',
-        ])->assertRedirect('/admin/sizes');
+        ])->assertRedirect('/admin/attributes');
 
         $superAdmin = $this->createStaffUser('super_admin');
         $this->actingAs($superAdmin)->get('/admin/roles')->assertStatus(200);

@@ -1,10 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BargainController;
 use App\Http\Controllers\Admin\BrandController;
-use App\Http\Controllers\Admin\ColorController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DesignController;
 use App\Http\Controllers\Admin\ExchangeController;
@@ -15,7 +15,6 @@ use App\Http\Controllers\Admin\PipelineController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RoyaltyController;
-use App\Http\Controllers\Admin\SizeController;
 use App\Http\Controllers\Admin\StaffUserController;
 use App\Http\Controllers\Admin\SupplyController;
 use Illuminate\Http\Request;
@@ -57,6 +56,7 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::get('/categories', [ProductController::class, 'categories'])->middleware('permission:categories.view')->name('categories.index');
     Route::post('/categories', [ProductController::class, 'storeCategory'])->middleware('permission:categories.create')->name('categories.store');
     Route::patch('/categories/{category}/status', [ProductController::class, 'updateCategoryStatus'])->middleware('permission:categories.update')->name('categories.updateStatus');
+    Route::patch('/categories/{category}/attributes', [ProductController::class, 'updateCategoryAttributes'])->middleware('permission:categories.update')->name('categories.updateAttributes');
     Route::delete('/categories/{category}', [ProductController::class, 'destroyCategory'])->middleware('permission:categories.delete')->name('categories.destroy');
 
     Route::get('/brands', [BrandController::class, 'index'])->middleware('permission:brands.view')->name('brands.index');
@@ -65,17 +65,13 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::patch('/brands/{brand}/status', [BrandController::class, 'updateStatus'])->middleware('permission:brands.update')->name('brands.updateStatus');
     Route::delete('/brands/{brand}', [BrandController::class, 'destroy'])->middleware('permission:brands.delete')->name('brands.destroy');
 
-    Route::get('/colors', [ColorController::class, 'index'])->middleware('permission:colors.view')->name('colors.index');
-    Route::post('/colors', [ColorController::class, 'store'])->middleware('permission:colors.create')->name('colors.store');
-    Route::put('/colors/{color}', [ColorController::class, 'update'])->middleware('permission:colors.update')->name('colors.update');
-    Route::patch('/colors/{color}/status', [ColorController::class, 'updateStatus'])->middleware('permission:colors.update')->name('colors.updateStatus');
-    Route::delete('/colors/{color}', [ColorController::class, 'destroy'])->middleware('permission:colors.delete')->name('colors.destroy');
-
-    Route::get('/sizes', [SizeController::class, 'index'])->middleware('permission:sizes.view')->name('sizes.index');
-    Route::post('/sizes', [SizeController::class, 'store'])->middleware('permission:sizes.create')->name('sizes.store');
-    Route::put('/sizes/{size}', [SizeController::class, 'update'])->middleware('permission:sizes.update')->name('sizes.update');
-    Route::patch('/sizes/{size}/status', [SizeController::class, 'updateStatus'])->middleware('permission:sizes.update')->name('sizes.updateStatus');
-    Route::delete('/sizes/{size}', [SizeController::class, 'destroy'])->middleware('permission:sizes.delete')->name('sizes.destroy');
+    Route::get('/attributes', [AttributeController::class, 'index'])->middleware('permission:attributes.view')->name('attributes.index');
+    Route::post('/attributes', [AttributeController::class, 'store'])->middleware('permission:attributes.create')->name('attributes.store');
+    Route::put('/attributes/{attribute}', [AttributeController::class, 'update'])->middleware('permission:attributes.update')->name('attributes.update');
+    Route::delete('/attributes/{attribute}', [AttributeController::class, 'destroy'])->middleware('permission:attributes.delete')->name('attributes.destroy');
+    Route::post('/attributes/{attribute}/values', [AttributeController::class, 'storeValue'])->middleware('permission:attributes.create')->name('attributes.values.store');
+    Route::put('/attributes/{attribute}/values/{value}', [AttributeController::class, 'updateValue'])->middleware('permission:attributes.update')->scopeBindings()->name('attributes.values.update');
+    Route::delete('/attributes/{attribute}/values/{value}', [AttributeController::class, 'destroyValue'])->middleware('permission:attributes.delete')->scopeBindings()->name('attributes.values.destroy');
 
     Route::get('/designs', [DesignController::class, 'index'])->middleware('permission:designs.view')->name('designs.index');
     Route::patch('/designs/{design}/status', [DesignController::class, 'updateStatus'])->middleware('permission:designs.approve')->name('designs.updateStatus');

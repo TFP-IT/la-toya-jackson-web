@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Modules\Commerce\Models\Coupon;
 use App\Modules\Commerce\Models\Product;
+use App\Modules\Commerce\Models\ProductVariant;
 use App\Modules\CommercialEngines\Services\BargainPricingService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,7 +22,7 @@ class ProductController extends Controller
         $product->load([
             'collection:id,name,slug,type',
             'category.parent:id,name,slug',
-            'variants' => fn ($query) => $query->with(['size:id,name', 'color:id,name,hex_code']),
+            'variants.values.attribute',
             'reviews' => fn ($query) => $query->with('user:id,name,membership_tier')->latest()->take(20),
         ]);
 
@@ -106,6 +107,13 @@ class ProductController extends Controller
         return Inertia::render('ProductDetail', [
             'product' => [
                 ...$product->toArray(),
+                'variants' => $product->variants->map(fn (ProductVariant $variant): array => [
+                    'id' => $variant->id,
+                    'sku' => $variant->sku,
+                    'price_adjustment' => $variant->price_adjustment,
+                    'stock_qty' => $variant->stock_qty,
+                    'options' => $variant->options(),
+                ])->all(),
                 'avg_rating' => $avgRating,
                 'reviews_count' => $reviewsCount,
                 'bargain_floor_price' => $product->min_bargain_price ? $this->pricing->maxDiscountFloor($product) : null,

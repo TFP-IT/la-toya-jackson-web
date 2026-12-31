@@ -151,6 +151,18 @@
                                   class="w-full rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 px-3 py-2.5 text-sm text-gray-800 dark:text-white/90 placeholder:text-gray-400 placeholder:dark:text-gray-500 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20">{{ old('description') }}</textarea>
                     </div>
 
+                    <fieldset>
+                        <legend class="text-sm text-gray-700 dark:text-gray-300 mb-2">Attributes <span class="text-gray-400 dark:text-gray-500">(what products vary by; a subcategory can leave this empty to use its parent's)</span></legend>
+                        <div class="flex flex-wrap gap-3">
+                            @foreach ($variantAttributes as $attribute)
+                                <label class="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-300">
+                                    <input type="checkbox" name="attribute_ids[]" value="{{ $attribute->id }}" @checked(in_array($attribute->id, old('attribute_ids', [])))>
+                                    {{ $attribute->name }}
+                                </label>
+                            @endforeach
+                        </div>
+                    </fieldset>
+
                     <div class="flex flex-wrap items-end justify-between gap-4 pt-1">
                         <fieldset>
                             <legend class="text-sm text-gray-700 dark:text-gray-300 mb-2">Status</legend>
@@ -242,13 +254,17 @@
                         </div>
                     </div>
 
+                    @can('categories.update')
+                        <div class="px-5 pb-4">@include('admin.categories._attributes', ['category' => $category])</div>
+                    @endcan
+
                     <div class="border-t border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-white/2">
                         @if ($category->children->isEmpty())
                             <p class="px-5 py-4 text-sm text-gray-500 dark:text-gray-400">No subcategories yet.</p>
                         @else
                             <ul class="divide-y divide-gray-200 dark:divide-gray-800">
                                 @foreach ($category->children as $child)
-                                    <li class="flex items-center gap-3 py-2.5 ps-6 pe-5 {{ $child->status === 'inactive' ? 'opacity-60' : '' }}">
+                                    <li class="flex flex-wrap items-center gap-3 py-2.5 ps-6 pe-5 {{ $child->status === 'inactive' ? 'opacity-60' : '' }}">
                                         <span class="h-6 w-4 shrink-0 rounded-es-lg border-b border-s border-gray-300 dark:border-gray-700" aria-hidden="true"></span>
                                         @if ($child->image_url)
                                             <img src="{{ $child->image_url }}" alt="" class="size-9 shrink-0 rounded-lg object-cover border border-gray-200 dark:border-gray-800">
@@ -285,6 +301,9 @@
                                                     <x-svg.trash-bin class="size-4" />
                                                 </button>
                                             </form>
+                                        @endcan
+                                        @can('categories.update')
+                                            <div class="w-full ps-7">@include('admin.categories._attributes', ['category' => $child])</div>
                                         @endcan
                                     </li>
                                 @endforeach

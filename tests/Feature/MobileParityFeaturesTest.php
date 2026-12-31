@@ -4,15 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\AuthOtp;
 use App\Models\User;
+use App\Modules\Commerce\Models\Attribute;
 use App\Modules\Commerce\Models\CartItem;
 use App\Modules\Commerce\Models\Category;
 use App\Modules\Commerce\Models\Collection;
-use App\Modules\Commerce\Models\Color;
 use App\Modules\Commerce\Models\Coupon;
 use App\Modules\Commerce\Models\Order;
 use App\Modules\Commerce\Models\Product;
 use App\Modules\Commerce\Models\ProductVariant;
-use App\Modules\Commerce\Models\Size;
 use App\Modules\Experience\Models\RunwayLook;
 use App\Modules\IdentityCRM\Models\UserAddress;
 use Database\Seeders\RbacSeeder;
@@ -67,16 +66,14 @@ class MobileParityFeaturesTest extends TestCase
             'status' => 'active',
         ]);
 
-        $size = Size::create(['name' => 'One Size', 'sort_order' => 1, 'status' => 'active']);
-        $color = Color::create(['name' => 'Rose Tint', 'hex_code' => '#E11D48', 'status' => 'active']);
+        $color = Attribute::create(['name' => 'Color', 'input_type' => 'color'])->values()->create(['value' => 'Rose Tint', 'hex_code' => '#E11D48']);
         ProductVariant::create([
             'product_id' => $product->id,
-            'size_id' => $size->id,
-            'color_id' => $color->id,
+            'combination_key' => (string) $color->id,
             'sku' => 'LTJ-GLS-046-OS',
             'price_adjustment' => 2.00,
             'stock_qty' => 12,
-        ]);
+        ])->values()->attach($color);
 
         Coupon::create([
             'code' => 'BAG20',

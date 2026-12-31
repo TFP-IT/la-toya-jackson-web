@@ -39,8 +39,7 @@ class ShopController extends Controller
         $products = Product::with([
             'collection',
             'category.parent',
-            'variants.size',
-            'variants.color',
+            'variants',
         ])
             ->withAvg('reviews', 'rating')
             ->withCount([
