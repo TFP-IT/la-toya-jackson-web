@@ -5,7 +5,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 
 const rawAppName = import.meta.env.VITE_APP_NAME;
-const appName = !rawAppName || rawAppName === 'Laravel' ? 'La Toya FAST' : rawAppName;
+const appName = !rawAppName || rawAppName === 'Laravel' ? 'La Toya Jackson' : rawAppName;
 
 createInertiaApp({
     title: (title) => (title ? `${title} · ${appName}` : appName),
@@ -19,6 +19,6 @@ createInertiaApp({
         root.render(<App {...props} />);
     },
     progress: {
-        color: '#D5AA52',
+        color: '#FF4F93',
     },
 });

@@ -26,11 +26,11 @@ class OtpCodeNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your La Toya FAST Sign-In Code')
+            ->subject('Your La Toya Jackson Sign-In Code')
             ->greeting('Sign In and Shine')
             ->line('Use this one-time 6-digit code to access The Fashion Democracy:')
             ->line("**{$this->code}**")
             ->line("This code expires in {$this->expiresMinutes} minutes. Never share it with anyone.")
-            ->salutation('La Toya Jackson · Maison FAST');
+            ->salutation('La Toya Jackson');
     }
 }

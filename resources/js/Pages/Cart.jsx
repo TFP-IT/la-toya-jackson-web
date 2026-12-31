@@ -50,27 +50,39 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
         <AppLayout>
             <Head title="Shopping Bag" />
 
-            <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
+            <div className="ltj-page py-4">
                 <EditorialPageHeader
-                    eyebrow={`Order Preparation · ${items.length} ${items.length === 1 ? 'Piece' : 'Pieces'}`}
-                    title="My Bag"
-                    actions={
-                        items.length > 0 && (
-                            <div className="text-xs text-emerald-800 font-medium">
-                                {freeDeliveryReason || `${fmt(remainingForFreeShipping)} away from complimentary delivery`}
-                            </div>
-                        )
-                    }
+                    eyebrow={`${items.length} ${items.length === 1 ? 'piece' : 'pieces'}`}
+                    title="Your bag"
+                    className="!mb-6"
                 />
 
+                {items.length > 0 && (
+                    <div className="mb-8 rounded-2xl bg-sky px-5 py-4">
+                        <p className="text-base font-medium">
+                            {freeDeliveryReason
+                                ? `Free delivery is on: ${freeDeliveryReason}`
+                                : remainingForFreeShipping > 0
+                                  ? `Add ${fmt(remainingForFreeShipping)} more for free delivery`
+                                  : 'You have free delivery'}
+                        </p>
+                        <div className="mt-3 h-2 rounded-full bg-white overflow-hidden" aria-hidden="true">
+                            <div
+                                className="h-full rounded-full bg-cobalt transition-[width] duration-500"
+                                style={{ width: `${freeDeliveryReason ? 100 : Math.min(100, 100 - (remainingForFreeShipping / 60) * 100)}%` }}
+                            />
+                        </div>
+                    </div>
+                )}
+
                 {items.length === 0 ? (
-                    <div className="py-20 text-center border-b border-[#383115]/15">
+                    <div className="py-20 text-center border-b border-ink/15">
                         <ShoppingBag className="w-8 h-8 ltj-muted mx-auto mb-4 opacity-60" />
                         <p className="font-serif text-2xl ltj-ink mb-2">Your bag is empty</p>
                         <p className="text-sm ltj-muted mb-7">Explore seasonal silhouettes and numbered atelier editions.</p>
                         <Link
                             href="/shop"
-                            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-sm bg-[#383115] text-[#FAF5E4] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#4F451D] transition"
+                            className="inline-flex items-center gap-2 px-7 py-3.5  rounded-full bg-cobalt text-white text-xs font-medium hover:bg-cobalt-deep transition"
                         >
                             Explore Catalog <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
@@ -79,7 +91,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                     <div className="grid lg:grid-cols-12 gap-12 items-start">
                         {/* Left Unboxed Boutique Ledger */}
                         <div className="lg:col-span-8 space-y-12">
-                            <div className="divide-y divide-[#383115]/15 border-b border-[#383115]/15">
+                            <div className="divide-y divide-ink/15 border-b border-ink/15">
                                 {items.map((item) => {
                                     const thumb = item.product?.thumbnail_url || item.product?.image_url || null;
                                     return (
@@ -90,7 +102,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                             <div className="flex items-start gap-5 min-w-0">
                                                 <Link
                                                     href={`/products/${item.product?.slug}`}
-                                                    className="w-20 sm:w-24 aspect-[4/5] shrink-0 overflow-hidden rounded-sm bg-[#EFE6DC]"
+                                                    className="w-20 sm:w-24 aspect-[4/5] shrink-0 overflow-hidden rounded-sm bg-fog"
                                                 >
                                                     {thumb && (
                                                         <img
@@ -102,7 +114,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                                 </Link>
 
                                                 <div className="min-w-0 pt-0.5">
-                                                    <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.16em] ltj-muted">
+                                                    <div className="flex flex-wrap items-center gap-2 text-xs ltj-muted">
                                                         <span className="ltj-gold-ink font-medium">
                                                             {item.product?.sku}
                                                         </span>
@@ -117,7 +129,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                                         {item.bargain_offer_id && (
                                                             <>
                                                                 <span aria-hidden="true">·</span>
-                                                                <span className="text-emerald-800 font-semibold">
+                                                                <span className="text-ink font-semibold">
                                                                     Accepted Offer
                                                                 </span>
                                                             </>
@@ -145,7 +157,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
 
                                             <div className="flex items-center gap-4 self-end sm:self-center shrink-0">
                                                 {item.bargain_offer_id ? (
-                                                    <span className="px-3 py-1.5 rounded-sm border border-[#383115]/15 text-xs ltj-ink">
+                                                    <span className="px-3 py-1.5 rounded-sm border border-ink/15 text-xs ltj-ink">
                                                         Qty 1
                                                     </span>
                                                 ) : (
@@ -153,9 +165,9 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                                         value={item.quantity}
                                                         onChange={(e) => updateQty(item.id, Number(e.target.value))}
                                                         aria-label={`Quantity for ${item.product?.name}`}
-                                                        className="rounded-sm ltj-input-glass px-3 py-1.5 text-xs font-mono"
+                                                        className="rounded-sm ltj-input-glass px-3 h-11 text-base"
                                                     >
-                                                        {[1, 2, 3, 4, 5, 10].map((n) => (
+                                                        {[...new Set([1, 2, 3, 4, 5, 10, item.quantity])].sort((a, b) => a - b).map((n) => (
                                                             <option key={n} value={n}>
                                                                 {n}
                                                             </option>
@@ -170,7 +182,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                                 <button
                                                     type="button"
                                                     onClick={() => removeItem(item.id)}
-                                                    className="p-1.5 ltj-muted hover:text-[#C40A20] transition cursor-pointer"
+                                                    className="p-1.5 ltj-muted hover:text-danger transition cursor-pointer"
                                                     aria-label="Remove item"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
@@ -191,7 +203,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                                 <button
                                                     type="button"
                                                     onClick={removeCoupon}
-                                                    className="inline-flex items-center gap-1 text-xs text-[#C40A20] hover:underline cursor-pointer"
+                                                    className="inline-flex items-center gap-1 text-xs text-danger hover:underline cursor-pointer"
                                                 >
                                                     <X className="w-3.5 h-3.5" /> Remove {appliedCoupon.code}
                                                 </button>
@@ -226,12 +238,13 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                                             type="text"
                                             value={manualCode}
                                             onChange={(e) => setManualCode(e.target.value)}
+                                            autoComplete="off"
                                             placeholder="Enter promo code (e.g. BAG20)"
-                                            className="flex-1 rounded-sm ltj-input-glass px-3.5 py-2.5 text-xs font-mono uppercase"
+                                            className="flex-1 rounded-sm ltj-input-glass px-3.5 py-2.5 text-xs font-mono"
                                         />
                                         <button
                                             type="submit"
-                                            className="px-5 py-2.5 rounded-sm border border-[#383115]/25 bg-white/85 text-[11px] uppercase tracking-[0.16em] font-medium ltj-ink hover:border-[#383115] transition cursor-pointer whitespace-nowrap"
+                                            className="px-5 py-2.5 rounded-sm border border-ink/25 bg-white/85 text-xs font-medium ltj-ink hover:border-ink transition cursor-pointer whitespace-nowrap"
                                         >
                                             Apply Code
                                         </button>
@@ -241,37 +254,37 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
                         </div>
 
                         {/* Right Architectural Order Summary Rail */}
-                        <aside className="lg:col-span-4 rounded-sm border border-[#383115]/16 bg-white/88 p-7 space-y-5 lg:sticky lg:top-24">
-                            <h2 className="font-serif text-2xl ltj-ink border-b border-[#383115]/12 pb-3">
+                        <aside className="lg:col-span-4 rounded-sm border border-ink/16 bg-white/88 p-7 space-y-5 lg:sticky lg:top-24">
+                            <h2 className="font-serif text-2xl ltj-ink border-b border-ink/12 pb-3">
                                 Order Summary
                             </h2>
 
-                            <div className="space-y-3 text-sm border-b border-[#383115]/12 pb-5">
+                            <div className="space-y-3 text-sm border-b border-ink/12 pb-5">
                                 <div className="flex justify-between ltj-muted">
                                     <span>Subtotal</span>
                                     <span className="font-medium ltj-ink tabular-nums">{fmt(displaySubtotal)}</span>
                                 </div>
                                 {discountAmount > 0 && (
-                                    <div className="flex justify-between text-emerald-800 font-medium">
+                                    <div className="flex justify-between text-ink font-medium">
                                         <span>Code ({appliedCoupon?.code})</span>
                                         <span className="tabular-nums">-{fmt(discountAmount)}</span>
                                     </div>
                                 )}
                                 <div className="flex justify-between ltj-muted">
                                     <span>Delivery</span>
-                                    <span className={`font-medium tabular-nums ${deliveryFee === 0 ? 'text-emerald-800' : 'ltj-ink'}`}>
+                                    <span className={`font-medium tabular-nums ${deliveryFee === 0 ? 'text-ink' : 'ltj-ink'}`}>
                                         {deliveryFee === 0 ? 'Complimentary' : fmt(deliveryFee)}
                                     </span>
                                 </div>
                                 {freeDeliveryReason && (
-                                    <div className="text-[11px] text-emerald-800">
+                                    <div className="text-xs text-ink">
                                         ✓ {freeDeliveryReason}
                                     </div>
                                 )}
                             </div>
 
                             <div className="flex justify-between items-baseline">
-                                <span className="text-xs uppercase tracking-[0.16em] ltj-muted">Total</span>
+                                <span className="text-xs ltj-muted">Total</span>
                                 <span className="font-serif text-3xl ltj-ink tabular-nums">{fmt(estimatedTotal)}</span>
                             </div>
 
@@ -281,7 +294,7 @@ export default function Cart({ items = [], subtotal = 0, pricing = {}, available
 
                             <Link
                                 href={auth?.user ? '/checkout' : '/login'}
-                                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-sm bg-[#383115] text-[#FAF5E4] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#4F451D] transition whitespace-nowrap"
+                                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5  rounded-full bg-cobalt text-white text-base font-medium hover:bg-cobalt-deep transition whitespace-nowrap"
                             >
                                 {auth?.user ? `Checkout · ${fmt(estimatedTotal)}` : 'Sign in to Checkout'}{' '}
                                 <ArrowRight className="w-3.5 h-3.5" />

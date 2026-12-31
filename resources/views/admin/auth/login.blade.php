@@ -44,12 +44,12 @@
             @csrf
             <div>
                 <label for="email" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Email</label>
-                <x-ui.input id="email" type="email" name="email" value="{{ old('email', 'admin@ltjfashion.com') }}" required autocomplete="username" />
+                <x-ui.input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" />
             </div>
             <div>
                 <label for="password" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Password</label>
                 <div class="relative">
-                    <x-ui.input id="password" x-bind:type="show ? 'text' : 'password'" type="password" name="password" value="password" required autocomplete="current-password" class="pe-11" />
+                    <x-ui.input id="password" x-bind:type="show ? 'text' : 'password'" type="password" name="password" required autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" class="pe-11" />
                     <button type="button" @click="show = !show" class="absolute end-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" :aria-label="show ? 'Hide password' : 'Show password'">
                         <x-svg.eye x-show="!show" class="size-5" />
                         <x-svg.eye-close x-show="show" x-cloak class="size-5" />

@@ -72,10 +72,10 @@ class ProductController extends Controller
             '@type' => 'Product',
             'name' => $product->name,
             'sku' => $product->sku,
-            'description' => $product->meta_description ?: ($product->description ?: 'Limited-edition La Toya FAST silhouette.'),
+            'description' => $product->meta_description ?: ($product->description ?: 'Limited-edition La Toya Jackson silhouette.'),
             'brand' => [
                 '@type' => 'Brand',
-                'name' => 'La Toya FAST',
+                'name' => 'La Toya Jackson',
             ],
             'offers' => [
                 '@type' => 'Offer',
@@ -97,7 +97,7 @@ class ProductController extends Controller
         }
 
         $request->attributes->set('ltj_seo_override', [
-            'title' => ($product->meta_title ?: $product->name).' · La Toya FAST',
+            'title' => ($product->meta_title ?: $product->name).' · La Toya Jackson',
             'description' => $product->meta_description ?: ($product->description ?: "Shop {$product->name} from The Fashion Democracy."),
             'ogType' => 'product',
             'canonical' => route('products.show', $product->slug),

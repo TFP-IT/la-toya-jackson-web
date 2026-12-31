@@ -1,5 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import EditorialPageHeader from '@/Components/ui/EditorialPageHeader';
 import GlassButton from '@/Components/ui/GlassButton';
 import GlassCard from '@/Components/ui/GlassCard';
 import MotionReveal from '@/Components/ui/MotionReveal';
@@ -26,60 +27,54 @@ export default function Profile({ profile, measurement }) {
         <AppLayout>
             <Head title="Profile & Measurements" />
 
-            <div className="max-w-3xl mx-auto px-6 py-16">
-                <div className="mb-8">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.24em] ltj-gold-ink">
-                        Personal Sizing
-                    </span>
-                    <h1 className="mt-2 font-serif text-4xl ltj-ink">Profile & Body Measurements</h1>
-                    <p className="mt-2 text-sm ltj-muted">
-                        Add your country and height to receive a one-time{' '}
-                        <strong className="ltj-gold-ink">100 LTJ Points</strong> welcome credit.
-                    </p>
-                </div>
+            <div className="ltj-page py-4">
+                <EditorialPageHeader
+                    title="Your fit"
+                    subtitle="Add your country and height to receive a one-time 100 LTJ Points welcome credit."
+                />
 
                 <MotionReveal>
-                    <GlassCard variant="elevated" className="p-8">
+                    <GlassCard variant="elevated" className="p-5 sm:p-8 max-w-4xl">
                         <form onSubmit={submit} className="space-y-8">
                             <div>
-                                <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] ltj-gold-ink flex items-center gap-2 mb-4">
+                                <h2 className="font-serif text-2xl flex items-center gap-2 mb-4">
                                     <UserCheck className="w-4 h-4" /> Contact Details
                                 </h2>
                                 <div className="grid md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-xs ltj-muted mb-1.5">Full Name</label>
+                                        <label className="block text-base mb-1.5">Full Name</label>
                                         <input
                                             type="text"
                                             value={data.name}
                                             onChange={(e) => setData('name', e.target.value)}
-                                            className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-4 h-12 text-base"
                                             required
                                         />
-                                        {errors.name && <p className="text-xs text-rose-700 mt-1">{errors.name}</p>}
+                                        {errors.name && <p className="text-xs text-danger mt-1">{errors.name}</p>}
                                     </div>
                                     <div>
-                                        <label className="block text-xs ltj-muted mb-1.5">Phone</label>
+                                        <label className="block text-base mb-1.5">Phone</label>
                                         <input
                                             type="text"
                                             value={data.phone}
                                             onChange={(e) => setData('phone', e.target.value)}
-                                            className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-4 h-12 text-base"
                                         />
                                     </div>
                                     <div className="md:col-span-2">
-                                        <label className="block text-xs ltj-muted mb-1.5">Country</label>
+                                        <label className="block text-base mb-1.5">Country</label>
                                         <input
                                             type="text"
                                             value={data.country}
                                             onChange={(e) => setData('country', e.target.value)}
-                                            className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-4 h-12 text-base"
                                         />
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="border-t border-[#383115]/12 pt-6">
-                                <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] ltj-gold-ink flex items-center gap-2 mb-4">
+                            <div className="border-t border-ink/12 pt-6">
+                                <h2 className="font-serif text-2xl flex items-center gap-2 mb-4">
                                     <Ruler className="w-4 h-4" /> Body Measurements (cm)
                                 </h2>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -97,11 +92,11 @@ export default function Profile({ profile, measurement }) {
                                     ))}
                                 </div>
                                 <div className="mt-4">
-                                    <label className="block text-xs ltj-muted mb-1.5">Fit Preference</label>
+                                    <label className="block text-base mb-1.5">Fit Preference</label>
                                     <select
                                         value={data.fit_preference}
                                         onChange={(e) => setData('fit_preference', e.target.value)}
-                                        className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-4 h-12 text-base"
                                     >
                                         {['slim', 'tailored', 'regular', 'relaxed', 'oversized'].map((fit) => (
                                             <option key={fit} value={fit}>

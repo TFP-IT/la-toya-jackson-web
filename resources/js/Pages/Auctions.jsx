@@ -1,8 +1,8 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Box, Clock, Gavel } from 'lucide-react';
+import { Clock, Gavel } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
-import GarmentShowcase3DModal from '@/Components/3d/GarmentShowcase3DModal';
+import ProductViewsModal from '@/Components/shop/ProductViewsModal';
 import EditorialProductCard from '@/Components/home/EditorialProductCard';
 import { AnimatedCounter, EditorialPageHeader } from '@/Components/ui';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -28,21 +28,21 @@ export default function Auctions({ auctions = [] }) {
 
     return (
         <AppLayout>
-            <Head title="Archive Auctions" />
+            <Head title="Archive auctions" />
 
-            <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
+            <div className="ltj-page py-4">
                 <EditorialPageHeader
                     eyebrow="Private Archive"
-                    title="Archive Auctions"
+                    title="Archive auctions"
                     subtitle="Place bids on numbered couture pieces and one-of-one archival runway garments."
                     actions={
-                        <span className="text-xs ltj-muted tabular-nums">
+                        <span className="font-semibold tabular-nums">
                             {auctions.length} {auctions.length === 1 ? 'lot' : 'lots'}
                         </span>
                     }
                 />
 
-                <div className="grid md:grid-cols-2 gap-x-10 gap-y-14">
+                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-10">
                     {auctions.map((auction) => {
                         const current = Math.max(Number(auction.starting_bid), Number(auction.current_bid));
                         const endsLabel = auction.ends_at
@@ -65,7 +65,6 @@ export default function Auctions({ auctions = [] }) {
                                         type="button"
                                         onClick={() =>
                                             setShowcaseLot({
-                                                badge: '360° / 3D Archive Inspect',
                                                 title: auction.title,
                                                 subtitle: `${auction.product?.sku || ''} · ${auction.product?.name || 'Archive Piece'}`,
                                                 tier: 'prestige',
@@ -78,9 +77,9 @@ export default function Auctions({ auctions = [] }) {
                                                 ],
                                             })
                                         }
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 text-[#2C2611] text-[10px] uppercase tracking-[0.14em] hover:bg-white transition cursor-pointer"
+                                        className="inline-flex items-center gap-1.5 px-3 min-h-11 bg-white text-ink text-sm hover:bg-white transition cursor-pointer"
                                     >
-                                        <Box className="w-3 h-3" /> 360° / 3D
+                                        All photos
                                     </button>
                                 }
                                 description={`${auction.product?.name || 'Archive Piece'} · Ends ${endsLabel}`}
@@ -91,7 +90,7 @@ export default function Auctions({ auctions = [] }) {
                                 }
                                 subPriceLabel={`Starting ${fmt(auction.starting_bid)}`}
                                 actionSlot={
-                                    <span className="inline-flex items-center gap-1 text-[11px] text-[#F6E3A6]">
+                                    <span className="inline-flex items-center gap-1.5 text-base">
                                         <Clock className="w-3 h-3" /> Live
                                     </span>
                                 }
@@ -106,12 +105,12 @@ export default function Auctions({ auctions = [] }) {
                                                 onChange={(e) =>
                                                     setBids((p) => ({ ...p, [auction.id]: e.target.value }))
                                                 }
-                                                className="flex-1 rounded-sm ltj-input-glass px-4 py-2.5 text-sm font-mono"
+                                                className="w-full sm:flex-1 shrink-0 sm:shrink rounded-sm ltj-input-glass px-4 h-12 text-base"
                                             />
                                             <button
                                                 type="button"
                                                 onClick={() => placeBid(auction)}
-                                                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-sm bg-[#383115] text-[#FAF5E4] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#4F451D] transition cursor-pointer whitespace-nowrap"
+                                                className="inline-flex items-center justify-center gap-2 px-6 h-12 rounded-full bg-cobalt text-white text-base font-medium hover:bg-cobalt-deep transition cursor-pointer whitespace-nowrap"
                                             >
                                                 <Gavel className="w-3.5 h-3.5" /> Place Bid
                                             </button>
@@ -124,7 +123,7 @@ export default function Auctions({ auctions = [] }) {
                 </div>
             </div>
 
-            <GarmentShowcase3DModal
+            <ProductViewsModal
                 open={Boolean(showcaseLot)}
                 onClose={() => setShowcaseLot(null)}
                 item={showcaseLot}

@@ -1,14 +1,14 @@
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 const RULER_ZONES = [
-    { key: 'all', label: 'All', ambient: 'blush' },
-    { key: 'glasses', label: 'Glasses', ambient: 'rose' },
-    { key: 'clothes', label: 'Clothes', ambient: 'lavender' },
-    { key: 'bags', label: 'Bags', ambient: 'cream' },
-    { key: 'pants', label: 'Pants', ambient: 'mint' },
-    { key: 'shoes', label: 'Shoes', ambient: 'lilac' },
+    { key: 'all', label: 'All' },
+    { key: 'glasses', label: 'Glasses' },
+    { key: 'clothes', label: 'Clothes' },
+    { key: 'bags', label: 'Bags' },
+    { key: 'pants', label: 'Pants' },
+    { key: 'shoes', label: 'Shoes' },
 ];
 
 function matchesZone(prod, zone) {
@@ -50,17 +50,6 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
 
     const activeConfig = RULER_ZONES.find((z) => z.key === zone) || RULER_ZONES[0];
 
-    useEffect(() => {
-        if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('ltj:ambient-tone', { detail: activeConfig.ambient }));
-        }
-        return () => {
-            if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('ltj:ambient-tone', { detail: 'blush' }));
-            }
-        };
-    }, [activeConfig.ambient]);
-
     const matchingProducts = useMemo(
         () => products.filter((prod) => matchesZone(prod, zone)),
         [products, zone]
@@ -85,10 +74,10 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
     const featuredImg = featuredProduct?.thumbnail_url || featuredProduct?.image_url || null;
 
     return (
-        <section className="mb-12 rounded-sm border border-[#383115]/15 bg-white/86 backdrop-blur-md overflow-hidden">
+        <section className="mb-12 rounded-sm border border-ink/15 bg-white/86 overflow-hidden">
             <div className="grid lg:grid-cols-12">
                 {/* Left Real Product Editorial Stage */}
-                <div className="lg:col-span-6 relative bg-[#EFE6DC] min-h-[380px] sm:min-h-[460px] flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-[#383115]/12">
+                <div className="lg:col-span-6 relative bg-fog min-h-[380px] sm:min-h-[460px] flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-ink/12">
                     {featuredImg ? (
                         <img
                             src={featuredImg}
@@ -96,19 +85,19 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                             className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-500"
                         />
                     ) : (
-                        <div className="absolute inset-0 flex items-center justify-center font-serif text-xl text-[#383115]/50">
+                        <div className="absolute inset-0 flex items-center justify-center font-serif text-xl text-ink/50">
                             No preview available
                         </div>
                     )}
 
                     <div
-                        className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#2A240E]/82 via-[#383115]/25 to-transparent"
+                        className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink/82 via-ink/25 to-transparent"
                         aria-hidden="true"
                     />
 
                     {/* Top Minimal Zone Label */}
                     <div className="relative z-10 p-4 flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-1 rounded-sm bg-[#383115]/84 text-[#FAF5E4] text-[10px] uppercase tracking-[0.18em]">
+                        <span className="px-2.5 py-1 rounded-sm bg-ink/84 text-white text-xs ">
                             {activeConfig.label} Look
                         </span>
                     </div>
@@ -117,7 +106,7 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                     {featuredProduct && (
                         <div className="relative z-10 p-5 flex items-end justify-between gap-4">
                             <div className="min-w-0">
-                                <div className="text-[10px] uppercase tracking-[0.18em] text-[#F6E3A6]">
+                                <div className="text-xs text-sky">
                                     {featuredProduct.category?.name || featuredProduct.collection?.name || 'Featured'}
                                 </div>
                                 <h3 className="font-serif text-2xl text-white truncate mt-0.5">
@@ -133,7 +122,7 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                             </div>
                             <Link
                                 href={`/products/${featuredProduct.slug}`}
-                                className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-[#F6E3A6] text-[#2C2611] text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white transition"
+                                className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-white text-ink text-xs font-semibold hover:bg-white transition"
                             >
                                 View <ArrowUpRight className="w-3.5 h-3.5" />
                             </Link>
@@ -144,9 +133,9 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                 {/* Right Clean Category Rail + Real Matched Products */}
                 <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col gap-6">
                     <div>
-                        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#383115]/15 pb-3">
-                            <h3 className="font-serif text-2xl text-[#2C2611]">Shop by Piece</h3>
-                            <span className="text-xs text-[#665E41] tabular-nums">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink/15 pb-3">
+                            <h3 className="font-serif text-2xl text-ink">Shop by Piece</h3>
+                            <span className="text-xs text-muted tabular-nums">
                                 {matchingProducts.length} {matchingProducts.length === 1 ? 'item' : 'items'}
                             </span>
                         </div>
@@ -160,10 +149,10 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                                         key={item.key}
                                         type="button"
                                         onClick={() => chooseZone(item.key)}
-                                        className={`px-3 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] border transition cursor-pointer ${
+                                        className={`px-3 py-1.5 rounded-sm text-xs border transition cursor-pointer ${
                                             active
-                                                ? 'bg-[#383115] border-[#383115] text-[#FAF5E4] font-medium'
-                                                : 'bg-white border-[#383115]/15 text-[#2C2611] hover:border-[#383115]/45'
+                                                ? 'bg-ink border-ink text-white font-medium'
+                                                : 'bg-white border-ink/15 text-ink hover:border-ink/45'
                                         }`}
                                     >
                                         {item.label}
@@ -174,7 +163,7 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                     </div>
 
                     {matchingProducts.length > 0 ? (
-                        <div className="divide-y divide-[#383115]/12 max-h-[300px] overflow-y-auto pr-1">
+                        <div className="divide-y divide-ink/12 max-h-[300px] overflow-y-auto pr-1">
                             {matchingProducts.map((prod) => {
                                 const thumb = prod.thumbnail_url || prod.image_url || null;
                                 const isFocused = featuredProduct?.id === prod.id;
@@ -183,12 +172,12 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                                         key={prod.id}
                                         onMouseEnter={() => setSpotlightId(prod.id)}
                                         className={`py-3 flex items-center gap-4 transition ${
-                                            isFocused ? 'bg-[#383115]/[0.03] -mx-2 px-2 rounded-sm' : ''
+                                            isFocused ? 'bg-ink/[0.03] -mx-2 px-2 rounded-sm' : ''
                                         }`}
                                     >
                                         <Link
                                             href={`/products/${prod.slug}`}
-                                            className="w-14 aspect-[4/5] shrink-0 overflow-hidden rounded-sm bg-[#EFE6DC]"
+                                            className="w-14 aspect-[4/5] shrink-0 overflow-hidden rounded-sm bg-fog"
                                         >
                                             {thumb && (
                                                 <img
@@ -200,13 +189,13 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                                             )}
                                         </Link>
                                         <Link href={`/products/${prod.slug}`} className="min-w-0 flex-1 group">
-                                            <div className="text-[11px] text-[#665E41] truncate">
+                                            <div className="text-xs text-muted truncate">
                                                 {prod.category?.name || prod.sku}
                                             </div>
-                                            <div className="font-serif text-base text-[#2C2611] group-hover:underline underline-offset-4 truncate">
+                                            <div className="font-serif text-base text-ink group-hover:underline underline-offset-4 truncate">
                                                 {prod.name}
                                             </div>
-                                            <div className="text-xs font-medium text-[#2C2611] tabular-nums mt-0.5">
+                                            <div className="text-xs font-medium text-ink tabular-nums mt-0.5">
                                                 {symbol}
                                                 {(Number(prod.final_price || prod.base_price || 0) * rate).toLocaleString(
                                                     undefined,
@@ -217,7 +206,7 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                                         <Link
                                             href={`/products/${prod.slug}`}
                                             aria-label={`View ${prod.name}`}
-                                            className="p-2 text-[#383115]/70 hover:text-[#383115] transition"
+                                            className="p-2 text-ink/70 hover:text-ink transition"
                                         >
                                             <ArrowUpRight className="w-4 h-4" />
                                         </Link>
@@ -226,13 +215,13 @@ export default function LookRulerExplorer({ products = [], activeCategory = 'all
                             })}
                         </div>
                     ) : (
-                        <div className="py-10 text-center border border-dashed border-[#383115]/20 rounded-sm">
-                            <p className="text-sm text-[#665E41]">
+                        <div className="py-10 text-center border border-dashed border-ink/20 rounded-sm">
+                            <p className="text-sm text-muted">
                                 No {activeConfig.label.toLowerCase()} in this view yet.
                             </p>
                             <Link
                                 href={`/shop?category=${activeConfig.key}`}
-                                className="inline-flex items-center gap-1 mt-3 text-xs uppercase tracking-[0.14em] text-[#383115] font-semibold underline underline-offset-4"
+                                className="inline-flex items-center gap-1 mt-3 text-xs text-ink font-semibold underline underline-offset-4"
                             >
                                 Browse all {activeConfig.label} <ArrowUpRight className="w-3.5 h-3.5" />
                             </Link>

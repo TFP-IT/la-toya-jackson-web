@@ -1,96 +1,71 @@
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
-import GarmentShowcase3DModal from '@/Components/3d/GarmentShowcase3DModal';
-import GlassButton from '@/Components/ui/GlassButton';
-import GlassCard from '@/Components/ui/GlassCard';
-import MotionReveal from '@/Components/ui/MotionReveal';
-import { Box, Globe2, HeartHandshake, QrCode, ShieldCheck, User } from 'lucide-react';
+import ProductViewsModal from '@/Components/shop/ProductViewsModal';
+import { ShieldCheck } from 'lucide-react';
 
 export default function Passport({ passport }) {
     const [showArtifact, setShowArtifact] = useState(false);
+
+    const photo = passport.product?.thumbnail_url || passport.product?.image_url || null;
+    const facts = [
+        ['Passport', passport.qr_code],
+        ['SKU', passport.product?.sku || '—'],
+        ['Origin', passport.origin_country || '—'],
+        ['Designer', passport.designer?.name || 'LTJ Studio'],
+        ['RFID UID', passport.rfid_uid || '—'],
+        ['NFC token', passport.nfc_token || '—'],
+        ...(passport.order?.humanity_contribution_id
+            ? [['Garment given', passport.order.humanity_contribution_id]]
+            : []),
+    ];
 
     return (
         <AppLayout>
             <Head title={`Passport · ${passport.qr_code}`} />
 
-            <div className="max-w-2xl mx-auto px-6 py-16 ltj-stage-3d">
-                <MotionReveal>
-                    <GlassCard variant="prestige" tilt tiltStrength="high" className="p-8 md:p-10">
-                        <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#383115]/12">
-                            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] ltj-gold-ink">
-                                <QrCode className="w-4 h-4" /> Certificate of Authenticity
-                            </span>
-                            <span
-                                className={`inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border ${
-                                    passport.is_authentic
-                                        ? 'ltj-badge-emerald'
-                                        : 'ltj-badge-rose'
-                                }`}
-                            >
-                                <ShieldCheck className="w-3.5 h-3.5" />
-                                {passport.is_authentic ? 'Authenticated' : 'Unverified'}
-                            </span>
-                        </div>
+            <div className="ltj-page py-7 sm:py-10 grid lg:grid-cols-2 gap-10">
+                <button
+                    type="button"
+                    onClick={() => setShowArtifact(true)}
+                    className="relative cursor-pointer aspect-[4/5] max-h-[46rem] w-full rounded-3xl overflow-hidden bg-fog"
+                    aria-label={`See photos of ${passport.product?.name || 'this piece'}`}
+                >
+                    {photo && (
+                        <img
+                            src={photo}
+                            alt={passport.product?.name || ''}
+                            className="w-full h-full object-cover"
+                        />
+                    )}
+                    <span className="absolute left-4 bottom-4 rounded-full bg-white text-ink px-4 py-2.5 text-base font-medium">See photos and details</span>
+                </button>
 
-                        <div className="flex flex-wrap items-start justify-between gap-4">
-                            <div>
-                                <h1 className="font-serif text-3xl md:text-4xl ltj-ink">
-                                    {passport.product?.name}
-                                </h1>
-                                <p className="text-xs font-mono ltj-gold-ink mt-1.5">
-                                    {passport.qr_code} · {passport.product?.sku}
-                                </p>
+                <div className="flex flex-col justify-center lg:pl-6">
+                    <p className={`self-start inline-flex items-center gap-2 px-4 py-2 rounded-full text-base font-medium ${passport.is_authentic ? 'ltj-badge-emerald' : 'ltj-badge-rose'}`}>
+                        <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+                        {passport.is_authentic ? 'This piece is authentic' : 'This piece is not verified'}
+                    </p>
+                    <h1 className="mt-4 font-serif text-4xl sm:text-5xl">
+                        {passport.product?.name}
+                    </h1>
+                    <dl className="mt-10 text-lg border-t border-ink/12">
+                        {facts.map(([label, value]) => (
+                            <div key={label} className="flex justify-between gap-6 py-3.5 border-b border-ink/20">
+                                <dt>{label}</dt>
+                                <dd className="font-medium text-right break-all">{value}</dd>
                             </div>
-                            <GlassButton type="button" variant="glass" size="sm" onClick={() => setShowArtifact(true)}>
-                                <Box className="w-3.5 h-3.5 ltj-gold-ink" /> View 3D Seal
-                            </GlassButton>
-                        </div>
-
-                        <div className="mt-8 space-y-3 text-sm">
-                            <div className="rounded-sm ltj-glass-well p-4 flex justify-between items-center transition-colors">
-                                <span className="ltj-muted flex items-center gap-2">
-                                    <Globe2 className="w-4 h-4 ltj-gold-ink" /> Origin
-                                </span>
-                                <span className="ltj-ink font-medium">{passport.origin_country}</span>
-                            </div>
-                            <div className="rounded-sm ltj-glass-well p-4 flex justify-between items-center transition-colors">
-                                <span className="ltj-muted flex items-center gap-2">
-                                    <User className="w-4 h-4 ltj-gold-ink" /> Designer
-                                </span>
-                                <span className="ltj-ink font-medium">
-                                    {passport.designer?.name || 'LTJ Studio'}
-                                </span>
-                            </div>
-                            <div className="rounded-sm ltj-glass-well p-4 flex justify-between items-center transition-colors">
-                                <span className="ltj-muted">RFID UID</span>
-                                <span className="font-mono text-xs ltj-ink">{passport.rfid_uid || '—'}</span>
-                            </div>
-                            <div className="rounded-sm ltj-glass-well p-4 flex justify-between items-center transition-colors">
-                                <span className="ltj-muted">NFC Token</span>
-                                <span className="font-mono text-xs ltj-ink">{passport.nfc_token || '—'}</span>
-                            </div>
-                            {passport.order?.humanity_contribution_id && (
-                                <div className="rounded-sm bg-emerald-500/15 border border-emerald-400/30 p-4 flex justify-between items-center">
-                                    <span className="text-emerald-800 font-medium flex items-center gap-2">
-                                        <HeartHandshake className="w-4 h-4" /> Humanity Impact
-                                    </span>
-                                    <span className="font-mono text-xs text-emerald-900 font-semibold">
-                                        {passport.order.humanity_contribution_id}
-                                    </span>
-                                </div>
-                            )}
-                        </div>
-                    </GlassCard>
-                </MotionReveal>
+                        ))}
+                    </dl>
+                </div>
             </div>
 
-            <GarmentShowcase3DModal
+            <ProductViewsModal
                 open={showArtifact}
                 onClose={() => setShowArtifact(false)}
                 item={{
-                    badge: '3D Digital Provenance Seal',
                     title: passport.product?.name,
+                    product: passport.product,
                     subtitle: `${passport.qr_code} · Verified Origin: ${passport.origin_country}`,
                     tier: 'passport',
                     isVerified: passport.is_authentic,

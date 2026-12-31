@@ -1,25 +1,81 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsapSetup';
-import AppLayout from '@/Layouts/AppLayout';
-import EditorialHeroStage from '@/Components/home/EditorialHeroStage';
+import { ArrowRight, Play } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import EditorialProductCard from '@/Components/home/EditorialProductCard';
-import {
-    CategoryVisualRail,
-    CreatorVotingBand,
-    DropAlertBand,
-    ExchangePreviewBand,
-    LiveAuctionsBand,
-} from '@/Components/home/HomeEcosystemBands';
-import OfferDeckSlider from '@/Components/shop/OfferDeckSlider';
+import ColourStack from '@/Components/home/ColourStack';
+import PortalPhoto from '@/Components/home/PortalPhoto';
+import Marquee from '@/Components/fx/Marquee';
+import SatinCanvas from '@/Components/fx/SatinCanvas';
+import SatinRibbon from '@/Components/fx/SatinRibbon';
+import StageShow, { canStageShow } from '@/Components/show/StageShow';
+import ProductRack from '@/Components/home/ProductRack';
+import AddButton from '@/Components/shop/AddButton';
 import RunwayStoryModal from '@/Components/shop/RunwayStoryModal';
-import AnimatedCounter from '@/Components/ui/AnimatedCounter';
-import MotionReveal from '@/Components/ui/MotionReveal';
+import EditorialSectionHeader from '@/Components/ui/EditorialSectionHeader';
+import AppLayout from '@/Layouts/AppLayout';
+import { formatCurrency } from '@/lib/formatCurrency';
+import { useQuickAdd } from '@/lib/useQuickAdd';
+import blazerUrl from '../../images/blazer-cutout.webp';
+import pinkSatinUrl from '../../images/la-toya-pink-satin.webp';
+import starUrl from '../../images/la-toya-showtime.webp';
+
+const photoOf = (product) => product?.gallery_urls?.[0] || product?.thumbnail_url || product?.image_url || null;
+
+/** Real launch dates only: no date means nothing is shown. */
+function DropClock({ launchDate }) {
+    const target = launchDate ? new Date(launchDate).getTime() : NaN;
+    const [now, setNow] = useState(() => Date.now());
+
+    useEffect(() => {
+        const timer = window.setInterval(() => setNow(Date.now()), 1000);
+        return () => window.clearInterval(timer);
+    }, []);
+
+    if (Number.isNaN(target)) {
+        return null;
+    }
+    if (target <= now) {
+        return <p className="text-lg font-semibold">Out now</p>;
+    }
+
+    const left = Math.floor((target - now) / 1000);
+    const parts = [
+        [Math.floor(left / 86400), 'days'],
+        [Math.floor((left % 86400) / 3600), 'hours'],
+        [Math.floor((left % 3600) / 60), 'min'],
+        [left % 60, 'sec'],
+    ];
+    return (
+        <dl className="flex gap-2">
+            {parts.map(([value, label]) => (
+                <div key={label} className="w-18 py-2.5 rounded-2xl bg-white text-center flex flex-col-reverse">
+                    <dt className="text-sm">{label}</dt>
+                    <dd className="text-2xl font-semibold tabular-nums">{String(value).padStart(2, '0')}</dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
+
+function LotRow({ href, photo, title, detail, price }) {
+    return (
+        <li>
+            <Link href={href} className="group flex items-center gap-4 p-2 -mx-2 rounded-2xl hover:bg-white/50">
+                <span className="w-18 h-22 shrink-0 overflow-hidden rounded-xl bg-fog">
+                    {photo && <img src={photo} alt="" loading="lazy" className="w-full h-full object-cover" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                    <span className="block text-base font-medium leading-snug line-clamp-2">{title}</span>
+                    <span className="block text-sm text-muted mt-0.5">{detail}</span>
+                </span>
+                <span className="text-base font-semibold tabular-nums shrink-0">{price}</span>
+            </Link>
+        </li>
+    );
+}
 
 export default function Home({
     every45Drop,
-    heroSlides = [],
     categories = [],
     featuredFast = [],
     featuredPrestige = [],
@@ -31,32 +87,18 @@ export default function Home({
     metrics = {},
 }) {
     const { auth, currency, wishlistProductIds = [] } = usePage().props;
-    const rate = currency?.rate || 1;
-    const symbol = currency?.symbol || '$';
-    const impactCount = metrics.humanityImpacts || 0;
-    const heroScopeRef = useRef(null);
-    const [activeRunwayIdx, setActiveRunwayIdx] = useState(null);
+    const quickAdd = useQuickAdd();
+    const [staged, setStaged] = useState(canStageShow);
+    const [storyIndex, setStoryIndex] = useState(null);
 
-    useGSAP(
-        () => {
-            if (!heroScopeRef.current || prefersReducedMotion()) {
-                return;
-            }
-            gsap.from('.ltj-hero-stagger', {
-                autoAlpha: 0,
-                y: 18,
-                duration: 0.68,
-                stagger: 0.08,
-                ease: 'power3.out',
-                clearProps: 'transform,opacity,visibility',
-            });
-        },
-        { scope: heroScopeRef }
-    );
+    const rackProducts = [...featuredPrestige, ...featuredFast]
+        .filter((product, index, all) => photoOf(product) && all.findIndex((other) => other.id === product.id) === index)
+        .slice(0, 9);
+    const looks = runwayLooks
+        .map((look, index) => ({ ...look, index }))
+        .filter((look) => look.media_url && !look.media_url.startsWith('look://') && look.media_type !== 'video');
 
-    const toggleWishlist = (e, productId) => {
-        e.preventDefault();
-        e.stopPropagation();
+    const toggleWishlist = (_e, productId) => {
         if (!auth?.user) {
             router.visit('/login');
             return;
@@ -64,296 +106,282 @@ export default function Home({
         router.post(`/wishlist/${productId}/toggle`, {}, { preserveScroll: true });
     };
 
-    const resolveRunwayPoster = (look) => {
-        if (look?.media_url && !look.media_url.startsWith('look://')) {
-            return look.media_url;
+    const redeemOffer = (offer) => {
+        if (offer.coupon_id) {
+            router.post('/cart/coupon', { coupon_id: offer.coupon_id }, { preserveScroll: true });
+            return;
         }
-        return null;
+        router.visit(offer.href || '/shop');
     };
+
+    const primary = 'ltj-btn-bronze inline-flex items-center gap-2 px-6 h-13 text-base font-medium';
+    const quiet = 'ltj-btn-glass inline-flex items-center gap-2 px-6 h-13 text-base font-medium';
+
+    // Pictures come from what is live in the shop, with the house blazer as a stand-in.
+    const pool = [
+        ...new Set([...topDesigns.map((design) => photoOf(design.base_product)), ...rackProducts.map(photoOf)].filter(Boolean)),
+    ];
+    const picture = (index) => pool[index % Math.max(1, pool.length)] || blazerUrl;
+    const journey = [
+        {
+            title: 'You design it',
+            text: 'Pick one of our patterns in the studio, choose the patches, zips and colour, and give it a name.',
+            photo: picture(0),
+            action: <Link href="/studio" className={primary}>Open the studio</Link>,
+        },
+        {
+            title: 'Members vote',
+            text: 'Every design goes to the community. The favourites get made.',
+            photo: picture(1),
+            extra: topDesigns.length > 0 && (
+                <ol className="max-w-md divide-y divide-ink/25 border-y border-ink/25">
+                    {topDesigns.map((design) => (
+                        <li key={design.id} className="py-3 flex items-baseline justify-between gap-4 text-base">
+                            <span>
+                                <span className="font-medium">{design.title}</span>{' '}
+                                <span>by {design.user?.name || 'a member'}</span>
+                            </span>
+                            <span className="tabular-nums shrink-0">{Number(design.votes_count || 0).toLocaleString()} votes</span>
+                        </li>
+                    ))}
+                </ol>
+            ),
+            action: <Link href="/creators" className={primary}>Vote on designs</Link>,
+        },
+        {
+            title: 'The winners drop',
+            text: every45Drop ? `Small batches, a new drop every 45 days. Next: ${every45Drop.name}.` : 'Small batches, a new drop every 45 days.',
+            photo: picture(2),
+            extra: every45Drop && <DropClock launchDate={every45Drop.launch_date} />,
+            action: (
+                <Link href={auth?.user ? '/shop?tier=fast' : '/register'} className={primary}>
+                    {auth?.user ? 'See the drop' : 'Get early access'}
+                </Link>
+            ),
+        },
+        {
+            title: 'Someone else gets a garment too',
+            text: `${
+                metrics.humanityImpacts > 0
+                    ? `${metrics.humanityImpacts.toLocaleString()} ${metrics.humanityImpacts === 1 ? 'garment' : 'garments'} funded so far. `
+                    : ''
+            }Every qualifying order pays for one essential garment, logged in a public ledger.`,
+            photo: picture(3),
+            action: <Link href="/humanity-wall" className={primary}>Read the ledger</Link>,
+        },
+    ];
 
     return (
         <AppLayout>
-            <Head title="Collection & Atelier" />
+            <Head title="Dress like it’s showtime" />
 
-            {/* 1. Editorial Split Hero — Restrained Luxury Typography + Real Photography */}
-            <section ref={heroScopeRef} className="border-b border-[#383115]/15">
-                <div className="max-w-[1440px] mx-auto px-6 py-12 md:py-16 lg:py-20">
-                    <div className="grid lg:grid-cols-12 items-center gap-12 lg:gap-14">
-                        <div className="lg:col-span-7">
-                            <p className="ltj-hero-stagger text-xs uppercase tracking-[0.22em] ltj-gold-ink font-medium mb-4">
-                                La Toya Jackson · New York & Milan
-                            </p>
-
-                            <h1 className="ltj-hero-stagger font-serif text-5xl sm:text-6xl xl:text-7xl font-normal tracking-tight leading-[1.03] ltj-ink">
-                                Co-Created Tailoring.
-                                <span className="block italic font-normal text-[#383115]/85">
-                                    Built to Endure.
-                                </span>
+            {staged ? (
+                <StageShow
+                    products={rackProducts.map((product) => ({ ...product, photo: photoOf(product), price: product.final_price ?? product.base_price }))}
+                    steps={journey}
+                    quickAdd={quickAdd}
+                    nextId="shop-now"
+                    onFail={() => setStaged(false)}
+                />
+            ) : (
+                <section className="px-2 sm:px-4">
+                    <div className="relative isolate overflow-hidden rounded-[2.25rem] text-ink grid lg:grid-cols-[1.35fr_1fr] gap-x-6">
+                        <SatinCanvas a="#FF4F93" b="#FF9AC2" shine={0.55} className="-z-20" />
+                        <SatinRibbon text="La Toya Jackson ✦" className="absolute -z-10 inset-x-0 bottom-0 w-full h-[34rem] lg:h-full" />
+                        <div className="flex flex-col justify-between gap-16 p-6 sm:p-10">
+                            <h1 className="font-serif text-[clamp(3.9rem,min(11.6vw,17svh),12rem)] !leading-[0.8]">
+                                Dress like
+                                <br />
+                                it’s
+                                <br />
+                                showtime
                             </h1>
-
-                            <p className="ltj-hero-stagger mt-6 text-sm md:text-base ltj-muted max-w-lg leading-relaxed">
-                                Ready-to-wear capsules released every 45 days, customizable atelier pieces, authenticated archive auctions, and one garment donated for every qualifying order.
-                            </p>
-
-                            <div className="ltj-hero-stagger mt-9 flex flex-wrap items-center gap-4">
-                                <Link
-                                    href="/shop"
-                                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-sm bg-[#383115] text-[#FAF5E4] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#4F451D] transition"
-                                >
-                                    Shop Collection <ArrowRight className="w-3.5 h-3.5" />
-                                </Link>
-                                <Link
-                                    href="/studio"
-                                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-sm border border-[#383115]/30 ltj-ink text-xs uppercase tracking-[0.18em] font-medium hover:border-[#383115] transition"
-                                >
-                                    Open Atelier
-                                </Link>
-                            </div>
-
-                            {/* Quiet Hairline House Figures (No SaaS Boxes) */}
-                            <div className="ltj-hero-stagger mt-12 pt-6 border-t border-[#383115]/15 grid grid-cols-3 gap-6 max-w-md">
-                                <Link href="/creators" className="group">
-                                    <div className="font-serif text-2xl sm:text-3xl ltj-ink tabular-nums">
-                                        <AnimatedCounter value={metrics.communityDesigns || 0} />
-                                    </div>
-                                    <div className="text-[11px] ltj-muted mt-0.5 group-hover:ltj-ink transition">
-                                        Creator designs
-                                    </div>
-                                </Link>
-                                <Link href="/auctions" className="group">
-                                    <div className="font-serif text-2xl sm:text-3xl ltj-ink tabular-nums">
-                                        <AnimatedCounter value={metrics.activeAuctions || 0} />
-                                    </div>
-                                    <div className="text-[11px] ltj-muted mt-0.5 group-hover:ltj-ink transition">
-                                        Live auctions
-                                    </div>
-                                </Link>
-                                <Link href="/humanity-wall" className="group">
-                                    <div className="font-serif text-2xl sm:text-3xl ltj-ink tabular-nums">
-                                        <AnimatedCounter value={impactCount} />
-                                    </div>
-                                    <div className="text-[11px] ltj-muted mt-0.5 group-hover:ltj-ink transition">
-                                        Garments donated
-                                    </div>
-                                </Link>
+                            <div className="flex flex-col items-start gap-5">
+                                <p className="text-lg sm:text-xl font-medium max-w-[30ch]">
+                                    New pieces every 45 days, designed with our members and made in small batches.
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                    <Link href="/shop" className={primary}>
+                                        Shop the drop <ArrowRight className="w-4 h-4" />
+                                    </Link>
+                                    <Link href="/studio" className={quiet}>Design your own</Link>
+                                </div>
                             </div>
                         </div>
-
-                        <div className="ltj-hero-stagger lg:col-span-5">
-                            <EditorialHeroStage slides={heroSlides} every45Drop={every45Drop} />
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* 2. Departments / Visual Category Rail */}
-            <CategoryVisualRail categories={categories} />
-
-            {/* 3. On The Runway — Clean 4-Column Full-Bleed Campaign Strip */}
-            {runwayLooks.length > 0 && (
-                <section className="max-w-[1440px] mx-auto px-6 py-12">
-                    <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#383115]/15 pb-3 mb-7">
-                        <h2 className="font-serif text-2xl sm:text-3xl ltj-ink">On The Runway</h2>
-                        <span className="text-xs ltj-muted">Select a look to view fullscreen</span>
-                    </div>
-
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        {runwayLooks.slice(0, 4).map((look, idx) => {
-                            const poster = resolveRunwayPoster(look);
-                            return (
-                                <button
-                                    key={look.id}
-                                    type="button"
-                                    onClick={() => setActiveRunwayIdx(idx)}
-                                    className="group relative aspect-[3/4] rounded-sm overflow-hidden bg-[#383115] text-left cursor-pointer"
-                                >
-                                    {poster && (
-                                        <img
-                                            src={poster}
-                                            alt={look.title}
-                                            loading="lazy"
-                                            className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-700"
-                                        />
-                                    )}
-                                    <div
-                                        className="absolute inset-0 bg-gradient-to-t from-[#2A240E]/82 via-transparent to-transparent"
-                                        aria-hidden="true"
-                                    />
-                                    <div className="relative z-10 h-full p-4 flex flex-col justify-between">
-                                        <div className="flex justify-end">
-                                            <span className="w-8 h-8 rounded-full bg-white/90 text-[#2C2611] flex items-center justify-center group-hover:scale-105 transition-transform">
-                                                <Play className="w-3 h-3 fill-current ml-0.5" />
-                                            </span>
-                                        </div>
-                                        <div>
-                                            <div className="font-serif text-lg sm:text-xl text-white leading-tight">
-                                                {look.title}
-                                            </div>
-                                            <p className="text-xs text-white/80 line-clamp-1 mt-1">
-                                                {look.subtitle}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </button>
-                            );
-                        })}
+                        <img src={starUrl} alt="La Toya Jackson in a silver coat and black boots, pointing up" className="mx-auto pt-8 h-[40rem] w-auto" />
                     </div>
                 </section>
             )}
 
-            {/* 4. LTJ FAST Collection — Clean 4-Column Boutique Grid */}
-            <section className="max-w-[1440px] mx-auto px-6 py-16">
-                <MotionReveal className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#383115]/15 pb-3 mb-8">
-                    <div>
-                        <h2 className="font-serif text-3xl md:text-4xl ltj-ink">Ready-to-Wear</h2>
-                        <p className="text-xs ltj-muted mt-1">Every 45 Days — small-batch silhouettes with multi-angle studio views.</p>
-                    </div>
-                    <Link
-                        href="/shop?tier=fast"
-                        className="text-xs ltj-ink font-medium underline underline-offset-4 inline-flex items-center gap-1"
-                    >
-                        Shop all {metrics.productCount ? `(${metrics.productCount})` : ''} <ArrowUpRight className="w-3.5 h-3.5" />
-                    </Link>
-                </MotionReveal>
+            {categories.length > 0 && (
+                <Marquee words={categories.map((category) => category.name)} className="my-8 sm:my-12 py-5 bg-[#FFC629] -rotate-2 scale-x-105" />
+            )}
 
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
-                    {featuredFast.map((product, idx) => (
-                        <MotionReveal key={product.id} delayMs={Math.min(idx * 45, 220)} className="h-full">
+            {!staged && rackProducts.length > 0 && (
+                <section className="px-2 sm:px-4 mt-12 sm:mt-16">
+                    <ProductRack products={rackProducts} quickAdd={quickAdd} title="Spin the rack" />
+                </section>
+            )}
+
+            <div id="shop-now" className="scroll-mt-24" />
+            {categories.length > 0 && (
+                <section className="ltj-page mt-16 sm:mt-24">
+                    <EditorialSectionHeader title="Shop by category" href="/shop" actionLabel="See everything" />
+                    <ul className="ltj-scroll-x mt-6 gap-3 sm:gap-4 -mx-4 px-4 sm:mx-0 sm:px-0">
+                        {categories.map((category) => (
+                            <li key={category.id} className="w-36 sm:w-auto sm:flex-1 sm:min-w-36 shrink-0">
+                                <Link href={`/shop?category=${encodeURIComponent(category.slug)}`} className="group block">
+                                    <span className="ltj-tile block aspect-square overflow-hidden bg-white">
+                                        {category.thumbnail_url && (
+                                            <img
+                                                src={category.thumbnail_url}
+                                                alt=""
+                                                loading="lazy"
+                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            />
+                                        )}
+                                    </span>
+                                    <span className="mt-2.5 block text-base font-medium">{category.name}</span>
+                                    <span className="block text-sm text-muted">
+                                        {category.count} {Number(category.count) === 1 ? 'piece' : 'pieces'}
+                                    </span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+
+            {featuredFast.length > 0 && (
+                <section className="ltj-page mt-16 sm:mt-24">
+                    <EditorialSectionHeader title="In the shop now" href="/shop?tier=fast" actionLabel="All ready-to-wear" />
+                    <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-x-3 sm:gap-x-5 gap-y-9">
+                        {featuredFast.slice(0, 8).map((product) => (
                             <EditorialProductCard
+                                key={product.id}
                                 product={product}
                                 isWishlisted={wishlistProductIds.includes(product.id)}
                                 onToggleWishlist={toggleWishlist}
+                                actionSlot={<AddButton product={product} quickAdd={quickAdd} />}
                             />
-                        </MotionReveal>
-                    ))}
-                </div>
-            </section>
-
-            {/* 5. Prestige Editions — Unboxed Editorial Split */}
-            {featuredPrestige.length > 0 && (
-                <section className="border-y border-[#383115]/12 bg-white/32">
-                    <div className="max-w-[1440px] mx-auto px-6 py-20">
-                        <MotionReveal className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#383115]/15 pb-3 mb-10">
-                            <div>
-                                <h2 className="font-serif text-3xl md:text-4xl ltj-ink">Prestige Editions</h2>
-                                <p className="text-xs ltj-muted mt-1">Numbered Italian tailoring with embedded NFC provenance.</p>
-                            </div>
-                            <Link
-                                href="/shop?tier=prestige"
-                                className="text-xs ltj-ink font-medium underline underline-offset-4 inline-flex items-center gap-1"
-                            >
-                                Explore Prestige <ArrowUpRight className="w-3.5 h-3.5" />
-                            </Link>
-                        </MotionReveal>
-
-                        <div className="grid md:grid-cols-2 gap-12">
-                            {featuredPrestige.map((product, idx) => {
-                                const img = product.thumbnail_url || product.image_url;
-                                const price = Number(product.final_price || product.base_price || 0) * rate;
-                                return (
-                                    <MotionReveal key={product.id} delayMs={idx * 80}>
-                                        <div className="grid sm:grid-cols-12 gap-6 items-center">
-                                            <Link
-                                                href={`/products/${product.slug}`}
-                                                className="sm:col-span-6 block aspect-[4/5] rounded-sm overflow-hidden bg-[#EFE6DC]"
-                                            >
-                                                {img && (
-                                                    <img
-                                                        src={img}
-                                                        alt={product.name}
-                                                        loading="lazy"
-                                                        className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-700"
-                                                    />
-                                                )}
-                                            </Link>
-
-                                            <div className="sm:col-span-6 space-y-4">
-                                                <div className="text-[11px] uppercase tracking-[0.18em] ltj-gold-ink">
-                                                    Edition · NFC Verified
-                                                </div>
-                                                <h3 className="font-serif text-2xl md:text-3xl ltj-ink leading-snug">
-                                                    {product.name}
-                                                </h3>
-                                                <p className="text-sm ltj-muted leading-relaxed">
-                                                    {product.description}
-                                                </p>
-                                                <div className="pt-2 text-lg font-medium ltj-ink tabular-nums">
-                                                    {symbol}
-                                                    {price.toLocaleString(undefined, {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2,
-                                                    })}
-                                                </div>
-                                                <Link
-                                                    href={`/products/${product.slug}`}
-                                                    className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] font-semibold ltj-ink border-b border-[#383115] pb-1 hover:text-[#383115]/70 transition"
-                                                >
-                                                    View piece <ArrowRight className="w-3.5 h-3.5" />
-                                                </Link>
-                                            </div>
-                                        </div>
-                                    </MotionReveal>
-                                );
-                            })}
-                        </div>
+                        ))}
                     </div>
                 </section>
             )}
 
-            {/* 6. Co-Design & Community Voting */}
-            <CreatorVotingBand designs={topDesigns} totalVotes={metrics.totalVotes || 0} />
+            <div className="mt-20 sm:mt-28">
+                <PortalPhoto
+                    src={pinkSatinUrl}
+                    alt="La Toya Jackson in a hot pink satin shirt and gold aviators"
+                    before="Never dress"
+                    after="quietly"
+                >
+                    <p className="font-serif text-2xl sm:text-3xl">Pink satin. Gold aviators.</p>
+                    <p className="mt-2 text-base sm:text-lg text-muted">Find the pieces that do the talking for you.</p>
+                    <Link href="/shop?tier=prestige" className={`${primary} mt-5`}>See the Prestige pieces</Link>
+                </PortalPhoto>
+            </div>
 
-            {/* 7. Live Archive Auctions */}
-            <LiveAuctionsBand auctions={liveAuctions} />
+            {!staged && (
+                <section className="px-2 sm:px-4 mt-20 sm:mt-28">
+                    <h2 className="px-2 sm:px-6 mb-8 sm:mb-12 font-serif text-[clamp(2.8rem,8vw,8rem)] !leading-[0.86] max-w-[12ch]">From your idea to your wardrobe</h2>
+                    <ColourStack steps={journey} />
+                </section>
+            )}
 
-            {/* 8. Pre-Owned & Exchange */}
-            <ExchangePreviewBand listings={featuredExchanges} />
-
-            {/* 9. Member Offers + Humanity Impact Ledger (Clean Balanced Split) */}
-            <section className="max-w-[1440px] mx-auto px-6 py-16">
-                <div className="grid lg:grid-cols-12 gap-10 items-center border-t border-[#383115]/15 pt-14">
-                    <div className="lg:col-span-6 space-y-4">
-                        <div className="text-[11px] uppercase tracking-[0.2em] text-emerald-800 font-medium">
-                            Buy One, Give One
-                        </div>
-                        <h2 className="font-serif text-3xl sm:text-4xl ltj-ink leading-tight">
-                            {impactCount > 0 ? (
-                                <>
-                                    <AnimatedCounter value={impactCount} /> essential garments funded directly from orders.
-                                </>
-                            ) : (
-                                'One essential garment funded with every order.'
-                            )}
-                        </h2>
-                        <p className="text-sm ltj-muted max-w-lg leading-relaxed">
-                            Each qualifying purchase generates an audited contribution ID for locally procured clothing—verified strictly without beneficiary photography.
-                        </p>
-                        <div className="pt-2">
-                            <Link
-                                href="/humanity-wall"
-                                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] font-semibold text-emerald-900 border-b border-emerald-800 pb-1 hover:opacity-75 transition"
+            {looks.length > 0 && (
+                <section className="ltj-page mt-16 sm:mt-24">
+                    <EditorialSectionHeader title="On the runway" />
+                    <div className={`mt-6 grid gap-3 sm:gap-5 ${looks.length > 1 ? 'sm:grid-cols-2 lg:grid-cols-3' : ''}`}>
+                        {looks.slice(0, 3).map((look) => (
+                            <button
+                                key={look.id}
+                                type="button"
+                                onClick={() => setStoryIndex(look.index)}
+                                className="group self-start text-left cursor-pointer"
                             >
-                                Inspect the ledger <ArrowRight className="w-3.5 h-3.5" />
-                            </Link>
-                        </div>
+                                <span className="relative block aspect-[4/5] ltj-tile overflow-hidden bg-white">
+                                    <img src={look.media_url} alt="" loading="lazy" className="w-full h-full object-cover" />
+                                    <span className="absolute bottom-4 right-4 w-12 h-12 rounded-full bg-white flex items-center justify-center">
+                                        <Play className="w-5 h-5 fill-current" aria-hidden="true" />
+                                    </span>
+                                </span>
+                                <span className="mt-3.5 block text-lg font-medium group-hover:underline underline-offset-4">{look.title}</span>
+                                <span className="block text-base text-muted">{look.subtitle}</span>
+                            </button>
+                        ))}
                     </div>
+                </section>
+            )}
 
-                    {offerDeck.length > 0 && (
-                        <div className="lg:col-span-6">
-                            <OfferDeckSlider offers={offerDeck} />
+            {(liveAuctions.length > 0 || featuredExchanges.length > 0) && (
+                <section className="ltj-page mt-16 sm:mt-24 grid lg:grid-cols-2 gap-5">
+                    {liveAuctions.length > 0 && (
+                        <div className="rounded-[2.25rem] bg-[#FF9A4D] [--ltj-muted:#1A0912] [--color-muted:#1A0912] [--color-cobalt:#1A0912] p-5 sm:p-8 flex flex-col">
+                            <EditorialSectionHeader title="Live auctions" href="/auctions" actionLabel="Place a bid" />
+                            <ul className="mt-5 space-y-2">
+                                {liveAuctions.slice(0, 3).map((auction) => (
+                                    <LotRow
+                                        key={auction.id}
+                                        href="/auctions"
+                                        photo={auction.product?.thumbnail_url || auction.product?.image_url}
+                                        title={auction.title}
+                                        detail={`${auction.bids_count || 0} bids${
+                                            auction.ends_at
+                                                ? `, closes ${new Date(auction.ends_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
+                                                : ''
+                                        }`}
+                                        price={formatCurrency(auction.current_bid || auction.starting_bid, currency)}
+                                    />
+                                ))}
+                            </ul>
                         </div>
                     )}
-                </div>
-            </section>
+                    {featuredExchanges.length > 0 && (
+                        <div className="rounded-[2.25rem] bg-[#5FDDD8] [--color-muted:#1A0912] [--color-cobalt:#1A0912] p-5 sm:p-8 flex flex-col">
+                            <EditorialSectionHeader title="Pre-owned" href="/exchange" actionLabel="Swap or resell" />
+                            <ul className="mt-5 space-y-2">
+                                {featuredExchanges.slice(0, 3).map((listing) => {
+                                    const price = Number(listing.asking_price || listing.credit_amount || 0);
+                                    return (
+                                        <LotRow
+                                            key={listing.id}
+                                            href="/exchange"
+                                            photo={listing.product?.thumbnail_url || listing.product?.image_url}
+                                            title={listing.product?.name || 'Archived piece'}
+                                            detail={`${listing.condition_grade || 'good'} condition`.replace(/^./, (c) => c.toUpperCase())}
+                                            price={price > 0 ? formatCurrency(price, currency) : 'Swap'}
+                                        />
+                                    );
+                                })}
+                            </ul>
+                        </div>
+                    )}
+                </section>
+            )}
 
-            {/* 10. Every 45 Days Drop Alert */}
-            <DropAlertBand dropName={every45Drop?.name} user={auth?.user} />
+            {offerDeck.length > 0 && (
+                <section className="ltj-page mt-16 sm:mt-24">
+                    <EditorialSectionHeader title="Offers you can use today" />
+                    <ul className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                        {offerDeck.map((offer, index) => (
+                            <li
+                                key={offer.id}
+                                className="rounded-[2.25rem] p-6 sm:min-h-64 flex flex-col [--color-muted:#1A0912] odd:lg:-rotate-2 even:lg:rotate-1 hover:rotate-0 transition-transform duration-300"
+                                style={{ backgroundColor: ['#FFC629', '#FF7DB0', '#7FE5AF', '#9DB4FF'][index % 4] }}
+                            >
+                                <h3 className="font-serif text-2xl">{offer.title}</h3>
+                                <p className="mt-2 mb-6 text-base text-muted">{offer.subtitle}</p>
+                                <button type="button" onClick={() => redeemOffer(offer)} className={`${primary} mt-auto self-start cursor-pointer`}>
+                                    {offer.coupon_id ? `Use ${offer.code}` : 'See the ledger'}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
-            <RunwayStoryModal
-                looks={runwayLooks}
-                activeIndex={activeRunwayIdx}
-                onClose={() => setActiveRunwayIdx(null)}
-            />
+            <RunwayStoryModal looks={runwayLooks} activeIndex={storyIndex} onClose={() => setStoryIndex(null)} />
         </AppLayout>
     );
 }

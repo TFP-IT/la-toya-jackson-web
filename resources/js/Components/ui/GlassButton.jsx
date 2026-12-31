@@ -1,35 +1,33 @@
 import { Link } from '@inertiajs/react';
 
 const VARIANTS = {
-    primary: 'ltj-btn-primary ltj-btn-sheen',
-    gold: 'ltj-btn-primary ltj-btn-sheen',
-    crimson: 'ltj-btn-crimson ltj-btn-sheen',
-    bronze: 'ltj-btn-bronze ltj-btn-sheen',
-    ivory: 'ltj-btn-ivory ltj-btn-sheen',
+    primary: 'ltj-btn-primary',
+    gold: 'ltj-btn-primary',
+    crimson: 'ltj-btn-crimson',
+    bronze: 'ltj-btn-bronze',
+    ivory: 'ltj-btn-ivory',
     glass: 'ltj-btn-glass',
-    emerald: 'ltj-btn-emerald ltj-btn-sheen',
+    emerald: 'ltj-btn-emerald',
     danger: 'ltj-badge-rose hover:brightness-95',
 };
 
 const SIZES = {
-    sm: 'px-3.5 py-1.5 text-[11px]',
-    md: 'px-5 py-2.5 text-xs',
-    lg: 'px-7 py-3.5 text-xs',
+    sm: 'px-4 min-h-10 text-sm',
+    md: 'px-5 min-h-11 text-base',
+    lg: 'px-7 min-h-13 text-base',
 };
 
 export default function GlassButton({
     href,
     variant = 'primary',
     size = 'md',
-    rounded = 'sm',
     className = '',
     children,
     ...props
 }) {
     const variantCls = VARIANTS[variant] || VARIANTS.primary;
     const sizeCls = SIZES[size] || SIZES.md;
-    const radiusCls = rounded === 'full' ? 'rounded-full' : 'rounded-sm';
-    const baseCls = `group/btn inline-flex items-center justify-center gap-2 font-medium uppercase tracking-[0.16em] ${radiusCls} ${sizeCls} ${variantCls} disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors ${className}`;
+    const baseCls = `group/btn inline-flex items-center justify-center gap-2 font-medium  rounded-full ${sizeCls} ${variantCls} disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors ${className}`;
 
     if (href) {
         return (

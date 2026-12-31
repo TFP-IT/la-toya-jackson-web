@@ -1,4 +1,3 @@
-export { default as AmbientBackdrop } from './AmbientBackdrop';
 export { default as AnimatedCounter } from './AnimatedCounter';
 export { default as EditorialPageHeader } from './EditorialPageHeader';
 export { default as EditorialSectionHeader } from './EditorialSectionHeader';

@@ -22,7 +22,7 @@ class PassportController extends Controller
         $originCountry = $passport->origin_country ?: 'Italy';
 
         $request->attributes->set('ltj_seo_override', [
-            'title' => "{$productName} · Authenticity Passport {$passport->qr_code} · La Toya FAST",
+            'title' => "{$productName} · Authenticity Passport {$passport->qr_code} · La Toya Jackson",
             'description' => "Verified NFC/RFID provenance passport ({$passport->qr_code}) for {$productName} crafted in {$originCountry}.",
             'ogType' => 'product',
             'jsonLd' => [
@@ -36,7 +36,7 @@ class PassportController extends Controller
                     'countryOfOrigin' => $originCountry,
                     'brand' => [
                         '@type' => 'Brand',
-                        'name' => 'La Toya FAST',
+                        'name' => 'La Toya Jackson',
                     ],
                 ],
             ],

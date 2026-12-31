@@ -165,10 +165,10 @@ class ShopController extends Controller
                     '@type' => 'Product',
                     'name' => $item['name'],
                     'sku' => $item['sku'],
-                    'description' => $item['description'] ?: 'Limited-edition La Toya FAST silhouette.',
+                    'description' => $item['description'] ?: 'Limited-edition La Toya Jackson silhouette.',
                     'brand' => [
                         '@type' => 'Brand',
-                        'name' => 'La Toya FAST',
+                        'name' => 'La Toya Jackson',
                     ],
                     'offers' => [
                         '@type' => 'Offer',
@@ -185,7 +185,7 @@ class ShopController extends Controller
 
         $request->attributes->set('ltj_seo_override', [
             'description' => match ($tier) {
-                'prestige' => 'Explore numbered Italian-crafted NFC-authenticated Prestige couture editions by La Toya FAST.',
+                'prestige' => 'Explore numbered Italian-crafted NFC-authenticated Prestige couture editions by La Toya Jackson.',
                 'fast' => 'Explore limited-run FAST ready-to-wear silhouettes released every 45 days with Buy One, Give One impact.',
                 default => 'Explore limited-run FAST ready-to-wear silhouettes and numbered NFC-authenticated Prestige couture pieces.',
             },
@@ -193,7 +193,7 @@ class ShopController extends Controller
                 [
                     '@context' => 'https://schema.org',
                     '@type' => 'ItemList',
-                    'name' => 'La Toya FAST Seasonal Catalog',
+                    'name' => 'La Toya Jackson Seasonal Catalog',
                     'numberOfItems' => count($itemListElements),
                     'itemListElement' => $itemListElements,
                 ],

@@ -1,120 +1,121 @@
 @import "tailwindcss";
 
+@font-face {
+    font-family: "Host Grotesk";
+    src: url("../fonts/host-grotesk.woff2") format("woff2");
+    font-weight: 300 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("../fonts/bricolage-grotesque.woff2") format("woff2");
+    font-weight: 200 800;
+    font-stretch: 75% 100%;
+    font-display: swap;
+}
+
 @theme {
-    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --font-serif: "Playfair Display", Georgia, serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-    --color-obsidian: #2C2611;
-    --color-espresso: #383115;
-    --color-blush: #F6DCD4;
-    --color-ivory: #FAF7F2;
-    --color-mist: #5C554D;
-    --color-champagne: #D5AA52;
-    --color-bronze: #8E6727;
-    --color-crimson: #C40A20;
-    --color-saffron: #F5DF4D;
-    --color-jewel: #10B981;
+    --font-sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Bricolage Grotesque", "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+    /* Taken from her stage: hot pink satin, a red gown, comic-book yellow. */
+    --color-ink: #1A0912;
+    --color-muted: #674B58;
+    --color-fog: rgba(26, 9, 18, 0.06);
+    --color-cobalt: #C70A57;
+    --color-cobalt-deep: #94063F;
+    --color-sky: #FFD9E7;
+    --color-danger: #C2142D;
+
+    --text-xs: 0.875rem;
+    --text-xs--line-height: 1.5;
+    --text-sm: 0.9375rem;
+    --text-sm--line-height: 1.55;
+
+    --radius-sm: 0.625rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.125rem;
+    --radius-2xl: 1.25rem;
+    --radius-3xl: 1.75rem;
 }
 
 @layer base {
+    /* A long word or a truncated line must never push a grid column off the screen. */
+    main .grid > * {
+        min-width: 0;
+    }
+
     :root {
         color-scheme: light;
         --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-        --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-        --ltj-canvas: #F6DCD4;
-        --ltj-surface: rgba(255, 255, 255, 0.86);
-        --ltj-surface-strong: rgba(255, 255, 255, 0.96);
-        --ltj-surface-well: rgba(247, 236, 230, 0.82);
-        --ltj-surface-prestige: linear-gradient(145deg, rgba(255, 253, 248, 0.96) 0%, rgba(251, 239, 214, 0.92) 100%);
-        --ltj-surface-emerald: linear-gradient(145deg, rgba(242, 252, 246, 0.96) 0%, rgba(224, 246, 233, 0.92) 100%);
-        --ltj-shadow: 0 20px 44px -18px rgba(42, 36, 14, 0.16), 0 4px 12px -4px rgba(42, 36, 14, 0.08);
-        --ltj-shadow-elevated: 0 28px 56px -18px rgba(42, 36, 14, 0.22), 0 0 0 1px rgba(196, 147, 56, 0.20);
+        --ltj-ink: #1A0912;
+        --ltj-muted: #674B58;
+        --ltj-accent-ink: #674B58;
+        --ltj-border: rgba(26, 9, 18, 0.14);
 
-        --ltj-ink: #2C2611;
-        --ltj-muted: #665E41;
-        --ltj-gold-ink: #8E641D;
-        --ltj-crimson: #C40A20;
-        --ltj-border: rgba(20, 18, 16, 0.10);
-        --ltj-border-gold: rgba(196, 147, 56, 0.44);
-        --ltj-input-bg: rgba(255, 255, 255, 0.92);
-        --ltj-input-border: rgba(20, 18, 16, 0.16);
-        --ltj-input-placeholder: rgba(92, 85, 77, 0.58);
-        --ltj-shimmer: linear-gradient(115deg, #7C5314 0%, #C40A20 38%, #A87B28 68%, #7C5314 100%);
-        --ltj-band-bg: rgba(255, 255, 255, 0.46);
-        --ltj-select-bg: #FAF6F2;
-        --ltj-select-ink: #121214;
-
-        --ltj-badge-emerald-bg: rgba(16, 185, 129, 0.14);
-        --ltj-badge-emerald-border: rgba(5, 150, 105, 0.34);
-        --ltj-badge-emerald-ink: #065F46;
-        --ltj-badge-rose-bg: rgba(196, 10, 32, 0.10);
-        --ltj-badge-rose-border: rgba(196, 10, 32, 0.32);
-        --ltj-badge-rose-ink: #9F1239;
-        --ltj-badge-sky-bg: rgba(14, 165, 233, 0.12);
-        --ltj-badge-sky-border: rgba(2, 132, 199, 0.32);
-        --ltj-badge-sky-ink: #075985;
-        --ltj-badge-amber-bg: rgba(245, 158, 11, 0.18);
-        --ltj-badge-amber-border: rgba(180, 83, 9, 0.34);
-        --ltj-badge-amber-ink: #92400E;
-    }
-
-    .ltj-theme-backstage {
-        color-scheme: dark;
-        --ltj-canvas: #2A240E;
-        --ltj-surface: linear-gradient(155deg, rgba(79, 69, 29, 0.82) 0%, rgba(42, 36, 14, 0.90) 100%);
-        --ltj-surface-strong: linear-gradient(155deg, rgba(107, 93, 39, 0.78) 0%, rgba(48, 41, 16, 0.94) 100%);
-        --ltj-surface-well: rgba(36, 31, 12, 0.74);
-        --ltj-surface-prestige: linear-gradient(145deg, rgba(107, 93, 39, 0.80) 0%, rgba(56, 49, 21, 0.90) 100%);
-        --ltj-surface-emerald: linear-gradient(155deg, rgba(24, 66, 52, 0.78) 0%, rgba(19, 46, 37, 0.88) 100%);
-        --ltj-shadow: 0 18px 40px -18px rgba(36, 31, 12, 0.44), inset 0 1px 0 rgba(255, 246, 214, 0.18), 0 0 22px -12px rgba(213, 170, 82, 0.22);
-        --ltj-shadow-elevated: 0 24px 50px -18px rgba(36, 31, 12, 0.52), 0 0 0 1px rgba(231, 200, 136, 0.26), 0 0 28px -10px rgba(213, 170, 82, 0.24);
-
-        --ltj-ink: #FAF5E4;
-        --ltj-muted: #D5CCA8;
-        --ltj-gold-ink: #F2D696;
-        --ltj-border: rgba(245, 232, 186, 0.18);
-        --ltj-border-gold: rgba(231, 200, 136, 0.44);
-        --ltj-input-bg: rgba(36, 31, 12, 0.74);
-        --ltj-input-border: rgba(245, 232, 186, 0.24);
-        --ltj-input-placeholder: rgba(213, 204, 168, 0.62);
-        --ltj-shimmer: linear-gradient(115deg, #B98D46 0%, #F7E3B5 32%, #D6AE66 54%, #FAF0D7 74%, #B98D46 100%);
-        --ltj-band-bg: rgba(36, 31, 12, 0.24);
-        --ltj-select-bg: #383115;
-        --ltj-select-ink: #FAF5E4;
-
-        --ltj-badge-emerald-bg: rgba(16, 185, 129, 0.16);
-        --ltj-badge-emerald-border: rgba(52, 211, 153, 0.34);
-        --ltj-badge-emerald-ink: #A7F3D0;
-        --ltj-badge-rose-bg: rgba(244, 63, 94, 0.16);
-        --ltj-badge-rose-border: rgba(251, 113, 133, 0.34);
-        --ltj-badge-rose-ink: #FECDD3;
-        --ltj-badge-sky-bg: rgba(56, 189, 248, 0.16);
-        --ltj-badge-sky-border: rgba(56, 189, 248, 0.32);
-        --ltj-badge-sky-ink: #BAE6FD;
-        --ltj-badge-amber-bg: rgba(245, 158, 11, 0.18);
-        --ltj-badge-amber-border: rgba(251, 191, 36, 0.34);
-        --ltj-badge-amber-ink: #FDE68A;
+        --ltj-badge-emerald-bg: #DDF5E6;
+        --ltj-badge-emerald-ink: #0B5230;
+        --ltj-badge-rose-bg: #FDE4E7;
+        --ltj-badge-rose-ink: #98091F;
+        --ltj-badge-sky-bg: #C9F4F1;
+        --ltj-badge-sky-ink: #0A4C50;
+        --ltj-badge-amber-bg: #FFF0CC;
+        --ltj-badge-amber-ink: #6B4300;
     }
 
     body {
         font-family: var(--font-sans);
-        background-color: var(--ltj-canvas);
+        font-size: 1rem;
+        background-color: #FFFFFF;
         color: var(--ltj-ink);
     }
 
-    select option {
-        background-color: var(--ltj-select-bg);
-        color: var(--ltj-select-ink);
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
     }
 
-    .ltj-nav-ribbon select option {
-        background-color: #383115;
-        color: #FAF5E4;
+    :focus-visible {
+        outline: 2px solid var(--color-cobalt);
+        outline-offset: 2px;
+    }
+
+    .bg-ink :focus-visible {
+        outline-color: #FFFFFF;
     }
 }
 
 @layer components {
+    .font-serif {
+        font-weight: 800;
+        font-stretch: 88%;
+        letter-spacing: -0.035em;
+        line-height: 1.02;
+    }
+
+    .font-mono {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* One width for every page, aligned with the header. */
+    .ltj-page {
+        width: 100%;
+        max-width: 90rem;
+        margin-inline: auto;
+        padding-inline: 1rem;
+    }
+
+    @media (width >= 40rem) {
+        .ltj-page {
+            padding-inline: 2rem;
+        }
+    }
+
     .ltj-ink {
         color: var(--ltj-ink);
     }
@@ -124,386 +125,256 @@
     }
 
     .ltj-gold-ink {
-        color: var(--ltj-gold-ink);
-    }
-
-    .ltj-crimson-ink {
-        color: var(--ltj-crimson);
+        color: var(--ltj-accent-ink);
     }
 
     .ltj-divider {
         border-color: var(--ltj-border);
     }
 
-    .ltj-band {
-        background-color: var(--ltj-band-bg);
-        border-color: var(--ltj-border);
-    }
-
     .ltj-badge-emerald {
         background: var(--ltj-badge-emerald-bg);
-        border: 1px solid var(--ltj-badge-emerald-border);
         color: var(--ltj-badge-emerald-ink);
     }
 
     .ltj-badge-rose {
         background: var(--ltj-badge-rose-bg);
-        border: 1px solid var(--ltj-badge-rose-border);
         color: var(--ltj-badge-rose-ink);
     }
 
     .ltj-badge-sky {
         background: var(--ltj-badge-sky-bg);
-        border: 1px solid var(--ltj-badge-sky-border);
         color: var(--ltj-badge-sky-ink);
     }
 
     .ltj-badge-amber {
         background: var(--ltj-badge-amber-bg);
-        border: 1px solid var(--ltj-badge-amber-border);
         color: var(--ltj-badge-amber-ink);
     }
 
-    .ltj-glass-card-ivory {
-        background: #FAF9F6;
-        color: #2C2611;
-        border: 1px solid rgba(44, 38, 17, 0.10);
-        box-shadow: 0 18px 38px -14px rgba(56, 49, 21, 0.18);
-    }
-
-    /* Antique Olive-Bronze (#383115) Architectural Navigation Chrome */
-    .ltj-glass-chrome {
-        background: linear-gradient(
-            160deg,
-            rgba(79, 69, 29, 0.94) 0%,
-            rgba(56, 49, 21, 0.95) 100%
-        );
-        backdrop-filter: blur(16px) saturate(142%);
-        -webkit-backdrop-filter: blur(16px) saturate(142%);
-        border: 1px solid rgba(231, 200, 136, 0.38);
-        color: #FAF5E4;
-        box-shadow:
-            inset 0 1px 0 rgba(255, 245, 214, 0.24),
-            0 20px 42px -18px rgba(42, 36, 14, 0.34),
-            0 0 24px -10px rgba(213, 170, 82, 0.22);
-    }
-
-    .ltj-nav-ribbon {
-        background: linear-gradient(
-            180deg,
-            rgba(79, 69, 29, 0.90) 0%,
-            rgba(56, 49, 21, 0.89) 100%
-        );
-        backdrop-filter: blur(16px) saturate(142%);
-        -webkit-backdrop-filter: blur(16px) saturate(142%);
-        border-bottom: 1px solid rgba(231, 200, 136, 0.34);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 245, 214, 0.16),
-            0 10px 30px -16px rgba(42, 36, 14, 0.32),
-            0 2px 16px -8px rgba(213, 170, 82, 0.24);
-        transition:
-            background 260ms ease,
-            border-color 260ms ease,
-            box-shadow 260ms ease;
-    }
-
-    .ltj-nav-ribbon-scrolled {
-        background: linear-gradient(
-            180deg,
-            rgba(56, 49, 21, 0.95) 0%,
-            rgba(42, 36, 14, 0.94) 100%
-        );
-        border-bottom-color: rgba(231, 200, 136, 0.44);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 245, 214, 0.20),
-            0 16px 38px -16px rgba(36, 31, 12, 0.40),
-            0 4px 20px -10px rgba(213, 170, 82, 0.28);
-    }
-
-    .ltj-nav-slider {
-        position: absolute;
-        bottom: 0;
-        height: 1px;
-        left: 0;
-        border-radius: 0;
-        background: #E7C888;
-        box-shadow: none;
-        transition:
-            transform 260ms var(--ease-spring),
-            width 260ms var(--ease-spring),
-            opacity 180ms ease;
-        pointer-events: none;
-    }
-
-    .ltj-monogram-crest {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        background: linear-gradient(
-            145deg,
-            #6B5D27 0%,
-            #383115 100%
-        );
-        border: 1px solid rgba(231, 200, 136, 0.68);
-        color: #F6E3A6;
-        box-shadow:
-            inset 0 1px 0 rgba(255, 246, 214, 0.38),
-            0 6px 18px -5px rgba(213, 170, 82, 0.44);
-        transition: transform 240ms var(--ease-bounce), border-color 200ms ease, box-shadow 200ms ease;
-    }
-
-    .group:hover .ltj-monogram-crest {
-        transform: translateY(-1px) scale(1.05);
-        border-color: rgba(246, 227, 166, 0.88);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 245, 220, 0.45),
-            0 8px 22px -6px rgba(231, 200, 136, 0.56);
-    }
-
-    .ltj-utility-capsule {
-        background: rgba(255, 248, 224, 0.12);
-        border: 1px solid rgba(231, 200, 136, 0.34);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 250, 230, 0.20),
-            0 6px 14px -8px rgba(42, 36, 14, 0.28);
-        transition: border-color 180ms ease, background-color 180ms ease;
-    }
-
-    .ltj-utility-capsule:hover {
-        background: rgba(255, 255, 255, 0.14);
-        border-color: rgba(231, 200, 136, 0.5);
-    }
-
-    /* Theme-Reactive Frosted Glass Surface System */
-    .ltj-glass-panel {
-        background: var(--ltj-surface);
-        color: var(--ltj-ink);
-        border: 1px solid var(--ltj-border);
-        box-shadow: var(--ltj-shadow);
-    }
-
+    .ltj-glass-panel,
+    .ltj-glass-prestige,
+    .ltj-glass-emerald,
     .ltj-glass-elevated {
-        background: var(--ltj-surface-strong);
+        background: #FFFFFF;
         color: var(--ltj-ink);
-        border: 1px solid var(--ltj-border);
-        box-shadow: var(--ltj-shadow-elevated);
     }
 
-    .ltj-glass-prestige {
-        background: var(--ltj-surface-prestige);
-        color: var(--ltj-ink);
-        border: 1px solid var(--ltj-border-gold);
-        box-shadow: var(--ltj-shadow);
+    .ltj-card-surface {
+        border: 1px solid var(--ltj-border);
+        border-radius: var(--radius-2xl);
     }
 
     .ltj-glass-dark {
-        background: linear-gradient(
-            155deg,
-            rgba(79, 69, 29, 0.94) 0%,
-            rgba(56, 49, 21, 0.96) 100%
-        );
-        border: 1px solid rgba(231, 200, 136, 0.42);
-        color: #FAF5E4;
-        box-shadow:
-            inset 0 1px 0 rgba(255, 246, 214, 0.24),
-            0 24px 48px -16px rgba(42, 36, 14, 0.32),
-            0 0 26px -12px rgba(213, 170, 82, 0.24);
-    }
-
-    .ltj-glass-emerald {
-        background: var(--ltj-surface-emerald);
-        color: var(--ltj-ink);
-        border: 1px solid var(--ltj-badge-emerald-border);
-        box-shadow: var(--ltj-shadow);
+        background: #1A0912;
+        color: #FFFFFF;
+        --ltj-ink: #FFFFFF;
+        --ltj-muted: #B9C0CC;
+        --ltj-accent-ink: #E3EAFF;
+        --ltj-border: rgba(255, 255, 255, 0.2);
     }
 
     .ltj-glass-well {
-        background: var(--ltj-surface-well);
+        background: var(--color-fog);
         color: var(--ltj-ink);
-        border: 1px solid var(--ltj-border);
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
     }
 
     .ltj-input-glass {
-        background: var(--ltj-input-bg);
-        border: 1px solid var(--ltj-input-border);
+        background: #FFFFFF;
+        border: 1px solid #967582;
+        border-radius: var(--radius-md);
         color: var(--ltj-ink);
-        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
-        transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
     }
 
     .ltj-input-glass::placeholder {
-        color: var(--ltj-input-placeholder);
+        color: #74515F;
     }
 
     .ltj-input-glass:focus {
         outline: none;
-        border-color: #C99838;
-        box-shadow: 0 0 0 3px rgba(213, 170, 82, 0.25);
+        border-color: var(--color-cobalt);
+        box-shadow: 0 0 0 3px rgba(199, 10, 87, 0.22);
     }
 
-    .ltj-btn-sheen {
-        position: relative;
-        overflow: hidden;
-    }
-
-    .ltj-btn-sheen::after {
-        content: "";
-        position: absolute;
-        inset: -20% auto -20% -65%;
-        width: 48%;
-        background: linear-gradient(
-            105deg,
-            transparent 0%,
-            rgba(255, 255, 255, 0.36) 50%,
-            transparent 100%
-        );
-        transform: translateX(0) skewX(-18deg);
-        transition: transform 680ms var(--ease-spring);
-        pointer-events: none;
-    }
-
-    .ltj-btn-sheen:hover:not(:disabled)::after {
-        transform: translateX(420%) skewX(-18deg);
+    .ltj-btn-primary,
+    .ltj-btn-crimson,
+    .ltj-btn-bronze,
+    .ltj-btn-ivory,
+    .ltj-btn-glass,
+    .ltj-btn-emerald {
+        border-radius: 999px;
+        transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
     }
 
     .ltj-btn-primary {
-        background: linear-gradient(135deg, #F6E3A6 0%, #D5AA52 52%, #B88732 100%);
-        color: #121214;
-        border: 1px solid rgba(196, 147, 56, 0.55);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.65),
-            0 10px 24px -8px rgba(184, 135, 50, 0.42);
-        transition: transform 240ms var(--ease-bounce), filter 180ms ease, box-shadow 220ms ease;
+        background: var(--color-cobalt);
+        color: #FFFFFF;
     }
 
     .ltj-btn-primary:hover:not(:disabled) {
-        transform: translateY(-2px);
-        filter: brightness(1.05);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.72),
-            0 16px 34px -8px rgba(184, 135, 50, 0.52);
+        background: var(--color-cobalt-deep);
     }
 
     .ltj-btn-crimson {
-        background: linear-gradient(135deg, #D20D25 0%, #A60A1C 100%);
+        background: var(--color-danger);
         color: #FFFFFF;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        box-shadow: 0 12px 28px -10px rgba(180, 10, 30, 0.45);
-        transition: transform 240ms var(--ease-bounce), filter 180ms ease;
-    }
-
-    .ltj-btn-crimson:hover:not(:disabled) {
-        transform: translateY(-2px);
-        filter: brightness(1.08);
     }
 
     .ltj-btn-bronze {
-        background: linear-gradient(135deg, #A97D38 0%, #865F24 100%);
-        color: #FFF8EC;
-        border: 1px solid rgba(231, 200, 136, 0.38);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.25),
-            0 10px 22px -10px rgba(169, 125, 56, 0.45);
-        transition: transform 240ms var(--ease-bounce), filter 180ms ease;
-    }
-
-    .ltj-btn-bronze:hover:not(:disabled) {
-        transform: translateY(-2px);
-        filter: brightness(1.1);
+        background: var(--color-ink);
+        color: #FFFFFF;
     }
 
     .ltj-btn-ivory {
-        background: linear-gradient(135deg, #FFFFFF 0%, #F4ECE1 100%);
-        color: #121214;
-        border: 1px solid rgba(20, 18, 16, 0.14);
-        box-shadow:
-            inset 0 1px 0 #FFFFFF,
-            0 10px 24px -8px rgba(42, 24, 16, 0.16);
-        transition: transform 240ms var(--ease-bounce), filter 180ms ease;
-    }
-
-    .ltj-btn-ivory:hover:not(:disabled) {
-        transform: translateY(-2px);
-        filter: brightness(0.99);
+        background: #FFFFFF;
+        color: var(--color-ink);
     }
 
     .ltj-btn-glass {
-        background: var(--ltj-surface);
+        background: #FFFFFF;
         color: var(--ltj-ink);
-        border: 1px solid var(--ltj-border);
-        box-shadow: 0 8px 20px -10px rgba(20, 18, 16, 0.14);
-        transition: transform 240ms var(--ease-bounce), border-color 180ms ease, background-color 180ms ease;
+        box-shadow: inset 0 0 0 1px #1A0912;
     }
 
     .ltj-btn-glass:hover:not(:disabled) {
-        transform: translateY(-2px);
-        border-color: var(--ltj-border-gold);
+        box-shadow: inset 0 0 0 1.5px var(--color-ink);
     }
 
     .ltj-btn-emerald {
-        background: linear-gradient(135deg, #107855 0%, #09523A 100%);
-        color: #ECFDF5;
-        border: 1px solid rgba(52, 211, 153, 0.4);
-        box-shadow:
-            inset 0 1px 0 rgba(167, 243, 208, 0.26),
-            0 10px 24px -8px rgba(16, 185, 129, 0.35);
-        transition: transform 240ms var(--ease-bounce), filter 180ms ease;
+        background: #0B6B3E;
+        color: #FFFFFF;
     }
 
-    .ltj-btn-emerald:hover:not(:disabled) {
-        transform: translateY(-2px);
-        filter: brightness(1.1);
+    /* Choice chips: filters, sizes, tabs */
+    /* Cut-out shapes for photos */
+    .ltj-arch {
+        border-radius: 999px 999px 2rem 2rem;
     }
 
-    .ltj-card-specular {
+    .ltj-leaf {
+        border-radius: 50% 0 50% 0;
+    }
+
+    .ltj-flower {
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='36'/%3E%3Ccircle cx='84.5' cy='50.0' r='15.5'/%3E%3Ccircle cx='77.9' cy='70.3' r='15.5'/%3E%3Ccircle cx='60.7' cy='82.8' r='15.5'/%3E%3Ccircle cx='39.3' cy='82.8' r='15.5'/%3E%3Ccircle cx='22.1' cy='70.3' r='15.5'/%3E%3Ccircle cx='15.5' cy='50.0' r='15.5'/%3E%3Ccircle cx='22.1' cy='29.7' r='15.5'/%3E%3Ccircle cx='39.3' cy='17.2' r='15.5'/%3E%3Ccircle cx='60.7' cy='17.2' r='15.5'/%3E%3Ccircle cx='77.9' cy='29.7' r='15.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    }
+
+    /* Product photos bow into an arch when you reach for them */
+    .ltj-tile {
+        border-radius: 1.75rem;
+        transform-origin: 50% 100%;
+        transform: perspective(900px) translateY(calc((1 - var(--in, 1)) * 5rem))
+            rotateX(calc((var(--in, 1) - 1) * 55deg + var(--tilt-x, 0) * 1deg)) rotateY(calc(var(--tilt-y, 0) * 1deg))
+            scale(calc(0.8 + var(--in, 1) * 0.2));
+        transition: border-radius 520ms var(--ease-spring), background-color 300ms ease, transform 220ms ease-out;
+    }
+
+    .group:hover .ltj-tile,
+    .group:focus-within .ltj-tile {
+        border-radius: 50% 50% 1.75rem 1.75rem / 38% 38% 1.75rem 1.75rem;
+    }
+
+    .ltj-fold {
+        transform-origin: 50% 0;
+        transform: perspective(1100px) rotateX(calc(var(--out, 0) * -32deg)) scale(calc(1 - var(--out, 0) * 0.12));
+    }
+
+    .ltj-ticket {
+        display: inline-block;
+        padding: 0.06em 0.2em 0.12em;
+        border-radius: 0.16em;
+        background: #ffc629;
+        color: #1a0912;
+    }
+
+    /* Words over the 3D show: only the chapter on stage is visible */
+    .ltj-act {
+        position: absolute;
         opacity: 0;
-        transition: opacity 260ms ease;
-        background: radial-gradient(
-            380px circle at var(--mx, 50%) var(--my, 15%),
-            rgba(213, 170, 82, 0.16),
-            transparent 58%
-        );
+        pointer-events: none;
+        translate: 0 3.5rem;
+        transition: opacity 420ms ease, translate 620ms var(--ease-spring);
     }
 
-    .ltj-card-specular-dark {
-        opacity: 0;
-        transition: opacity 260ms ease;
-        background: radial-gradient(
-            380px circle at var(--mx, 50%) var(--my, 15%),
-            rgba(244, 220, 167, 0.18),
-            transparent 58%
-        );
+    .ltj-act[data-past="true"] {
+        translate: 0 -3.5rem;
     }
 
-    .ltj-card-surface:hover .ltj-card-specular,
-    .ltj-card-surface:hover .ltj-card-specular-dark {
+    .ltj-act[data-on="true"] {
         opacity: 1;
+        translate: 0 0;
     }
 
-    .ltj-text-shimmer {
-        background: var(--ltj-shimmer);
-        background-size: 220% auto;
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        animation: ltj-gold-shimmer 7.5s linear infinite;
+    .ltj-act[data-on="true"] :is(a, button, .bg-white) {
+        pointer-events: auto;
     }
 
-    .ltj-aurora-a {
-        animation: ltj-aurora-a 14s ease-in-out infinite alternate;
+    @media (min-width: 48rem) {
+        .ltj-act-middle {
+            transform: translateY(-50%);
+        }
     }
 
-    .ltj-aurora-b {
-        animation: ltj-aurora-b 17s ease-in-out infinite alternate;
+    .ltj-pop {
+        animation: ltj-pop 900ms var(--ease-spring) both;
     }
 
-    .ltj-beam-sweep {
-        animation: ltj-beam-sweep 11s ease-in-out infinite;
+    .ltj-foot-link {
+        transition: color 200ms ease, font-stretch 300ms ease, transform 300ms var(--ease-spring);
     }
 
-    .ltj-stage-3d {
-        perspective: 1400px;
+    .ltj-foot-link:hover,
+    .ltj-foot-link:focus-visible {
+        color: var(--ltj-hover);
+        font-stretch: 100%;
+        transform: translateX(0.35rem);
+    }
+
+    .ltj-spin {
+        animation: ltj-spin 22s linear infinite;
+    }
+
+    .ltj-flood {
+        animation: ltj-flood 900ms cubic-bezier(0.6, 0, 0.2, 1) both;
+    }
+
+    .ltj-band {
+        transform-origin: 50% 0;
+        animation: ltj-band 620ms cubic-bezier(0.7, 0, 0.2, 1) both;
+    }
+
+    .ltj-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding-inline: 1.1rem;
+        border-radius: 999px;
+        white-space: nowrap;
+        cursor: pointer;
+        background: var(--color-fog);
+        transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .ltj-chip:hover {
+        background: #FFC629;
+    }
+
+    .ltj-chip.is-on {
+        background: var(--color-ink);
+        color: #FFFFFF;
+    }
+
+    .ltj-scroll-x {
+        display: flex;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .ltj-sheet {
+        animation: ltj-sheet 300ms var(--ease-spring) both;
     }
 
     .ltj-page-enter {
@@ -511,7 +382,7 @@
     }
 
     .ltj-modal-enter {
-        animation: ltj-modal-enter 300ms var(--ease-spring) both;
+        animation: ltj-modal-enter 260ms var(--ease-spring) both;
     }
 
     .ltj-scrim-enter {
@@ -523,76 +394,47 @@
     }
 
     .ltj-badge-pop {
-        animation: ltj-badge-pop 420ms var(--ease-bounce);
+        animation: ltj-badge-pop 420ms ease-out;
     }
 
     .ltj-tick-in {
         animation: ltj-tick-in 240ms var(--ease-spring) both;
     }
+}
 
-    .ltj-pulse-ring {
-        animation: ltj-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-
-    .ltj-sketch-seam {
-        stroke-dasharray: 120;
-        stroke-dashoffset: 0;
-        transition: stroke 320ms ease, stroke-dashoffset 680ms var(--ease-spring);
-    }
-
-    .group:hover .ltj-sketch-seam {
-        stroke-dashoffset: -120;
+@keyframes ltj-pop {
+    from {
+        font-stretch: 75%;
+        letter-spacing: -0.09em;
+        transform: translateY(0.35em) rotate(2deg);
+        opacity: 0;
     }
 }
 
-@keyframes ltj-gold-shimmer {
+@keyframes ltj-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes ltj-flood {
     from {
-        background-position: 0% center;
+        clip-path: circle(0% at 50% 45%);
     }
     to {
-        background-position: 220% center;
+        clip-path: circle(120% at 50% 45%);
     }
 }
 
-@keyframes ltj-aurora-a {
-    0% {
-        transform: translate3d(-10%, -5%, 0) scale(1);
-    }
-    50% {
-        transform: translate3d(12%, 7%, 0) scale(1.12);
-    }
-    100% {
-        transform: translate3d(-4%, 12%, 0) scale(0.96);
+@keyframes ltj-band {
+    to {
+        transform: scaleY(0);
     }
 }
 
-@keyframes ltj-aurora-b {
-    0% {
-        transform: translate3d(10%, 6%, 0) scale(1);
-    }
-    50% {
-        transform: translate3d(-12%, -8%, 0) scale(1.14);
-    }
-    100% {
-        transform: translate3d(6%, -10%, 0) scale(0.95);
-    }
-}
-
-@keyframes ltj-beam-sweep {
-    0%, 100% {
-        transform: translate3d(-45%, 0, 0) skewX(-24deg);
-        opacity: 0;
-    }
-    18% {
-        opacity: 0.75;
-    }
-    55% {
-        transform: translate3d(165%, 0, 0) skewX(-24deg);
-        opacity: 0.6;
-    }
-    68% {
-        transform: translate3d(185%, 0, 0) skewX(-24deg);
-        opacity: 0;
+@keyframes ltj-sheet {
+    from {
+        transform: translateX(100%);
     }
 }
 
@@ -659,45 +501,12 @@
     }
 }
 
-@keyframes ltj-pulse-ring {
-    0%, 100% {
-        opacity: 0.85;
-    }
-    50% {
-        opacity: 0.25;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .ltj-page-enter,
-    .ltj-modal-enter,
-    .ltj-scrim-enter,
-    .ltj-toast-slide,
-    .ltj-badge-pop,
-    .ltj-tick-in,
-    .ltj-pulse-ring,
-    .ltj-aurora-a,
-    .ltj-aurora-b,
-    .ltj-beam-sweep,
-    .ltj-text-shimmer {
+    *,
+    ::before,
+    ::after {
         animation: none !important;
-    }
-
-    .ltj-btn-sheen::after {
-        display: none;
-    }
-
-    .ltj-btn-primary:hover,
-    .ltj-btn-crimson:hover,
-    .ltj-btn-bronze:hover,
-    .ltj-btn-ivory:hover,
-    .ltj-btn-glass:hover,
-    .ltj-btn-emerald:hover {
-        transform: none !important;
-    }
-
-    .ltj-nav-slider,
-    .ltj-monogram-crest {
         transition: none !important;
+        scroll-behavior: auto !important;
     }
 }

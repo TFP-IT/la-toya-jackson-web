@@ -23,15 +23,15 @@ export default function Creators({ designs = [], podium = [] }) {
         <AppLayout>
             <Head title="Creator Gallery & Voting" />
 
-            <div className="max-w-7xl mx-auto px-6 py-12 md:py-16 space-y-16">
+            <div className="ltj-page py-4 space-y-16">
                 <EditorialPageHeader
                     eyebrow="Community Curation"
-                    title="Creator Gallery"
+                    title="Vote it into production"
                     subtitle="Vote on upcoming 45-day community concepts. Selected designs earn 2,500 points; production runs earn 10,000 points plus royalty eligibility."
                     actions={
                         <Link
                             href="/studio"
-                            className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-[#383115] text-[#FAF5E4] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#4F451D] transition shrink-0 whitespace-nowrap"
+                            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-cobalt text-white text-base font-medium hover:bg-cobalt-deep transition shrink-0 whitespace-nowrap"
                         >
                             Submit Design <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
@@ -43,15 +43,15 @@ export default function Creators({ designs = [], podium = [] }) {
                 {orderedPodium.length > 0 && (
                     <section id="podium" className="space-y-7">
                         <EditorialSectionHeader
-                            title="Leading Concepts"
-                            meta="Top voted seasonal submissions"
+                            title="In the lead"
+                            meta="Most votes this season"
                         />
 
-                        <div className="grid md:grid-cols-3 gap-7 items-end">
+                        <div className="grid md:grid-cols-3 gap-x-5 gap-y-9 items-end pt-6">
                             {orderedPodium.map((leader) => {
                                 const isFirst = leader.rank === 1;
                                 return (
-                                    <div key={leader.id} className={isFirst ? 'md:-translate-y-2' : ''}>
+                                    <div key={leader.id} className={isFirst ? 'order-first md:order-none md:-translate-y-6' : ''}>
                                         <EditorialProductCard
                                             product={leader.base_product}
                                             href={null}
@@ -71,11 +71,11 @@ export default function Creators({ designs = [], podium = [] }) {
                 {/* Full Submissions Grid */}
                 <section className="space-y-8">
                     <EditorialSectionHeader
-                        title="All Submissions"
+                        title="Every design"
                         meta={`${designs.length} concepts`}
                     />
 
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-10">
                         {designs.map((design) => {
                             const specs = design.customization_payload
                                 ? Object.entries(design.customization_payload)
@@ -102,10 +102,10 @@ export default function Creators({ designs = [], podium = [] }) {
                                             type="button"
                                             disabled={design.has_voted}
                                             onClick={() => vote(design.id)}
-                                            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold transition whitespace-nowrap ${
+                                            className={`inline-flex items-center gap-2 px-5 min-h-11 text-base font-medium transition whitespace-nowrap ${
                                                 design.has_voted
-                                                    ? 'bg-emerald-700 text-white cursor-default'
-                                                    : 'bg-[#F6E3A6] text-[#2C2611] hover:bg-white cursor-pointer'
+                                                    ? 'bg-transparent border border-current cursor-default'
+                                                    : 'rounded-full bg-cobalt text-white hover:bg-cobalt-deep cursor-pointer'
                                             }`}
                                         >
                                             {design.has_voted ? (

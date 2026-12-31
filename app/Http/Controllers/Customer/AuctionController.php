@@ -32,7 +32,7 @@ class AuctionController extends Controller
                     'sku' => $auction->product?->sku,
                     'brand' => [
                         '@type' => 'Brand',
-                        'name' => 'La Toya FAST',
+                        'name' => 'La Toya Jackson',
                     ],
                     'offers' => [
                         '@type' => 'Offer',
@@ -52,7 +52,7 @@ class AuctionController extends Controller
                 [
                     '@context' => 'https://schema.org',
                     '@type' => 'ItemList',
-                    'name' => 'La Toya FAST Archive Auctions',
+                    'name' => 'La Toya Jackson Archive Auctions',
                     'numberOfItems' => count($auctionElements),
                     'itemListElement' => $auctionElements,
                 ],

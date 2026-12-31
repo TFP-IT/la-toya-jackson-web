@@ -2,6 +2,8 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Lock, Send, ThumbsUp } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
+import EditorialPageHeader from '@/Components/ui/EditorialPageHeader';
+import { useNoAutofill } from '@/lib/useNoAutofill';
 
 export default function Studio({ products = [], recentDesigns = [] }) {
     const { auth } = usePage().props;
@@ -50,43 +52,38 @@ export default function Studio({ products = [], recentDesigns = [] }) {
 
     const selectedPhoto = selectedProduct?.thumbnail_url || selectedProduct?.image_url || null;
 
+    const noAutofill = useNoAutofill();
+
     return (
         <AppLayout>
             <Head title="Co-Design Atelier" />
 
-            <div className="max-w-7xl mx-auto px-6 py-12 md:py-16 space-y-16">
+            <div className="ltj-page py-4 space-y-16">
                 {/* Editorial Header */}
-                <div className="border-b border-[#383115]/15 pb-6">
-                    <span className="text-[11px] uppercase tracking-[0.2em] ltj-gold-ink font-medium">
-                        Custom Tailoring
-                    </span>
-                    <h1 className="mt-1.5 font-serif text-4xl md:text-5xl font-normal ltj-ink">
-                        Co-Design Atelier
-                    </h1>
-                    <p className="mt-2 text-sm ltj-muted max-w-2xl leading-relaxed">
-                        Select a base silhouette to pair fixed <strong className="ltj-ink font-medium">House Tailoring Specs</strong> with your custom finishes, then submit directly to community voting.
-                    </p>
-                </div>
+                <EditorialPageHeader
+                    title="Design your own"
+                    subtitle="Pick a pattern, choose the finishes, and put it to the members’ vote. The cut itself stays ours."
+                    className="!mb-8"
+                />
 
-                {/* Clean Horizontal Product Selector */}
-                <div className="flex flex-wrap items-center gap-6 border-b border-[#383115]/15">
+                <div className="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-2" role="group" aria-label="Choose a pattern">
                     {products.map((product) => {
                         const active = selectedProduct?.id === product.id;
+                        const photo = product.thumbnail_url || product.image_url;
                         return (
                             <button
                                 key={product.id}
                                 type="button"
+                                aria-pressed={active}
                                 onClick={() => setSelectedId(product.id)}
-                                className={`pb-3 -mb-px border-b-2 text-left transition cursor-pointer ${
-                                    active
-                                        ? 'border-[#383115] ltj-ink'
-                                        : 'border-transparent ltj-muted hover:ltj-ink'
+                                className={`w-32 sm:w-40 shrink-0 text-left cursor-pointer p-1.5 border-2 rounded-2xl ${
+                                    active ? 'border-cobalt' : 'border-transparent'
                                 }`}
                             >
-                                <span className="block font-mono text-[10px] uppercase tracking-[0.16em] ltj-gold-ink">
-                                    {product.sku}
+                                <span className="block aspect-square overflow-hidden rounded-xl bg-fog">
+                                    {photo && <img src={photo} alt="" className="w-full h-full object-cover" />}
                                 </span>
-                                <span className="font-serif text-base">{product.name}</span>
+                                <span className="block mt-2 text-sm font-medium leading-snug">{product.name}</span>
                             </button>
                         );
                     })}
@@ -97,12 +94,12 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                     <div className="grid lg:grid-cols-12 gap-12 items-start">
                         {/* Left: Real Base Product Photography + House Tailoring Specs */}
                         <div className="lg:col-span-6 space-y-8">
-                            <div className="relative aspect-[4/5] w-full max-w-lg rounded-sm overflow-hidden bg-[#EFE6DC] border border-[#383115]/12">
+                            <div className="relative aspect-[4/5] max-h-[80svh] w-full overflow-hidden rounded-3xl bg-fog">
                                 {selectedPhoto ? (
                                     <img
                                         src={selectedPhoto}
                                         alt={selectedProduct.name}
-                                        className="w-full h-full object-cover object-center"
+                                        className="w-full h-full object-cover"
                                     />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center font-serif text-xl ltj-muted">
@@ -111,7 +108,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 )}
 
                                 {activeSwatch && (
-                                    <div className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-white/92 border border-[#383115]/15 text-[11px] font-mono ltj-ink">
+                                    <div className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-white/92 border border-ink/15 text-xs font-mono ltj-ink">
                                         <span
                                             className="w-3.5 h-3.5 rounded-full border border-black/20"
                                             style={{ backgroundColor: activeSwatch }}
@@ -122,20 +119,20 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                             </div>
 
                             {Object.keys(selectedProduct.brand_locked_config || {}).length > 0 && (
-                                <div className="max-w-lg space-y-3">
-                                    <div className="flex items-center justify-between border-b border-[#383115]/15 pb-2.5">
+                                <div className="max-w-2xl space-y-3">
+                                    <div className="flex items-center justify-between border-b border-ink/15 pb-2.5">
                                         <h2 className="font-serif text-xl ltj-ink inline-flex items-center gap-2">
                                             <Lock className="w-3.5 h-3.5 ltj-gold-ink" /> House Tailoring Specs
                                         </h2>
-                                        <span className="text-[10px] uppercase tracking-[0.16em] ltj-muted">
+                                        <span className="text-xs ltj-muted">
                                             Fixed
                                         </span>
                                     </div>
 
-                                    <dl className="divide-y divide-[#383115]/10">
+                                    <dl className="divide-y divide-ink/10">
                                         {Object.entries(selectedProduct.brand_locked_config || {}).map(([key, value]) => (
                                             <div key={key} className="py-3 flex items-center justify-between gap-4 text-sm">
-                                                <dt className="text-xs uppercase tracking-[0.12em] ltj-muted">
+                                                <dt className="text-xs ltj-muted">
                                                     {key.replaceAll('_', ' ')}
                                                 </dt>
                                                 <dd className="font-medium ltj-ink text-right">{String(value)}</dd>
@@ -147,15 +144,15 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                         </div>
 
                         {/* Right: Custom Finishes Configurator */}
-                        <div className="lg:col-span-6 rounded-sm border border-[#383115]/15 bg-white/86 p-7 md:p-9 space-y-8">
-                            <div className="flex items-baseline justify-between border-b border-[#383115]/15 pb-3">
+                        <div className="lg:col-span-6 lg:sticky lg:top-24 rounded-3xl border border-ink/12 p-5 sm:p-8 space-y-8">
+                            <div className="flex items-baseline justify-between border-b border-ink/15 pb-3">
                                 <div>
                                     <h2 className="font-serif text-2xl ltj-ink">Custom Finishes</h2>
                                     <p className="text-xs ltj-muted mt-1">
                                         Configure colorway and detailing for {selectedProduct.name}.
                                     </p>
                                 </div>
-                                <span className="text-[10px] uppercase tracking-[0.16em] ltj-gold-ink font-medium">
+                                <span className="text-xs ltj-gold-ink font-medium">
                                     {(selectedProduct.customizable_zones_config || []).length} Zones
                                 </span>
                             </div>
@@ -167,7 +164,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                     const isColor = zone.zone === 'colorway';
                                     return (
                                         <div key={zone.zone}>
-                                            <label className="block text-[11px] uppercase tracking-[0.16em] ltj-muted mb-2.5">
+                                            <label className="block text-base mb-2.5">
                                                 {zone.label} · <span className="ltj-ink font-medium">{current}</span>
                                             </label>
                                             <div className="flex flex-wrap gap-2.5">
@@ -178,15 +175,15 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                                         onClick={() => handleSelect(zone.zone, opt)}
                                                         className={`cursor-pointer transition ${
                                                             isColor
-                                                                ? `w-9 h-9 rounded-sm border-2 ${
+                                                                ? `w-11 h-11 rounded-full border-2 ${
                                                                       current === opt
-                                                                          ? 'border-[#383115] ring-2 ring-[#383115]/25'
-                                                                          : 'border-black/15 hover:border-[#383115]/50'
+                                                                          ? 'border-white ring-2 ring-cobalt'
+                                                                          : 'border-black/15 hover:border-ink/50'
                                                                   }`
-                                                                : `px-3.5 py-2 rounded-sm text-xs border ${
+                                                                : `px-4 min-h-11 rounded-full text-base border ${
                                                                       current === opt
-                                                                          ? 'bg-[#383115] border-[#383115] text-[#FAF5E4]'
-                                                                          : 'bg-white border-[#383115]/18 ltj-ink hover:border-[#383115]'
+                                                                          ? 'bg-ink border-ink text-white'
+                                                                          : 'bg-white border-ink/18 ltj-ink hover:border-ink'
                                                                   }`
                                                         }`}
                                                         style={isColor ? { backgroundColor: opt } : undefined}
@@ -201,17 +198,18 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 })}
                             </div>
 
-                            <form onSubmit={submitDesign} className="pt-6 border-t border-[#383115]/15 space-y-4">
+                            <form onSubmit={submitDesign} className="pt-6 border-t border-ink/15 space-y-4">
                                 <div>
-                                    <label className="block text-[11px] uppercase tracking-[0.16em] ltj-muted mb-2">
+                                    <label className="block text-base mb-2">
                                         Design Concept Title
                                     </label>
                                     <input
+                                        {...noAutofill}
                                         type="text"
                                         value={title}
                                         onChange={(e) => setTitle(e.target.value)}
                                         placeholder={`e.g. Midnight ${selectedProduct.name}`}
-                                        className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-4 h-12 text-base"
                                         required
                                     />
                                 </div>
@@ -219,7 +217,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-sm bg-[#383115] text-[#FAF5E4] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#4F451D] disabled:opacity-50 transition cursor-pointer"
+                                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-cobalt text-white text-base font-medium hover:bg-cobalt-deep disabled:opacity-50 transition cursor-pointer"
                                 >
                                     <Send className="w-3.5 h-3.5" />
                                     {submitting
@@ -234,7 +232,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                 )}
 
                 {/* Recent Submissions with Real Product Photography */}
-                <section className="border-t border-[#383115]/15 pt-14">
+                <section className="border-t border-ink/15 pt-14">
                     <div className="flex items-baseline justify-between mb-8">
                         <h2 className="font-serif text-3xl ltj-ink">Recent Submissions</h2>
                         <Link href="/creators" className="text-xs ltj-ink font-medium underline underline-offset-4">
@@ -249,9 +247,9 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                 <Link
                                     key={design.id}
                                     href="/creators"
-                                    className="group flex items-start gap-4 pb-6 border-b border-[#383115]/12"
+                                    className="group flex items-start gap-4 pb-6 border-b border-ink/12"
                                 >
-                                    <div className="w-20 aspect-[4/5] shrink-0 overflow-hidden rounded-sm bg-[#EFE6DC]">
+                                    <div className="w-20 aspect-[4/5] shrink-0 overflow-hidden rounded-sm bg-fog">
                                         {thumb && (
                                             <img
                                                 src={thumb}
@@ -263,7 +261,7 @@ export default function Studio({ products = [], recentDesigns = [] }) {
                                     </div>
                                     <div className="min-w-0 flex-1 flex flex-col justify-between self-stretch py-0.5">
                                         <div>
-                                            <div className="text-[10px] uppercase tracking-[0.14em] ltj-gold-ink">
+                                            <div className="text-xs ltj-gold-ink">
                                                 {design.design_code} · {design.status.replaceAll('_', ' ')}
                                             </div>
                                             <h3 className="font-serif text-lg ltj-ink group-hover:underline underline-offset-4 mt-1 leading-snug">

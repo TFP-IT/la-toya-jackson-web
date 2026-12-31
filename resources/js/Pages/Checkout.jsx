@@ -69,17 +69,17 @@ export default function Checkout({
         <AppLayout>
             <Head title="Checkout" />
 
-            <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
+            <div className="ltj-page py-4">
                 {/* Editorial Header */}
-                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#383115]/15 pb-6 mb-10">
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/15 pb-6 mb-10">
                     <div>
                         <Link
                             href="/cart"
-                            className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] ltj-muted hover:ltj-ink transition mb-3"
+                            className="inline-flex items-center gap-1.5 text-base mb-4 hover:underline"
                         >
-                            <ArrowLeft className="w-3 h-3" /> Back to Bag
+                            <ArrowLeft className="w-3 h-3" /> Back to bag
                         </Link>
-                        <h1 className="font-serif text-4xl md:text-5xl font-normal ltj-ink">Checkout</h1>
+                        <h1 className="font-serif text-4xl sm:text-5xl">Checkout</h1>
                     </div>
                     <span className="text-xs ltj-muted tabular-nums">
                         {items.length} {items.length === 1 ? 'item' : 'items'}
@@ -91,12 +91,12 @@ export default function Checkout({
                     <div className="lg:col-span-7 space-y-12">
                         {/* Delivery Address */}
                         <section className="space-y-5">
-                            <div className="flex items-baseline justify-between border-b border-[#383115]/15 pb-3">
+                            <div className="flex items-baseline justify-between border-b border-ink/15 pb-3">
                                 <h2 className="font-serif text-2xl ltj-ink">Delivery Address</h2>
                                 <button
                                     type="button"
                                     onClick={() => setShowNewAddress((s) => !s)}
-                                    className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.14em] ltj-gold-ink font-medium hover:underline cursor-pointer"
+                                    className="inline-flex items-center gap-1 min-h-11 text-base text-cobalt font-medium hover:underline cursor-pointer"
                                 >
                                     <Plus className="w-3.5 h-3.5" /> {showNewAddress ? 'Cancel' : 'Add New'}
                                 </button>
@@ -111,8 +111,8 @@ export default function Checkout({
                                                 key={addr.id}
                                                 className={`block rounded-sm p-4 border cursor-pointer transition ${
                                                     selected
-                                                        ? 'border-[#383115] bg-[#F6EFE0]'
-                                                        : 'border-[#383115]/16 bg-white/75 hover:border-[#383115]/45'
+                                                        ? 'border-ink bg-white'
+                                                        : 'border-ink/16 bg-white/75 hover:border-ink/45'
                                                 }`}
                                             >
                                                 <div className="flex items-start gap-2.5">
@@ -121,10 +121,10 @@ export default function Checkout({
                                                         name="address_id"
                                                         checked={selected}
                                                         onChange={() => setData('address_id', addr.id)}
-                                                        className="mt-1 accent-[#383115]"
+                                                        className="mt-1 accent-cobalt"
                                                     />
                                                     <div className="text-xs min-w-0">
-                                                        <div className="font-mono text-[10px] uppercase tracking-wider ltj-gold-ink font-semibold">
+                                                        <div className="font-mono text-xs ltj-gold-ink font-semibold">
                                                             {addr.label} {addr.is_default ? '· Default' : ''}
                                                         </div>
                                                         <div className="ltj-ink font-medium mt-0.5 truncate">
@@ -148,7 +148,7 @@ export default function Checkout({
                             )}
 
                             {showNewAddress && (
-                                <form onSubmit={saveInlineAddress} className="rounded-sm border border-[#383115]/15 bg-white/80 p-5 space-y-3">
+                                <form onSubmit={saveInlineAddress} className="rounded-sm border border-ink/15 bg-white/80 p-5 space-y-3">
                                     <div className="grid sm:grid-cols-2 gap-3">
                                         <input
                                             type="text"
@@ -196,7 +196,7 @@ export default function Checkout({
                                     <button
                                         type="submit"
                                         disabled={addressForm.processing}
-                                        className="px-5 py-2 rounded-sm bg-[#383115] text-[#FAF5E4] text-[11px] uppercase tracking-[0.16em] font-medium hover:bg-[#4F451D] transition cursor-pointer"
+                                        className="px-5 py-2  rounded-full bg-cobalt text-white text-xs font-medium hover:bg-cobalt-deep transition cursor-pointer"
                                     >
                                         Save Address
                                     </button>
@@ -206,7 +206,7 @@ export default function Checkout({
 
                         {/* Delivery Method */}
                         <section className="space-y-4">
-                            <div className="border-b border-[#383115]/15 pb-3">
+                            <div className="border-b border-ink/15 pb-3">
                                 <h2 className="font-serif text-2xl ltj-ink">Delivery Method</h2>
                             </div>
                             <select
@@ -221,14 +221,14 @@ export default function Checkout({
                             </select>
                             {data.delivery_mode === 'my_fashion_day' && (
                                 <div>
-                                    <label className="block text-xs ltj-muted mb-1.5">
+                                    <label className="block text-base mb-1.5">
                                         Preferred Delivery Date
                                     </label>
                                     <input
                                         type="date"
                                         value={data.preferred_delivery_date}
                                         onChange={(e) => setData('preferred_delivery_date', e.target.value)}
-                                        className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-4 h-12 text-base"
                                         required
                                     />
                                 </div>
@@ -237,11 +237,11 @@ export default function Checkout({
 
                         {/* Rewards & Credit */}
                         <section className="space-y-4">
-                            <div className="border-b border-[#383115]/15 pb-3">
+                            <div className="border-b border-ink/15 pb-3">
                                 <h2 className="font-serif text-2xl ltj-ink">Redeem Rewards</h2>
                             </div>
                             <div>
-                                <label className="block text-xs ltj-muted mb-2">
+                                <label className="block text-base mb-2">
                                     LTJ Points (100 pts = $1 · Max {maxPointsRedeemable.toLocaleString()} pts)
                                 </label>
                                 <input
@@ -256,7 +256,7 @@ export default function Checkout({
                                             Math.min(maxPointsRedeemable, Number(e.target.value || 0))
                                         )
                                     }
-                                    className="w-full sm:max-w-xs rounded-sm ltj-input-glass px-4 py-2.5 text-sm font-mono"
+                                    className="w-full sm:max-w-xs rounded-sm ltj-input-glass px-4 h-12 text-base font-mono"
                                 />
                             </div>
                             {availableCredit > 0 && (
@@ -265,7 +265,7 @@ export default function Checkout({
                                         type="checkbox"
                                         checked={data.use_anniversary_credit}
                                         onChange={(e) => setData('use_anniversary_credit', e.target.checked)}
-                                        className="accent-[#383115]"
+                                        className="accent-cobalt"
                                     />
                                     Apply Store Credit ({fmt(availableCredit)} available)
                                 </label>
@@ -275,18 +275,18 @@ export default function Checkout({
 
                     {/* Right Sticky Editorial Summary Rail */}
                     <form onSubmit={submit} className="lg:col-span-5 lg:sticky lg:top-24">
-                        <div className="rounded-sm border border-[#383115]/16 bg-white/88 p-7 space-y-6">
-                            <h2 className="font-serif text-2xl ltj-ink border-b border-[#383115]/12 pb-3">
+                        <div className="rounded-sm border border-ink/16 bg-white/88 p-7 space-y-6">
+                            <h2 className="font-serif text-2xl ltj-ink border-b border-ink/12 pb-3">
                                 Order Summary
                             </h2>
 
                             {/* Mini Line Items */}
-                            <div className="divide-y divide-[#383115]/10 max-h-60 overflow-y-auto pr-1">
+                            <div className="divide-y divide-ink/10 max-h-60 overflow-y-auto pr-1">
                                 {items.map((item) => {
                                     const thumb = item.product?.thumbnail_url || item.product?.image_url || null;
                                     return (
                                         <div key={item.id} className="py-3 first:pt-0 flex items-center gap-3.5 text-sm">
-                                            <div className="w-12 aspect-[4/5] shrink-0 overflow-hidden rounded-sm bg-[#EFE6DC]">
+                                            <div className="w-12 aspect-[4/5] shrink-0 overflow-hidden rounded-sm bg-fog">
                                                 {thumb && (
                                                     <img
                                                         src={thumb}
@@ -299,12 +299,12 @@ export default function Checkout({
                                                 <div className="font-serif text-sm ltj-ink truncate">
                                                     {item.product?.name}
                                                 </div>
-                                                <div className="text-[11px] ltj-muted">
+                                                <div className="text-xs ltj-muted">
                                                     Qty {item.quantity}
                                                     {variantSummary(item.customization_snapshot) ? ` · ${variantSummary(item.customization_snapshot)}` : ''}
                                                 </div>
                                                 {item.customization_snapshot?.monogram && (
-                                                    <div className="text-[10px] font-serif italic ltj-gold-ink">
+                                                    <div className="text-xs font-serif italic ltj-gold-ink">
                                                         Monogram: {item.customization_snapshot.monogram}
                                                     </div>
                                                 )}
@@ -318,20 +318,20 @@ export default function Checkout({
                             </div>
 
                             {/* Totals Breakdown */}
-                            <div className="space-y-2.5 text-sm border-y border-[#383115]/12 py-4">
+                            <div className="space-y-2.5 text-sm border-y border-ink/12 py-4">
                                 <div className="flex justify-between ltj-muted">
                                     <span>Subtotal</span>
                                     <span className="font-medium ltj-ink tabular-nums">{fmt(baseSubtotal)}</span>
                                 </div>
                                 {couponDiscount > 0 && (
-                                    <div className="flex justify-between text-emerald-800 font-medium">
+                                    <div className="flex justify-between text-ink font-medium">
                                         <span>Code ({pricing?.applied_coupon?.code})</span>
                                         <span className="tabular-nums">-{fmt(couponDiscount)}</span>
                                     </div>
                                 )}
                                 <div className="flex justify-between ltj-muted">
                                     <span>Delivery</span>
-                                    <span className={`font-medium tabular-nums ${baseDelivery === 0 ? 'text-emerald-800' : 'ltj-ink'}`}>
+                                    <span className={`font-medium tabular-nums ${baseDelivery === 0 ? 'text-ink' : 'ltj-ink'}`}>
                                         {baseDelivery === 0 ? 'Complimentary' : fmt(baseDelivery)}
                                     </span>
                                 </div>
@@ -342,7 +342,7 @@ export default function Checkout({
                                     </div>
                                 )}
                                 {creditUsed > 0 && (
-                                    <div className="flex justify-between text-emerald-800 font-medium">
+                                    <div className="flex justify-between text-ink font-medium">
                                         <span>Store Credit</span>
                                         <span className="tabular-nums">-{fmt(creditUsed)}</span>
                                     </div>
@@ -350,19 +350,19 @@ export default function Checkout({
                             </div>
 
                             <div className="flex justify-between items-baseline">
-                                <span className="text-xs uppercase tracking-[0.16em] ltj-muted">Total</span>
+                                <span className="text-xs ltj-muted">Total</span>
                                 <span className="font-serif text-3xl ltj-ink tabular-nums">{fmt(total)}</span>
                             </div>
 
-                            <div className="flex items-start gap-2.5 text-xs text-emerald-900">
-                                <HeartHandshake className="w-4 h-4 shrink-0 mt-0.5 text-emerald-800" />
+                            <div className="flex items-start gap-2.5 text-xs text-ink">
+                                <HeartHandshake className="w-4 h-4 shrink-0 mt-0.5 text-ink" />
                                 <span>A verified Buy One, Give One contribution ID is generated with your order.</span>
                             </div>
 
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-sm bg-[#383115] text-[#FAF5E4] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#4F451D] disabled:opacity-50 transition cursor-pointer whitespace-nowrap"
+                                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5  rounded-full bg-cobalt text-white text-base font-medium hover:bg-cobalt-deep disabled:opacity-50 transition cursor-pointer whitespace-nowrap"
                             >
                                 {processing ? 'Processing...' : `Place Order · ${fmt(total)}`}
                                 {!processing && <ArrowRight className="w-3.5 h-3.5" />}

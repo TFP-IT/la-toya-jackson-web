@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { ArrowRight, Search, Sparkles, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import GlassButton from '@/Components/ui/GlassButton';
@@ -54,7 +54,7 @@ export default function GlobalSearchModal({ open, onClose }) {
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[105] bg-[#2A240E]/42 backdrop-blur-md flex items-start justify-center pt-20 px-4"
+            className="fixed inset-0 z-[105] bg-ink/50 flex items-start justify-center pt-20 px-4"
             onClick={(e) => {
                 if (e.target === e.currentTarget) {
                     onClose();
@@ -64,15 +64,15 @@ export default function GlobalSearchModal({ open, onClose }) {
             aria-modal="true"
             aria-label="Search Catalog"
         >
-            <div className="w-full max-w-xl ltj-glass-elevated rounded-3xl p-6 ltj-ink">
+            <div className="w-full max-w-xl bg-white rounded-3xl p-5 sm:p-6 ltj-modal-enter ltj-ink">
                 <div className="flex items-center justify-between mb-4">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] ltj-gold-ink font-semibold flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5" /> Search Maison Catalog
+                    <span className="font-serif text-xl">
+                        Search the shop
                     </span>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-8 h-8 rounded-full ltj-glass-well flex items-center justify-center ltj-muted hover:ltj-ink cursor-pointer"
+                        className="w-11 h-11 rounded-full hover:bg-fog flex items-center justify-center ltj-muted hover:ltj-ink cursor-pointer"
                         aria-label="Close search"
                     >
                         <X className="w-4 h-4" />
@@ -87,18 +87,19 @@ export default function GlobalSearchModal({ open, onClose }) {
                             type="search"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
+                            autoComplete="off"
                             placeholder="Search garments, SKU, eyewear, handbags..."
-                            className="w-full rounded-2xl ltj-input-glass pl-11 pr-4 py-3 text-sm"
+                            className="w-full ltj-input-glass pl-11 pr-4 h-12 text-base"
                         />
                     </div>
                     <GlassButton type="submit" variant="primary" size="md">
-                        Search <ArrowRight className="w-4 h-4" />
+                        Search
                     </GlassButton>
                 </form>
 
                 <div className="mt-5 pt-4 border-t ltj-divider">
-                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] ltj-muted mb-2.5">
-                        Quick Shortcuts
+                    <div className="text-sm text-muted mb-2.5">
+                        Popular searches
                     </div>
                     <div className="flex flex-wrap gap-2">
                         {TRENDING_TAGS.map((tag) => (
@@ -106,7 +107,7 @@ export default function GlobalSearchModal({ open, onClose }) {
                                 key={tag.label}
                                 href={tag.href}
                                 onClick={onClose}
-                                className="px-3 py-1.5 rounded-full ltj-glass-well text-xs ltj-ink hover:border-[#C99838] transition"
+                                className="ltj-chip text-base"
                             >
                                 {tag.label}
                             </Link>

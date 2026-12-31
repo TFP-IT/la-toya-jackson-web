@@ -3,22 +3,23 @@ import { KeyRound, Mail, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import GlassButton from '@/Components/ui/GlassButton';
-import GlassCard from '@/Components/ui/GlassCard';
-import MotionReveal from '@/Components/ui/MotionReveal';
+import { useNoAutofill } from '@/lib/useNoAutofill';
+import AuthShell from '@/Components/ui/AuthShell';
 
 export default function Login() {
     const { flash } = usePage().props;
     const [mode, setMode] = useState('otp');
-    const [otpEmail, setOtpEmail] = useState(flash?.otp_sent_email || 'creator@ltjfashion.com');
+    const [otpEmail, setOtpEmail] = useState(flash?.otp_sent_email || '');
     const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']);
     const [cooldown, setCooldown] = useState(flash?.otp_sent_email ? 30 : 0);
     const [sendingOtp, setSendingOtp] = useState(false);
     const [verifyingOtp, setVerifyingOtp] = useState(false);
     const digitRefs = useRef([]);
+    const noAutofill = useNoAutofill();
 
     const { data, setData, post, processing, errors } = useForm({
-        email: 'creator@ltjfashion.com',
-        password: 'password',
+        email: '',
+        password: '',
         remember: false,
     });
 
@@ -123,17 +124,13 @@ export default function Login() {
         <AppLayout>
             <Head title="Sign In" />
 
-            <div className="max-w-md mx-auto px-6 py-16 md:py-20">
-                <MotionReveal>
-                    <GlassCard variant="prestige" tilt className="p-8 md:p-9 space-y-6">
+            <AuthShell>
+                <div className="space-y-8">
                         <div>
-                            <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E7C888] flex items-center gap-1.5">
-                                <Sparkles className="w-3.5 h-3.5" /> Sign In and Shine
-                            </span>
-                            <h1 className="font-serif text-3xl ltj-ink mt-1.5">
-                                {mode === 'otp' ? 'Log in or sign up' : 'Password Sign In'}
+                            <h1 className="font-serif font-bold text-5xl ltj-ink">
+                                {mode === 'otp' ? 'Log in or sign up' : 'Welcome back'}
                             </h1>
-                            <p className="text-xs ltj-muted mt-1.5">
+                            <p className="text-base ltj-muted mt-4">
                                 {mode === 'otp'
                                     ? 'No password needed. We will email you a 6-digit verification code.'
                                     : 'Access your orders, Backstage pass, store credits, and addresses.'}
@@ -141,14 +138,14 @@ export default function Login() {
                         </div>
 
                         {/* Auth Mode Switch */}
-                        <div className="grid grid-cols-2 gap-1.5 rounded-full ltj-glass-well p-1">
+                        <div className="grid grid-cols-2 gap-1.5 ">
                             <button
                                 type="button"
                                 onClick={() => setMode('otp')}
-                                className={`py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                                className={`py-3 text-base font-medium transition cursor-pointer flex items-center justify-center gap-1.5 ${
                                     mode === 'otp'
                                         ? 'ltj-btn-primary font-semibold'
-                                        : 'ltj-muted hover:ltj-ink'
+                                        : 'ltj-btn-glass'
                                 }`}
                             >
                                 <Mail className="w-3.5 h-3.5" /> Email Code
@@ -156,10 +153,10 @@ export default function Login() {
                             <button
                                 type="button"
                                 onClick={() => setMode('password')}
-                                className={`py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                                className={`py-3 text-base font-medium transition cursor-pointer flex items-center justify-center gap-1.5 ${
                                     mode === 'password'
                                         ? 'ltj-btn-primary font-semibold'
-                                        : 'ltj-muted hover:ltj-ink'
+                                        : 'ltj-btn-glass'
                                 }`}
                             >
                                 <KeyRound className="w-3.5 h-3.5" /> Password
@@ -170,17 +167,18 @@ export default function Login() {
                             <div className="space-y-4">
                                 <form onSubmit={requestOtp} className="space-y-3">
                                     <div>
-                                        <label className="block font-mono text-[11px] uppercase tracking-[0.14em] ltj-muted mb-1.5">
+                                        <label className="block text-base mb-2">
                                             Email address
                                         </label>
                                         <input
                                             type="email"
+                                            {...noAutofill}
                                             value={otpEmail}
                                             onChange={(e) => setOtpEmail(e.target.value)}
-                                            className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
+                                            className="w-full rounded-sm ltj-input-glass px-4 h-13 text-base"
                                             required
                                         />
-                                        {errors.email && <p className="text-xs text-rose-300 mt-1">{errors.email}</p>}
+                                        {errors.email && <p className="text-sm text-cobalt mt-1">{errors.email}</p>}
                                     </div>
 
                                     {!otpSentEmail && (
@@ -197,7 +195,7 @@ export default function Login() {
                                 </form>
 
                                 {otpSentEmail && (
-                                    <form onSubmit={verifyOtp} className="space-y-4 pt-3 border-t border-[#E7C888]/16">
+                                    <form onSubmit={verifyOtp} className="space-y-4 pt-3 border-t border-dashed border-white/40">
                                         <div className="text-xs ltj-muted">
                                             Enter the 6-digit code sent to{' '}
                                             <span className="font-mono ltj-ink">{otpEmail}</span>
@@ -218,15 +216,15 @@ export default function Login() {
                                                     onKeyDown={(e) => handleDigitKeyDown(idx, e)}
                                                     className={`h-12 rounded-sm text-center font-mono text-lg font-bold transition focus:outline-none border ${
                                                         digit
-                                                            ? 'bg-gradient-to-b from-[#E7C888]/30 to-[#A87E37]/20 border-[#E7C888] text-[#F4DCA7]'
-                                                            : 'ltj-input-glass border-[#E7C888]/22 ltj-ink'
+                                                            ? 'bg-white border-white text-ink'
+                                                            : 'ltj-input-glass border-cobalt/22 ltj-ink'
                                                     }`}
                                                     aria-label={`Verification digit ${idx + 1}`}
                                                 />
                                             ))}
                                         </div>
 
-                                        {errors.code && <p className="text-xs text-rose-300">{errors.code}</p>}
+                                        {errors.code && <p className="text-sm text-cobalt">{errors.code}</p>}
 
                                         <GlassButton
                                             type="submit"
@@ -238,12 +236,12 @@ export default function Login() {
                                             {verifyingOtp ? 'Verifying...' : 'Verify & Sign In'}
                                         </GlassButton>
 
-                                        <div className="flex items-center justify-between text-[11px] ltj-muted">
+                                        <div className="flex items-center justify-between text-xs ltj-muted">
                                             <button
                                                 type="button"
                                                 disabled={cooldown > 0 || sendingOtp}
                                                 onClick={requestOtp}
-                                                className="text-[#E7C888] disabled:opacity-50 cursor-pointer hover:underline"
+                                                className="text-cobalt disabled:opacity-50 cursor-pointer hover:underline"
                                             >
                                                 {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
                                             </button>
@@ -252,7 +250,7 @@ export default function Login() {
                                                 <button
                                                     type="button"
                                                     onClick={fillDemoOtp}
-                                                    className="font-mono text-[#E7C888] hover:underline cursor-pointer"
+                                                    className="font-mono text-cobalt hover:underline cursor-pointer"
                                                 >
                                                     Demo code: {demoOtpPreview} (Fill)
                                                 </button>
@@ -264,31 +262,33 @@ export default function Login() {
                         ) : (
                             <form onSubmit={submitPassword} className="space-y-4">
                                 <div>
-                                    <label className="block font-mono text-[11px] uppercase tracking-[0.14em] ltj-muted mb-1.5">
+                                    <label className="block text-base mb-2">
                                         Email
                                     </label>
                                     <input
                                         type="email"
+                                        {...noAutofill}
                                         value={data.email}
                                         onChange={(e) => setData('email', e.target.value)}
-                                        className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-4 h-13 text-base"
                                         required
                                     />
-                                    {errors.email && <p className="text-xs text-rose-300 mt-1">{errors.email}</p>}
+                                    {errors.email && <p className="text-sm text-cobalt mt-1">{errors.email}</p>}
                                 </div>
 
                                 <div>
-                                    <label className="block font-mono text-[11px] uppercase tracking-[0.14em] ltj-muted mb-1.5">
+                                    <label className="block text-base mb-2">
                                         Password
                                     </label>
                                     <input
                                         type="password"
+                                        {...noAutofill}
                                         value={data.password}
                                         onChange={(e) => setData('password', e.target.value)}
-                                        className="w-full rounded-sm ltj-input-glass px-4 py-2.5 text-sm"
+                                        className="w-full rounded-sm ltj-input-glass px-4 h-13 text-base"
                                         required
                                     />
-                                    {errors.password && <p className="text-xs text-rose-300 mt-1">{errors.password}</p>}
+                                    {errors.password && <p className="text-sm text-cobalt mt-1">{errors.password}</p>}
                                 </div>
 
                                 <GlassButton type="submit" variant="primary" size="lg" disabled={processing} className="w-full mt-2">
@@ -297,21 +297,20 @@ export default function Login() {
                             </form>
                         )}
 
-                        <div className="pt-5 border-t border-[#E7C888]/16 text-center text-xs ltj-muted space-y-2">
+                        <div className="pt-5 border-t border-dashed border-white/40 text-base ltj-muted space-y-2">
                             <div>
-                                Demo account: <span className="font-mono text-[#E7C888]">creator@ltjfashion.com</span> /{' '}
+                                Demo account: <span className="font-mono text-cobalt">creator@ltjfashion.com</span> /{' '}
                                 <span className="font-mono ltj-ink">password</span>
                             </div>
                             <div>
                                 New member?{' '}
-                                <Link href="/register" className="text-[#E7C888] font-medium hover:underline">
+                                <Link href="/register" className="text-cobalt font-medium hover:underline">
                                     Create an Account
                                 </Link>
                             </div>
                         </div>
-                    </GlassCard>
-                </MotionReveal>
-            </div>
+                </div>
+            </AuthShell>
         </AppLayout>
     );
 }

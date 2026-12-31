@@ -16,8 +16,8 @@ function detectSilhouette(product) {
 
 function GarmentSketch({ kind }) {
     const stroke = 'currentColor';
-    const muted = '#B88732';
-    const fill = 'rgba(213, 170, 82, 0.09)';
+    const muted = '#C9571F';
+    const fill = 'rgba(43, 7, 16, 0.05)';
 
     if (kind === 'glasses') {
         return (
@@ -186,29 +186,13 @@ export default function ProductVisualStage({
         <div
             className={`relative w-full ${heightClass} rounded-sm overflow-hidden flex items-center justify-center group ltj-glass-well`}
         >
-            {/* Warm Blush & Champagne Studio Overhead Light Cone */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                    background:
-                        'radial-gradient(240px 140px at 50% 8%, rgba(213, 170, 82, 0.22), transparent 68%), radial-gradient(200px 120px at 50% 100%, rgba(196, 10, 32, 0.08), transparent 72%)',
-                }}
-            />
-
             {/* Corner Atelier Grid Details */}
             {!photoUrl && (
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-3 border border-dashed border-[#C99838]/30 rounded-sm transition-colors duration-300 group-hover:border-[#C99838]/60"
+                    className="pointer-events-none absolute inset-3 border border-dashed border-cobalt/30 rounded-sm transition-colors duration-300 group-hover:border-cobalt/60"
                 />
             )}
-
-            {/* Reflection Sweep on Hover */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent -skew-x-12 transition-transform duration-700 ease-out group-hover:translate-x-[350%]"
-            />
 
             {photoUrl ? (
                 <img
@@ -225,14 +209,14 @@ export default function ProductVisualStage({
 
             {/* Tier / Custom Badge */}
             {badge && (
-                <span className="absolute top-3 left-3 z-20 rounded-sm bg-[#383115]/86 px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.18em] text-[#FAF5E4]">
+                <span className="absolute top-3 left-3 z-20 rounded-sm bg-ink/86 px-2.5 py-0.5 text-xs font-medium text-white">
                     {badge}
                 </span>
             )}
 
             {/* SKU Tag (only for sketch placeholders without photography) */}
             {!photoUrl && product?.sku && (
-                <span className="absolute bottom-2.5 right-3 z-20 font-mono text-[9px] uppercase tracking-[0.18em] ltj-muted">
+                <span className="absolute bottom-2.5 right-3 z-20 font-mono text-xs ltj-muted">
                     {product.sku}
                 </span>
             )}

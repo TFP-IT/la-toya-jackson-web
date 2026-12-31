@@ -24,38 +24,8 @@ function RunwayArtStage({ look }) {
         return <img src={mode} alt={look.title} className="w-full h-full object-cover" />;
     }
 
-    const palette =
-        mode === 'look://silver-night'
-            ? {
-                  bg: 'from-[#2F3A42] via-[#3A3520] to-[#383115]',
-                  glow: 'rgba(125, 211, 252, 0.28)',
-                  stroke: '#E2E8F0',
-                  accent: '#38BDF8',
-              }
-            : mode === 'look://crystal-veil'
-              ? {
-                    bg: 'from-[#2A0E14] via-[#12080B] to-[#070709]',
-                    glow: 'rgba(244, 63, 94, 0.28)',
-                    stroke: '#F5EFE6',
-                    accent: '#E7C888',
-                }
-              : {
-                    bg: 'from-[#1C1610] via-[#0E0C09] to-[#070709]',
-                    glow: 'rgba(231, 200, 136, 0.3)',
-                    stroke: '#F5EFE6',
-                    accent: '#E7C888',
-                };
-
     return (
-        <div className={`relative w-full h-full bg-gradient-to-b ${palette.bg} flex items-center justify-center overflow-hidden`}>
-            <div
-                aria-hidden="true"
-                className="absolute inset-0"
-                style={{
-                    background: `radial-gradient(circle at 50% 25%, ${palette.glow}, transparent 65%)`,
-                }}
-            />
-
+        <div className="relative w-full h-full bg-ink overflow-hidden">
             <img
                 src={
                     mode === 'look://open-back'
@@ -127,33 +97,33 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[110] bg-[#2A240E]/60 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[110] bg-ink flex items-center justify-center sm:p-4"
             role="dialog"
             aria-modal="true"
             aria-label="Runway Lookbook Story"
         >
-            <div className="relative w-full max-w-md h-[82vh] max-h-[760px] rounded-3xl overflow-hidden border border-[#E7C888]/48 bg-[#383115] shadow-[0_24px_64px_rgba(36,31,12,0.48),0_0_32px_rgba(213,170,82,0.16)] flex flex-col justify-between">
+            <div className="relative w-full h-full sm:h-[92svh] sm:w-auto sm:aspect-[4/5] overflow-hidden bg-ink flex flex-col justify-between">
                 <div className="absolute inset-0">
                     <RunwayArtStage look={look} />
                 </div>
 
                 {/* Top Story Controls */}
-                <div className="relative z-20 p-5 bg-gradient-to-b from-[#2A240E]/78 via-[#383115]/34 to-transparent space-y-3">
+                <div className="relative z-20 p-5 space-y-3">
                     <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${looks.length}, minmax(0, 1fr))` }}>
                         {looks.map((item, idx) => (
                             <button
                                 key={item.id}
                                 type="button"
                                 onClick={() => setCurrentIdx(idx)}
-                                className="h-1 rounded-full overflow-hidden bg-white/20 cursor-pointer"
+                                className="h-1 overflow-hidden bg-ink/30 cursor-pointer"
                                 aria-label={`Jump to look ${idx + 1}`}
                             >
                                 <div
                                     className={`h-full transition-all duration-300 ${
                                         idx < currentIdx
-                                            ? 'w-full bg-[#E7C888]'
+                                            ? 'w-full bg-cobalt'
                                             : idx === currentIdx
-                                              ? 'w-full bg-gradient-to-r from-[#E7C888] to-[#F4DCA7]'
+                                              ? 'w-full bg-cobalt'
                                               : 'w-0'
                                     }`}
                                 />
@@ -163,10 +133,10 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
 
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#E7C888]">
-                                On The Runway
+                            <span className="bg-ink text-white text-sm px-3 py-1.5">
+                                On the runway
                             </span>
-                            <span className="text-[10px] font-mono text-[#B4ADA2]">
+                            <span className="bg-ink text-white text-sm px-3 py-1.5">
                                 {currentIdx + 1}/{looks.length}
                             </span>
                         </div>
@@ -174,7 +144,7 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
                             <button
                                 type="button"
                                 onClick={() => setPaused((p) => !p)}
-                                className="w-8 h-8 rounded-full ltj-glass-panel flex items-center justify-center text-[#F5EFE6] cursor-pointer"
+                                className="w-11 h-11 bg-ink flex items-center justify-center text-white cursor-pointer"
                                 aria-label={paused ? 'Play lookbook' : 'Pause lookbook'}
                             >
                                 {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
@@ -182,7 +152,7 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="w-8 h-8 rounded-full ltj-glass-panel flex items-center justify-center text-[#F5EFE6] cursor-pointer"
+                                className="w-11 h-11 bg-ink flex items-center justify-center text-white cursor-pointer"
                                 aria-label="Close runway viewer"
                             >
                                 <X className="w-4 h-4" />
@@ -196,7 +166,7 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
                     <button
                         type="button"
                         onClick={() => setCurrentIdx((prev) => (prev - 1 + looks.length) % looks.length)}
-                        className="w-9 h-9 rounded-full bg-[#4F451D]/70 border border-[#E7C888]/35 flex items-center justify-center text-[#FAF5E4] hover:border-[#E7C888]/70 transition cursor-pointer"
+                        className="w-11 h-11 bg-ink flex items-center justify-center text-white transition cursor-pointer"
                         aria-label="Previous look"
                     >
                         <ChevronLeft className="w-4 h-4" />
@@ -204,7 +174,7 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
                     <button
                         type="button"
                         onClick={() => setCurrentIdx((prev) => (prev + 1) % looks.length)}
-                        className="w-9 h-9 rounded-full bg-[#4F451D]/70 border border-[#E7C888]/35 flex items-center justify-center text-[#FAF5E4] hover:border-[#E7C888]/70 transition cursor-pointer"
+                        className="w-11 h-11 bg-ink flex items-center justify-center text-white transition cursor-pointer"
                         aria-label="Next look"
                     >
                         <ChevronRight className="w-4 h-4" />
@@ -212,21 +182,21 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
                 </div>
 
                 {/* Bottom Caption, Wishlist, Share & Shop CTA */}
-                <div className="relative z-20 p-5 bg-gradient-to-t from-[#2A240E]/86 via-[#383115]/60 to-transparent space-y-4">
+                <div className="relative z-20 p-5 bg-ink space-y-4">
                     <div className="flex items-end justify-between gap-4">
                         <div>
-                            <h3 className="font-serif text-2xl text-[#F5EFE6]">{look.title}</h3>
-                            <p className="text-xs text-[#B4ADA2] mt-1 leading-relaxed">{look.subtitle}</p>
+                            <h3 className="font-serif text-2xl text-white">{look.title}</h3>
+                            <p className="text-xs text-white/75 mt-1 leading-relaxed">{look.subtitle}</p>
                         </div>
                         <div className="flex flex-col gap-2 shrink-0">
                             {look.product_id && (
                                 <button
                                     type="button"
                                     onClick={toggleWishlist}
-                                    className={`w-10 h-10 rounded-full border flex items-center justify-center transition cursor-pointer ${
+                                    className={`w-11 h-11 flex items-center justify-center transition cursor-pointer ${
                                         isWishlisted
-                                            ? 'bg-rose-500/25 border-rose-400 text-rose-300'
-                                            : 'ltj-glass-panel border-white/20 text-[#F5EFE6] hover:text-rose-300'
+                                            ? 'text-sky'
+                                            : 'text-white hover:text-sky'
                                     }`}
                                     aria-label="Toggle wishlist"
                                 >
@@ -236,7 +206,7 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
                             <button
                                 type="button"
                                 onClick={shareLook}
-                                className="w-10 h-10 rounded-full ltj-glass-panel border border-white/20 flex items-center justify-center text-[#F5EFE6] hover:text-[#E7C888] transition cursor-pointer"
+                                className="w-11 h-11 bg-ink flex items-center justify-center text-white hover:text-sky transition cursor-pointer"
                                 aria-label="Copy look link"
                             >
                                 <Share2 className="w-4 h-4" />
@@ -255,7 +225,7 @@ export default function RunwayStoryModal({ looks = [], activeIndex = null, onClo
                             <ShoppingBag className="w-4 h-4" /> Shop the Collection
                         </GlassButton>
                         {copied && (
-                            <span className="font-mono text-[10px] text-emerald-300 uppercase tracking-wider">
+                            <span className="font-mono text-xs text-white">
                                 Link Copied
                             </span>
                         )}

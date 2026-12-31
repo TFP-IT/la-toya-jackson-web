@@ -1,29 +1,28 @@
-export default function EditorialPageHeader({ eyebrow, title, subtitle, actions, className = '' }) {
+import { usePage } from '@inertiajs/react';
+import SatinCanvas from '@/Components/fx/SatinCanvas';
+import { themeFor } from '@/lib/pageTheme';
+
+/** Page opener: a sheet of live satin in the colour of that part of the site. */
+export default function EditorialPageHeader({ eyebrow, title, subtitle, actions, figure = null, className = '' }) {
+    const { url } = usePage();
+    const theme = themeFor(url);
+
     return (
         <header
-            className={`flex flex-wrap items-end justify-between gap-6 border-b border-[#383115]/15 pb-6 mb-10 ${className}`}
+            className={`ltj-fold relative isolate overflow-hidden rounded-[2.25rem] mb-8 sm:mb-12 p-6 sm:p-10 min-h-[15rem] sm:min-h-[21rem] flex flex-col justify-end ${className}`}
+            style={{ backgroundColor: theme.a, color: theme.ink }}
         >
-            <div className="max-w-2xl">
-                {eyebrow && (
-                    <div className="text-[11px] uppercase tracking-[0.2em] ltj-gold-ink font-medium mb-2">
-                        {eyebrow}
-                    </div>
-                )}
-                <h1 className="font-serif text-4xl md:text-5xl font-normal tracking-tight ltj-ink leading-[1.06]">
-                    {title}
-                </h1>
-                {subtitle && (
-                    <p className="mt-3 text-sm ltj-muted leading-relaxed">
-                        {subtitle}
-                    </p>
-                )}
-            </div>
-
-            {actions && (
-                <div className="flex flex-wrap items-center gap-3 shrink-0">
-                    {actions}
-                </div>
+            <SatinCanvas a={theme.a} b={theme.b} shine={theme.ink === '#FFFFFF' ? 0.12 : 0.45} className="-z-10" />
+            {figure && (
+                <img src={figure.src} alt={figure.alt} className="absolute -z-10 max-md:hidden right-[30%] top-6 h-[190%] max-w-none" />
             )}
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+                <div className="min-w-0">
+                    <h1 className="ltj-pop font-serif text-[clamp(3rem,8.4vw,8rem)] !leading-[0.86]">{title}</h1>
+                    {(subtitle || eyebrow) && <p className="mt-5 text-lg sm:text-xl font-medium max-w-[52ch]">{subtitle || eyebrow}</p>}
+                </div>
+                {actions && <div className="flex flex-wrap items-center gap-3 shrink-0">{actions}</div>}
+            </div>
         </header>
     );
 }

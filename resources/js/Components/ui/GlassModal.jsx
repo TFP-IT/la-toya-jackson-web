@@ -30,11 +30,11 @@ export default function GlassModal({
         return null;
     }
 
-    const badgeColor = badgeTone === 'emerald' ? 'text-emerald-600' : 'ltj-gold-ink';
+    const badgeColor = badgeTone === 'emerald' ? 'text-ink' : 'ltj-gold-ink';
 
     return createPortal(
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A240E]/48 backdrop-blur-[4px] p-4 sm:p-6 ltj-scrim-enter"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 sm:p-6 ltj-scrim-enter"
             role="dialog"
             aria-modal="true"
             onClick={(e) => {
@@ -44,21 +44,21 @@ export default function GlassModal({
             }}
         >
             <div
-                className={`w-full ${maxWidth} ltj-glass-elevated rounded-sm p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto ltj-ink ltj-modal-enter`}
+                className={`w-full ${maxWidth} ltj-glass-elevated rounded-3xl p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto ltj-ink ltj-modal-enter`}
             >
                 <button
                     type="button"
                     onClick={onClose}
-                    className="absolute top-4 right-4 z-20 p-1.5 rounded-sm ltj-muted hover:ltj-ink hover:bg-[#383115]/8 transition cursor-pointer"
+                    className="absolute top-4 right-4 z-20 w-11 h-11 rounded-full flex items-center justify-center hover:bg-fog cursor-pointer"
                     aria-label="Close modal"
                 >
-                    <X className="w-4 h-4" />
+                    <X className="w-5 h-5" />
                 </button>
 
                 <div className="relative z-10">
                     {badge && (
                         <div
-                            className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] font-semibold ${badgeColor} mb-2`}
+                            className={`inline-flex items-center gap-1.5 font-mono text-xs font-semibold ${badgeColor} mb-2`}
                         >
                             {BadgeIcon && <BadgeIcon className="w-3.5 h-3.5" />}
                             {badge}
